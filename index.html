@@ -3147,6 +3147,38 @@
                     <input id="blendSetA" type="number" min="0" step="1" value="15" class="input tabular" />
                     <span class="field-hint tabular">21.45 kg / ชุด (GR 6.15 · RI 6.15 · HO 6.15 · MA 3.00)</span>
                   </div>
+                  <div class="field full" style="margin-top:4px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                      <label style="margin:0;">น้ำหนักหัวเชื้อที่ใช้จริงรอบนี้ (kg) — เทียบสูตร &amp; คำนวณ % สูญเสียอัตโนมัติ</label>
+                      <button type="button" id="btnSyncActualToStd" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.78rem;">ตั้งใช้จริง = ตามสูตร (0%)</button>
+                    </div>
+                    <div class="form-grid-4">
+                      <div class="mini-well">
+                        <div class="badge badge-gr" style="margin-bottom:5px;">GR-635743</div>
+                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintGR">0.00</strong> kg</div>
+                        <input id="actGR" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง GR กิโลกรัม" />
+                        <div id="varPillGR" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                      </div>
+                      <div class="mini-well">
+                        <div class="badge badge-ri" style="margin-bottom:5px;">RI-369456</div>
+                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintRI">0.00</strong> kg</div>
+                        <input id="actRI" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง RI กิโลกรัม" />
+                        <div id="varPillRI" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                      </div>
+                      <div class="mini-well">
+                        <div class="badge badge-ho" style="margin-bottom:5px;">HO-819319</div>
+                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintHO">0.00</strong> kg</div>
+                        <input id="actHO" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง HO กิโลกรัม" />
+                        <div id="varPillHO" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                      </div>
+                      <div class="mini-well">
+                        <div class="badge badge-ma" style="margin-bottom:5px;">MA-329592</div>
+                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintMA">0.00</strong> kg</div>
+                        <input id="actMA" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง MA กิโลกรัม" />
+                        <div id="varPillMA" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="field">
                     <label for="blendOperator">ผู้ควบคุมการผสม</label>
                     <input id="blendOperator" class="input" value="หัวหน้าห้องผสม รง.กระทิงแดง" />
@@ -3210,13 +3242,40 @@
                     <th>รหัสการผลิต</th>
                     <th class="td-num">ชุด A / ชุด B</th>
                     <th class="td-num">กำลังสุรา (ชุด A)</th>
-                    <th>ปริมาณ Flavour ที่ตัด (kg)</th>
+                    <th>ปริมาณที่ใช้จริง (kg)</th>
+                    <th>ยอดสูญเสีย / เทียบสูตร (%)</th>
                     <th>Batch ที่ตัด (FEFO)</th>
                     <th>ผู้บันทึก</th>
                     <th class="td-num">จัดการ</th>
                   </tr>
                 </thead>
                 <tbody id="blendTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Automatic Per-Lot Flavour Loss / Variance Summary -->
+          <article class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2>สรุปยอดสูญเสียในการใช้หัวเชื้อแยกราย Lot (อัตโนมัติ)</h2>
+                <p>เปรียบเทียบน้ำหนักตามสูตรมาตรฐานกับน้ำหนักที่ใช้จริงรายตัว (GR / RI / HO / MA) ของแต่ละ Lot (+% มากกว่าสูตร · -% น้อยกว่าสูตร)</p>
+              </div>
+              <button type="button" class="btn btn-glass btn-sm" data-goto="reports">เปิดดูในรายงาน PDF A4</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Lot / จำนวนรอบ</th>
+                    <th>ชนิด Flavour</th>
+                    <th class="td-num">ตามสูตร (kg)</th>
+                    <th class="td-num">ใช้จริง (kg)</th>
+                    <th class="td-num">ส่วนต่าง (kg)</th>
+                    <th class="td-num">% สูญเสียเทียบสูตร</th>
+                  </tr>
+                </thead>
+                <tbody id="lotLossTableBody"></tbody>
               </table>
             </div>
           </article>
@@ -4450,6 +4509,9 @@
                 operator: String(b.operator || '').slice(0, 120),
                 note: String(b.note || '').slice(0, 500),
                 used: b.used || {},
+                ...(b.stdUsed ? { stdUsed: b.stdUsed } : {}),
+                ...(b.varianceKg ? { varianceKg: b.varianceKg } : {}),
+                ...(b.variancePct ? { variancePct: b.variancePct } : {}),
                 allocations: (b.allocations || []).slice(0, 20).map((x) => String(x).slice(0, 120)),
                 deductionDetails: (b.deductionDetails || []).slice(0, 20).map((d) => ({
                   lotId: String(d.lotId || '').slice(0, 80),
@@ -5085,6 +5147,129 @@
       let activeLabelSamples = [];
       let openPoMemoModal = () => {};
       let closePoMemoModal = () => {};
+      const manualActualFlags = { 'GR-635743': false, 'RI-369456': false, 'HO-819319': false, 'MA-329592': false };
+      const SKU_ACT_IDS = {
+        'GR-635743': { inp: 'actGR', std: 'stdHintGR', pill: 'varPillGR' },
+        'RI-369456': { inp: 'actRI', std: 'stdHintRI', pill: 'varPillRI' },
+        'HO-819319': { inp: 'actHO', std: 'stdHintHO', pill: 'varPillHO' },
+        'MA-329592': { inp: 'actMA', std: 'stdHintMA', pill: 'varPillMA' }
+      };
+
+      function formatVarianceLabel(varKg, varPct) {
+        const kg = Math.round(Number(varKg || 0) * 1000) / 1000;
+        const pct = Math.round(Number(varPct || 0) * 100) / 100;
+        if (Math.abs(kg) < 0.001) return { text: 'ตรงสูตร (0.00%)', short: '0.00%', dir: 'ตรงสูตร', badge: 'badge-success', color: '#065F46' };
+        if (kg > 0) return { text: `+${fmtNum(kg, 2)} kg (+${fmtNum(pct, 2)}% มากกว่าสูตร)`, short: `+${fmtNum(pct, 2)}% (มากกว่าสูตร)`, dir: 'มากกว่าสูตร', badge: 'badge-danger', color: '#B91C1C' };
+        return { text: `${fmtNum(kg, 2)} kg (${fmtNum(pct, 2)}% น้อยกว่าสูตร)`, short: `${fmtNum(pct, 2)}% (น้อยกว่าสูตร)`, dir: 'น้อยกว่าสูตร', badge: 'badge-info', color: '#0369A1' };
+      }
+
+      function getBlendStdMap(b) {
+        if (b.stdUsed && Object.keys(b.stdUsed).length) return b.stdUsed;
+        const out = {};
+        SKUS.forEach((s) => {
+          out[s.code] = Math.round(Number(b.used?.[s.code] || 0) * 1000) / 1000;
+        });
+        return out;
+      }
+
+      function computeBlendVariance(b) {
+        const stdMap = getBlendStdMap(b);
+        const actMap = b.used || {};
+        const perSku = {};
+        let totalStd = 0, totalAct = 0;
+        SKUS.forEach((s) => {
+          const st = Math.round(Number(stdMap[s.code] || 0) * 1000) / 1000;
+          const ac = Math.round(Number(actMap[s.code] || 0) * 1000) / 1000;
+          const vKg = Math.round((ac - st) * 1000) / 1000;
+          const vPct = st > 0 ? Math.round(((ac - st) / st) * 10000) / 100 : (ac > 0 ? 100 : 0);
+          perSku[s.code] = { stdKg: st, actKg: ac, varKg: vKg, varPct: vPct };
+          totalStd += st;
+          totalAct += ac;
+        });
+        const totalVarKg = Math.round((totalAct - totalStd) * 1000) / 1000;
+        const totalVarPct = totalStd > 0 ? Math.round(((totalAct - totalStd) / totalStd) * 10000) / 100 : 0;
+        return { perSku, totalStd: Math.round(totalStd * 1000) / 1000, totalAct: Math.round(totalAct * 1000) / 1000, totalVarKg, totalVarPct };
+      }
+
+      function computeLotLossSummary(blendsList) {
+        const lotMap = new Map();
+        const ensureLotEntry = (lotKey, lotNo, poNo) => {
+          if (!lotMap.has(lotKey)) {
+            const skus = {};
+            SKUS.forEach((s) => { skus[s.code] = { stdKg: 0, actKg: 0 }; });
+            lotMap.set(lotKey, { lotId: lotKey, lotNo, poNo, rounds: new Set(), skus });
+          }
+          return lotMap.get(lotKey);
+        };
+
+        (blendsList || []).forEach((b) => {
+          const v = computeBlendVariance(b);
+          const details = Array.isArray(b.deductionDetails) ? b.deductionDetails : [];
+          SKUS.forEach((s) => {
+            const skuInfo = v.perSku[s.code];
+            if (skuInfo.stdKg <= 0 && skuInfo.actKg <= 0) return;
+            const skuDetails = details.filter((d) => d.sku === s.code && Number(d.takeKg || 0) > 0);
+            if (skuDetails.length) {
+              const sumTake = skuDetails.reduce((acc, d) => acc + Number(d.takeKg || 0), 0);
+              skuDetails.forEach((d) => {
+                const lot = state.lots.find((l) => l.id === d.lotId);
+                const lotNo = lot?.lotNo || d.lotId;
+                const poNo = lot?.poNo || '';
+                const entry = ensureLotEntry(d.lotId, lotNo, poNo);
+                entry.rounds.add(b.id);
+                const share = sumTake > 0 ? Number(d.takeKg) / sumTake : 1 / skuDetails.length;
+                entry.skus[s.code].actKg += Number(d.takeKg || 0);
+                entry.skus[s.code].stdKg += skuInfo.stdKg * share;
+              });
+            } else {
+              // Fallback for legacy blends without deductionDetails
+              const fallbackLabel = String((b.allocations || [])[0] || 'ไม่ระบุ Lot').split(/[ /]/)[0] || 'ไม่ระบุ Lot';
+              const lot = state.lots.find((l) => l.lotNo === fallbackLabel);
+              const entry = ensureLotEntry(lot?.id || fallbackLabel, lot?.lotNo || fallbackLabel, lot?.poNo || '');
+              entry.rounds.add(b.id);
+              entry.skus[s.code].actKg += skuInfo.actKg;
+              entry.skus[s.code].stdKg += skuInfo.stdKg;
+            }
+          });
+        });
+
+        let grandStd = 0, grandAct = 0;
+        const rows = Array.from(lotMap.values()).map((entry) => {
+          let lotStd = 0, lotAct = 0;
+          const skuStats = {};
+          SKUS.forEach((s) => {
+            const st = Math.round(entry.skus[s.code].stdKg * 1000) / 1000;
+            const ac = Math.round(entry.skus[s.code].actKg * 1000) / 1000;
+            const vKg = Math.round((ac - st) * 1000) / 1000;
+            const vPct = st > 0 ? Math.round(((ac - st) / st) * 10000) / 100 : (ac > 0 ? 100 : 0);
+            skuStats[s.code] = { stdKg: st, actKg: ac, varKg: vKg, varPct: vPct };
+            lotStd += st;
+            lotAct += ac;
+          });
+          lotStd = Math.round(lotStd * 1000) / 1000;
+          lotAct = Math.round(lotAct * 1000) / 1000;
+          const lotVarKg = Math.round((lotAct - lotStd) * 1000) / 1000;
+          const lotVarPct = lotStd > 0 ? Math.round(((lotAct - lotStd) / lotStd) * 10000) / 100 : 0;
+          grandStd += lotStd;
+          grandAct += lotAct;
+          return {
+            lotId: entry.lotId,
+            lotNo: entry.lotNo,
+            poNo: entry.poNo,
+            roundCount: entry.rounds.size,
+            skuStats,
+            totalStd: lotStd,
+            totalAct: lotAct,
+            totalVarKg: lotVarKg,
+            totalVarPct: lotVarPct
+          };
+        });
+        grandStd = Math.round(grandStd * 1000) / 1000;
+        grandAct = Math.round(grandAct * 1000) / 1000;
+        const grandVarKg = Math.round((grandAct - grandStd) * 1000) / 1000;
+        const grandVarPct = grandStd > 0 ? Math.round(((grandAct - grandStd) / grandStd) * 10000) / 100 : 0;
+        return { rows, grandStd, grandAct, grandVarKg, grandVarPct };
+      }
       const nowDate = new Date();
       let calYear = nowDate.getFullYear();
       let calMonth = nowDate.getMonth();
@@ -5978,16 +6163,34 @@
         document.getElementById('prevRemainB').textContent =
           setB <= readyB ? `ถังคืนเหลือหลังผสม: ${fmtNum(remainB)} ชุด` : `ใช้เกินถังคืน +${fmtNum(setB - readyB)} ชุด (ถังสำรอง)`;
 
-        let totalKg = 0;
+        let totalStdKg = 0;
+        let totalActKg = 0;
         let totalKgA = 0;
         let totalKgB = 0;
         let allOk = true;
         const rowsHtml = SKUS.map((s) => {
           const kgA = Engine.calc_needed_kg(setA, 0, state.config.ratesA[s.code], state.config.ratesB[s.code]);
           const kgB = Engine.calc_needed_kg(0, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]);
-          const reqKg = Engine.calc_needed_kg(setA, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]);
-          totalKgA += kgA; totalKgB += kgB; totalKg += reqKg;
-          const plan = planFefoAllocation(s.code, reqKg);
+          const stdKg = Math.round(Engine.calc_needed_kg(setA, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]) * 1000) / 1000;
+          const ids = SKU_ACT_IDS[s.code];
+          const stdHintEl = document.getElementById(ids.std);
+          const actInp = document.getElementById(ids.inp);
+          const varPill = document.getElementById(ids.pill);
+          if (stdHintEl) stdHintEl.textContent = fmtNum(stdKg, 2);
+          if (actInp && !manualActualFlags[s.code]) {
+            actInp.value = stdKg.toFixed(2);
+          }
+          const actKg = Math.max(0, Math.round(Number(actInp ? actInp.value : stdKg) * 1000) / 1000);
+          const varKg = Math.round((actKg - stdKg) * 1000) / 1000;
+          const varPct = stdKg > 0 ? Math.round(((actKg - stdKg) / stdKg) * 10000) / 100 : (actKg > 0 ? 100 : 0);
+          const vMeta = formatVarianceLabel(varKg, varPct);
+          if (varPill) {
+            varPill.textContent = vMeta.text;
+            varPill.style.color = vMeta.color;
+          }
+
+          totalKgA += kgA; totalKgB += kgB; totalStdKg += stdKg; totalActKg += actKg;
+          const plan = planFefoAllocation(s.code, actKg);
           if (!plan.ok) allOk = false;
           const batchStr = plan.allocations.length
             ? plan.allocations.map((a) => `${a.lotNo}/${a.batchNo} (-${fmtNum(a.takeKg, 2)} kg)`).join(', ')
@@ -5996,18 +6199,21 @@
             <div class="trace-card">
               <div class="trace-top">
                 <span class="badge ${s.badgeClass}">${s.code}</span>
-                <strong class="tabular">${fmtNum(reqKg, 2)} kg (${fmtNum(calcDrums(reqKg), 2)} ถัง)</strong>
+                <strong class="tabular">${fmtNum(actKg, 2)} kg <span style="font-size:0.78rem;color:${vMeta.color};">(${vMeta.short})</span></strong>
               </div>
               <div class="trace-body">
-                <span class="tabular" style="color:var(--ink-muted);">A: ${fmtNum(kgA, 2)} + B: ${fmtNum(kgB, 2)} kg</span> ·
+                <span class="tabular" style="color:var(--ink-muted);">ตามสูตร: ${fmtNum(stdKg, 2)} kg (A:${fmtNum(kgA, 2)} + B:${fmtNum(kgB, 2)}) · ใช้จริง: ${fmtNum(actKg, 2)} kg</span> ·
                 ${plan.ok ? `ตัด FEFO: ${escapeHtml(batchStr)}` : `<span style="color:var(--sem-danger);font-weight:600;">สต๊อกไม่พอ ขาดอีก ${fmtNum(plan.shortKg, 2)} kg</span>`}
               </div>
             </div>
           `;
         }).join('');
 
-        document.getElementById('prevTotalKg').textContent = `${fmtNum(totalKg, 2)} kg`;
-        document.getElementById('prevSplitKg').textContent = `ชุด A: ${fmtNum(totalKgA, 2)} · ชุด B: ${fmtNum(totalKgB, 2)} kg`;
+        const totalVarKg = Math.round((totalActKg - totalStdKg) * 1000) / 1000;
+        const totalVarPct = totalStdKg > 0 ? Math.round(((totalActKg - totalStdKg) / totalStdKg) * 10000) / 100 : 0;
+        const totMeta = formatVarianceLabel(totalVarKg, totalVarPct);
+        document.getElementById('prevTotalKg').textContent = `${fmtNum(totalActKg, 2)} kg`;
+        document.getElementById('prevSplitKg').innerHTML = `ตามสูตร ${fmtNum(totalStdKg, 2)} kg (A:${fmtNum(totalKgA, 2)} · B:${fmtNum(totalKgB, 2)}) · <strong style="color:${totMeta.color};">${escapeHtml(totMeta.text)}</strong>`;
         document.getElementById('blendPreviewList').innerHTML = rowsHtml;
 
         // Non-blocking warning when Set B exceeds returned empty containers
@@ -6039,31 +6245,80 @@
         const tbody = document.getElementById('blendTableBody');
         const list = [...state.blends].sort((a, b) => b.date.localeCompare(a.date));
         if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><h3>ยังไม่มีบันทึกการปรุงหัวเชื้อ</h3><p>เริ่มบันทึกการผสมชุด A/B ด้านบนเพื่อตัดสต๊อกอัตโนมัติ</p></div></td></tr>';
-          return;
-        }
-        tbody.innerHTML = list
-          .map((b) => {
-            const litersA = calcLiters(b.setA || 0);
-            const usedStr = SKUS.map((s) => `${s.short} ${fmtNum(b.used[s.code] || 0, 2)}`).join(' · ');
-            return `
-              <tr>
-                <td class="tabular">${formatThaiDate(b.date)}</td>
-                <td class="mono" style="font-weight:600;">${escapeHtml(b.refNo)}</td>
-                <td class="td-num"><strong>A:${b.setA}</strong> / <strong>B:${b.setB}</strong></td>
-                <td class="td-num">${b.setA > 0 ? `${fmtNum(litersA)} ลิตร` : 'เฉพาะชุด B'}</td>
-                <td class="tabular" style="font-size:0.81rem;">${usedStr} kg</td>
-                <td style="font-size:0.79rem;color:var(--ink-secondary);">${escapeHtml((b.allocations || []).join(', '))}</td>
-                <td>${escapeHtml(b.operator || '—')}</td>
-                <td class="td-num"><button type="button" class="btn btn-glass btn-sm" data-undo-blend="${b.id}">คืนสต๊อก</button></td>
-              </tr>
-            `;
-          })
-          .join('');
+          tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><h3>ยังไม่มีบันทึกการปรุงหัวเชื้อ</h3><p>เริ่มบันทึกการผสมชุด A/B ด้านบนเพื่อตัดสต๊อกและคำนวณยอดสูญเสียอัตโนมัติ</p></div></td></tr>';
+        } else {
+          tbody.innerHTML = list
+            .map((b) => {
+              const litersA = calcLiters(b.setA || 0);
+              const usedStr = SKUS.map((s) => `${s.short} ${fmtNum(b.used[s.code] || 0, 2)}`).join(' · ');
+              const bv = computeBlendVariance(b);
+              const totMeta = formatVarianceLabel(bv.totalVarKg, bv.totalVarPct);
+              const skuVarParts = SKUS.map((s) => {
+                const sv = bv.perSku[s.code];
+                const sign = sv.varKg > 0 ? '+' : '';
+                return `<span style="color:${formatVarianceLabel(sv.varKg, sv.varPct).color};">${s.short} ${sign}${fmtNum(sv.varPct, 2)}%</span>`;
+              }).join(' · ');
+              return `
+                <tr>
+                  <td class="tabular">${formatThaiDate(b.date)}</td>
+                  <td class="mono" style="font-weight:600;">${escapeHtml(b.refNo)}</td>
+                  <td class="td-num"><strong>A:${b.setA}</strong> / <strong>B:${b.setB}</strong></td>
+                  <td class="td-num">${b.setA > 0 ? `${fmtNum(litersA)} ลิตร` : 'เฉพาะชุด B'}</td>
+                  <td class="tabular" style="font-size:0.81rem;">${usedStr} kg</td>
+                  <td class="tabular">
+                    <div><span class="badge ${totMeta.badge}" style="font-size:0.74rem;padding:2px 8px;">${escapeHtml(totMeta.text)}</span></div>
+                    <div style="font-size:0.75rem;margin-top:3px;">${skuVarParts}</div>
+                  </td>
+                  <td style="font-size:0.79rem;color:var(--ink-secondary);">${escapeHtml((b.allocations || []).join(', '))}</td>
+                  <td>${escapeHtml(b.operator || '—')}</td>
+                  <td class="td-num"><button type="button" class="btn btn-glass btn-sm" data-undo-blend="${b.id}">คืนสต๊อก</button></td>
+                </tr>
+              `;
+            })
+            .join('');
 
-        tbody.querySelectorAll('[data-undo-blend]').forEach((btn) => {
-          btn.addEventListener('click', () => undoBlendRecord(btn.dataset.undoBlend));
-        });
+          tbody.querySelectorAll('[data-undo-blend]').forEach((btn) => {
+            btn.addEventListener('click', () => undoBlendRecord(btn.dataset.undoBlend));
+          });
+        }
+
+        // Render Automatic Per-Lot Loss Summary Table
+        const lotLossBody = document.getElementById('lotLossTableBody');
+        if (lotLossBody) {
+          const lotLoss = computeLotLossSummary(state.blends);
+          if (!lotLoss.rows.length) {
+            lotLossBody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><h3>ยังไม่มีข้อมูลสูญเสียราย Lot</h3><p>เมื่อบันทึกการปรุงหัวเชื้อ ระบบจะสรุปยอดตามสูตร เทียบใช้จริง และ % สูญเสียของแต่ละ Lot ให้อัตโนมัติ</p></div></td></tr>';
+          } else {
+            lotLossBody.innerHTML = lotLoss.rows
+              .map((lr) => {
+                const skuRows = SKUS.map((s, idx) => {
+                  const sv = lr.skuStats[s.code];
+                  const vm = formatVarianceLabel(sv.varKg, sv.varPct);
+                  return `
+                    <tr>
+                      ${idx === 0 ? `<td rowspan="${SKUS.length + 1}" style="vertical-align:top;"><div class="mono" style="font-weight:700;">${escapeHtml(lr.lotNo)}</div>${lr.poNo ? `<div class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(lr.poNo)}</div>` : ''}<div style="font-size:0.76rem;color:var(--ink-muted);">ใช้ปรุง ${lr.roundCount} รอบ</div></td>` : ''}
+                      <td><span class="badge ${s.badgeClass}">${s.code}</span></td>
+                      <td class="td-num tabular">${fmtNum(sv.stdKg, 2)} kg</td>
+                      <td class="td-num tabular">${fmtNum(sv.actKg, 2)} kg</td>
+                      <td class="td-num tabular" style="font-weight:600;color:${vm.color};">${sv.varKg > 0 ? '+' : ''}${fmtNum(sv.varKg, 2)} kg</td>
+                      <td class="td-num tabular"><span class="badge ${vm.badge}" style="font-size:0.75rem;">${sv.varPct > 0 ? '+' : ''}${fmtNum(sv.varPct, 2)}% (${vm.dir})</span></td>
+                    </tr>
+                  `;
+                }).join('');
+                const lm = formatVarianceLabel(lr.totalVarKg, lr.totalVarPct);
+                return skuRows + `
+                  <tr style="background:var(--surface-well);font-weight:700;">
+                    <td>รวมทั้ง ${escapeHtml(lr.lotNo)}</td>
+                    <td class="td-num tabular">${fmtNum(lr.totalStd, 2)} kg</td>
+                    <td class="td-num tabular">${fmtNum(lr.totalAct, 2)} kg</td>
+                    <td class="td-num tabular" style="color:${lm.color};">${lr.totalVarKg > 0 ? '+' : ''}${fmtNum(lr.totalVarKg, 2)} kg</td>
+                    <td class="td-num tabular"><span class="badge ${lm.badge}">${lr.totalVarPct > 0 ? '+' : ''}${fmtNum(lr.totalVarPct, 2)}% (${lm.dir})</span></td>
+                  </tr>
+                `;
+              })
+              .join('');
+          }
+        }
       }
 
       async function undoBlendRecord(blendId) {
@@ -6324,13 +6579,20 @@
           }
         });
         state.blends.forEach((b) => {
-          const totalUsed = Object.values(b.used || {}).reduce((s, v) => s + Number(v || 0), 0);
+          const bv = computeBlendVariance(b);
+          const vm = formatVarianceLabel(bv.totalVarKg, bv.totalVarPct);
+          const skuDiffSummary = SKUS
+            .map((s) => {
+              const sv = bv.perSku[s.code];
+              return `${s.short} ${sv.varPct > 0 ? '+' : ''}${fmtNum(sv.varPct, 2)}%`;
+            })
+            .join(', ');
           const liters = calcLiters(b.setA || 0);
           events.push({
             date: b.date, category: 'blend', calClass: 'blend', typeLabel: 'จ่ายผสมปรุงสุรา', badgeClass: 'badge-accent',
             title: `ปรุงหัวเชื้อ A:${b.setA} / B:${b.setB} ชุด (${fmtNum(liters)} ลิตร)`,
-            detail: `ตัดสต๊อกรวม ${fmtNum(totalUsed, 2)} kg · ${b.note || b.operator || ''}`,
-            ref: b.refNo, skus: SKUS.map((s) => s.code), kgDelta: -totalUsed, raw: b
+            detail: `ตามสูตร ${fmtNum(bv.totalStd, 2)} kg · ใช้จริง ${fmtNum(bv.totalAct, 2)} kg · ส่วนต่าง ${vm.text} [${skuDiffSummary}]${b.note ? ' · ' + b.note : ''}`,
+            ref: b.refNo, skus: SKUS.map((s) => s.code), kgDelta: -bv.totalAct, raw: b
           });
         });
         state.packagingReturns.forEach((r) => {
@@ -6531,6 +6793,51 @@
               .join('')
           : '<tr><td colspan="4" style="text-align:center;color:#64748B;padding:16px;">ไม่มีรายการในช่วงเวลาและตัวกรองที่เลือก</td></tr>';
 
+        const periodLotLoss = computeLotLossSummary(periodBlends);
+        const periodLossMeta = formatVarianceLabel(periodLotLoss.grandVarKg, periodLotLoss.grandVarPct);
+        const lotLossReportRows = periodLotLoss.rows.length
+          ? periodLotLoss.rows
+              .map((lr) => {
+                const skuSubRows = displayedSkus
+                  .map((s, idx) => {
+                    const sv = lr.skuStats[s.code];
+                    const vm = formatVarianceLabel(sv.varKg, sv.varPct);
+                    return `
+                      <tr>
+                        ${idx === 0 ? `<td rowspan="${displayedSkus.length + (skuF === 'ALL' ? 1 : 0)}" style="vertical-align:top;"><strong>${escapeHtml(lr.lotNo)}</strong><div style="font-size:10.5px;color:#475569;">${lr.poNo ? escapeHtml(lr.poNo) + ' · ' : ''}${lr.roundCount} รอบ</div></td>` : ''}
+                        <td class="mono" style="font-weight:700;">${s.code}</td>
+                        <td class="td-num tabular">${fmtNum(sv.stdKg, 2)}</td>
+                        <td class="td-num tabular">${fmtNum(sv.actKg, 2)}</td>
+                        <td class="td-num tabular" style="font-weight:700;color:${vm.color};">${sv.varKg > 0 ? '+' : ''}${fmtNum(sv.varKg, 2)}</td>
+                        <td class="td-num tabular" style="font-weight:700;color:${vm.color};">${sv.varPct > 0 ? '+' : ''}${fmtNum(sv.varPct, 2)}% (${vm.dir})</td>
+                      </tr>
+                    `;
+                  })
+                  .join('');
+                if (skuF !== 'ALL') return skuSubRows;
+                const lm = formatVarianceLabel(lr.totalVarKg, lr.totalVarPct);
+                return skuSubRows + `
+                  <tr style="background:#F8FAFC;font-weight:700;">
+                    <td>รวม ${escapeHtml(lr.lotNo)}</td>
+                    <td class="td-num tabular">${fmtNum(lr.totalStd, 2)}</td>
+                    <td class="td-num tabular">${fmtNum(lr.totalAct, 2)}</td>
+                    <td class="td-num tabular" style="color:${lm.color};">${lr.totalVarKg > 0 ? '+' : ''}${fmtNum(lr.totalVarKg, 2)}</td>
+                    <td class="td-num tabular" style="color:${lm.color};">${lr.totalVarPct > 0 ? '+' : ''}${fmtNum(lr.totalVarPct, 2)}% (${lm.dir})</td>
+                  </tr>
+                `;
+              })
+              .join('') +
+            (skuF === 'ALL' && periodLotLoss.rows.length > 1
+              ? `<tr style="background:#EFF6FF;font-weight:700;">
+                  <td colspan="2">รวมสูญเสียทั้งหมดในช่วงรายงาน (${periodLotLoss.rows.length} Lot)</td>
+                  <td class="td-num tabular">${fmtNum(periodLotLoss.grandStd, 2)}</td>
+                  <td class="td-num tabular">${fmtNum(periodLotLoss.grandAct, 2)}</td>
+                  <td class="td-num tabular" style="color:${periodLossMeta.color};">${periodLotLoss.grandVarKg > 0 ? '+' : ''}${fmtNum(periodLotLoss.grandVarKg, 2)}</td>
+                  <td class="td-num tabular" style="color:${periodLossMeta.color};">${periodLotLoss.grandVarPct > 0 ? '+' : ''}${fmtNum(periodLotLoss.grandVarPct, 2)}% (${periodLossMeta.dir})</td>
+                </tr>`
+              : '')
+          : '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:12px;">ไม่มีรายการปรุงสุราในช่วงเวลานี้</td></tr>';
+
         document.getElementById('a4PrintSheet').innerHTML = `
           <div class="a4-header">
             <div>
@@ -6548,6 +6855,7 @@
             <div class="a4-kpi">
               <div class="a4-kpi-lbl">ปรุงหัวเชื้อในช่วงรายงาน</div>
               <div class="a4-kpi-val">A:${fmtNum(sumA)} / B:${fmtNum(sumB)} ชุด</div>
+              <div style="font-size:10px;font-weight:700;color:${periodLossMeta.color};margin-top:2px;">ส่วนต่างสูตร: ${periodLotLoss.grandVarPct > 0 ? '+' : ''}${fmtNum(periodLotLoss.grandVarPct, 2)}% (${periodLossMeta.dir})</div>
             </div>
             <div class="a4-kpi">
               <div class="a4-kpi-lbl">ปริมาตรสุราที่ปรุงได้</div>
@@ -6577,7 +6885,22 @@
             <tbody>${stockRows}</tbody>
           </table>
 
-          <h4 style="margin:12px 0 6px;font-size:13px;color:#0F172A;">2. รายละเอียดความเคลื่อนไหว (${filtered.length} รายการ)</h4>
+          <h4 style="margin:12px 0 6px;font-size:13px;color:#0F172A;">2. สรุปยอดสูญเสียในการใช้หัวเชื้อแยกราย Lot &amp; รายชนิดเทียบสูตรมาตรฐาน (+% มากกว่าสูตร · -% น้อยกว่าสูตร)</h4>
+          <table class="a4-table">
+            <thead>
+              <tr>
+                <th>Lot / รอบปรุง</th>
+                <th>ชนิด Flavour</th>
+                <th class="td-num">ตามสูตร (kg)</th>
+                <th class="td-num">ใช้จริง (kg)</th>
+                <th class="td-num">ส่วนต่าง (kg)</th>
+                <th class="td-num">% สูญเสียเทียบสูตร</th>
+              </tr>
+            </thead>
+            <tbody>${lotLossReportRows}</tbody>
+          </table>
+
+          <h4 style="margin:12px 0 6px;font-size:13px;color:#0F172A;">3. รายละเอียดความเคลื่อนไหวและส่วนต่างรายรอบ (${filtered.length} รายการ)</h4>
           <table class="a4-table">
             <thead>
               <tr>
@@ -7221,12 +7544,15 @@
         });
 
         // Blending Smart Floor Controls (Decoupled Set B from returned containers + Max Set A)
+        const resetManualActuals = () => {
+          SKUS.forEach((s) => { manualActualFlags[s.code] = false; });
+        };
         document.getElementById('btnPresetRealFloor').addEventListener('click', () => {
           const b = Math.max(0, Number(state.emptySetBReady || 0));
           const { maxA } = calcMaxSetAAfterB(b);
           document.getElementById('blendSetB').value = String(b);
           document.getElementById('blendSetA').value = String(maxA);
-          renderBlendPreview(); playFeedback('tap');
+          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
           showToast('คำนวณสูตรหน้างานแล้ว', `ชุด B ตามถังคืน ${b} ชุด + ชุด A สูงสุด ${maxA} ชุด`, 'info');
         });
         document.getElementById('btnPresetFefoClear').addEventListener('click', () => {
@@ -7234,28 +7560,41 @@
           const { maxA, lotNo } = calcMaxSetAFromFefoLot(b);
           document.getElementById('blendSetB').value = String(b);
           document.getElementById('blendSetA').value = String(maxA);
-          renderBlendPreview(); playFeedback('tap');
+          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
           showToast('ตั้งเป้าเคลียร์ Batch FEFO', `ชุด B ${b} ชุด + ชุด A ${maxA} ชุด (ปิดยอด ${lotNo})`, 'info');
         });
         document.getElementById('btnPresetMatchB').addEventListener('click', () => {
           const b = Math.max(0, Number(state.emptySetBReady || 0));
           document.getElementById('blendSetB').value = String(b);
-          renderBlendPreview(); playFeedback('tap');
+          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
         });
         document.getElementById('btnPresetMaxA').addEventListener('click', () => {
           const b = Math.max(0, Math.floor(Number(document.getElementById('blendSetB').value || 0)));
           const { maxA } = calcMaxSetAAfterB(b);
           document.getElementById('blendSetA').value = String(maxA);
-          renderBlendPreview(); playFeedback('tap');
+          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
         });
         document.getElementById('btnPresetOnlyA').addEventListener('click', () => {
           document.getElementById('blendSetB').value = '0';
           const { maxA } = calcMaxSetAAfterB(0);
           document.getElementById('blendSetA').value = String(Math.min(maxA, Math.max(1, Number(document.getElementById('blendSetA').value || 10))));
-          renderBlendPreview(); playFeedback('tap');
+          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
         });
-        document.getElementById('blendSetA').addEventListener('input', renderBlendPreview);
-        document.getElementById('blendSetB').addEventListener('input', renderBlendPreview);
+        document.getElementById('btnSyncActualToStd')?.addEventListener('click', () => {
+          resetManualActuals();
+          renderBlendPreview();
+          playFeedback('tap');
+          showToast('ตั้งน้ำหนักใช้จริงตรงตามสูตรแล้ว', 'ส่วนต่างทุกชนิดรีเซ็ตเป็น 0.00%', 'info');
+        });
+        SKUS.forEach((s) => {
+          document.getElementById(SKU_ACT_IDS[s.code].inp)?.addEventListener('input', () => {
+            manualActualFlags[s.code] = true;
+            renderBlendPreview();
+          });
+        });
+
+        document.getElementById('blendSetA').addEventListener('input', () => { resetManualActuals(); renderBlendPreview(); });
+        document.getElementById('blendSetB').addEventListener('input', () => { resetManualActuals(); renderBlendPreview(); });
 
         document.getElementById('blendForm').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -7271,24 +7610,45 @@
 
           const plans = {};
           const used = {};
+          const stdUsed = {};
+          const varianceKg = {};
+          const variancePct = {};
+          let sumStd = 0, sumAct = 0;
           for (const s of SKUS) {
-            const reqKg = Engine.calc_needed_kg(setA, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]);
-            const plan = planFefoAllocation(s.code, reqKg);
+            const stdKg = Math.round(Engine.calc_needed_kg(setA, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]) * 1000) / 1000;
+            const actInp = document.getElementById(SKU_ACT_IDS[s.code].inp);
+            const actKg = Math.max(0, Math.round(Number(actInp ? actInp.value : stdKg) * 1000) / 1000);
+            const plan = planFefoAllocation(s.code, actKg);
             if (!plan.ok) {
               playFeedback('error');
               showToast('สต๊อกไม่เพียงพอ', `${s.code} ขาดอีก ${fmtNum(plan.shortKg, 2)} kg`, 'error');
               return;
             }
             plans[s.code] = plan;
-            used[s.code] = Math.round(reqKg * 1000) / 1000;
+            stdUsed[s.code] = stdKg;
+            used[s.code] = actKg;
+            const vKg = Math.round((actKg - stdKg) * 1000) / 1000;
+            const vPct = stdKg > 0 ? Math.round(((actKg - stdKg) / stdKg) * 10000) / 100 : (actKg > 0 ? 100 : 0);
+            varianceKg[s.code] = vKg;
+            variancePct[s.code] = vPct;
+            sumStd += stdKg;
+            sumAct += actKg;
           }
+
+          const totVarKg = Math.round((sumAct - sumStd) * 1000) / 1000;
+          const totVarPct = sumStd > 0 ? Math.round(((sumAct - sumStd) / sumStd) * 10000) / 100 : 0;
+          const totMeta = formatVarianceLabel(totVarKg, totVarPct);
+          const perSkuSummaryHtml = SKUS.map((s) => {
+            const vm = formatVarianceLabel(varianceKg[s.code], variancePct[s.code]);
+            return `${s.short}: ใช้จริง <b>${fmtNum(used[s.code], 2)}</b> (สูตร ${fmtNum(stdUsed[s.code], 2)} · <span style="color:${vm.color};font-weight:600;">${variancePct[s.code] > 0 ? '+' : ''}${fmtNum(variancePct[s.code], 2)}%</span>)`;
+          }).join('<br/>');
 
           const litersA = calcLiters(setA);
           const readyBefore = Math.max(0, Number(state.emptySetBReady || 0));
           const usedEmptySetB = Math.min(readyBefore, setB);
           const ok = await confirmDialog({
             title: 'ยืนยันปรุงหัวเชื้อและตัดสต๊อก FEFO?',
-            html: `รหัส <b>${escapeHtml(refNo)}</b><br/>ชุดใหญ่ (A): <b>${fmtNum(setA)} ชุด</b> (รองรับสุรา ${fmtNum(litersA)} ลิตร)<br/>ชุดเล็ก (B): <b>${fmtNum(setB)} ชุด</b> (${calcBoxes(setB)} กล่อง · หักถังคืน ${usedEmptySetB} ชุด)<br/><br/>ตัดสต๊อก: GR ${fmtNum(used['GR-635743'], 2)} · RI ${fmtNum(used['RI-369456'], 2)} · HO ${fmtNum(used['HO-819319'], 2)} · MA ${fmtNum(used['MA-329592'], 2)} kg`,
+            html: `รหัส <b>${escapeHtml(refNo)}</b><br/>ชุดใหญ่ (A): <b>${fmtNum(setA)} ชุด</b> (รองรับสุรา ${fmtNum(litersA)} ลิตร)<br/>ชุดเล็ก (B): <b>${fmtNum(setB)} ชุด</b> (${calcBoxes(setB)} กล่อง · หักถังคืน ${usedEmptySetB} ชุด)<br/><br/><b>สรุปส่วนต่างรวม:</b> <span style="color:${totMeta.color};font-weight:700;">${escapeHtml(totMeta.text)}</span><br/><div style="font-size:0.86rem;margin-top:6px;text-align:left;">${perSkuSummaryHtml}</div>`,
             confirmText: 'ยืนยันตัดสต๊อก'
           });
           if (!ok) return;
@@ -7314,16 +7674,20 @@
             operator: document.getElementById('blendOperator').value.trim(),
             note: document.getElementById('blendNote').value.trim(),
             used,
+            stdUsed,
+            varianceKg,
+            variancePct,
             allocations: Array.from(allocLabels),
             deductionDetails
           });
 
+          resetManualActuals();
           persist(); playFeedback('success'); pulseIsland(); renderAll();
           document.getElementById('blendRef').value = `PRD-${todayISO().slice(2, 4)}${todayISO().slice(5, 7)}-${String(state.blends.length + 1).padStart(2, '0')}`;
           document.getElementById('blendSetB').value = String(state.emptySetBReady);
           document.getElementById('blendNote').value = '';
           renderBlendPreview();
-          showToast('ตัดสต๊อกการปรุงสำเร็จ', `บันทึก ${refNo} (ชุด A:${setA} / ชุด B:${setB}) แล้ว`, 'success');
+          showToast('ตัดสต๊อกและบันทึกยอดสูญเสียแล้ว', `${refNo} · ส่วนต่างรวม ${totMeta.text}`, 'success');
         });
 
         // Packaging Return Form + Ready Set B Pool Sync

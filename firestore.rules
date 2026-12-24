@@ -87,6 +87,9 @@ rules_version = '2';
 //   - operator: string (optional, 0..120 chars)
 //   - note: string (optional, 0..500 chars)
 //   - used: map (optional, subset of 4 SKU keys -> number 0..500000)
+//   - stdUsed: map (optional, subset of 4 SKU keys -> number 0..500000; formula target kg)
+//   - varianceKg: map (optional, subset of 4 SKU keys -> number -500000..500000; actual - formula kg)
+//   - variancePct: map (optional, subset of 4 SKU keys -> number -100..10000; % variance)
 //   - allocations: list (optional, 0..20 non-empty strings <= 120 chars)
 //   - deductionDetails: list (optional, 0..20 maps of { lotId, sku, takeKg })
 //   - createdAt: timestamp | ISO string (optional, immutable)
@@ -493,7 +496,7 @@ service cloud.firestore {
         isValidAuditMetadata(data);
     }
 
-    // 4. Blends Validator (Deep inspection for used map, allocations, deductionDetails)
+    // 4. Blends Validator (Deep inspection for used/variance maps, allocations, deductionDetails)
     function isValidUsedSkuMap(m) {
       return m is map &&
         m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
@@ -501,6 +504,15 @@ service cloud.firestore {
         (!('RI-369456' in m) || (m['RI-369456'] is number && m['RI-369456'] >= 0 && m['RI-369456'] <= 500000)) &&
         (!('HO-819319' in m) || (m['HO-819319'] is number && m['HO-819319'] >= 0 && m['HO-819319'] <= 500000)) &&
         (!('MA-329592' in m) || (m['MA-329592'] is number && m['MA-329592'] >= 0 && m['MA-329592'] <= 500000));
+    }
+
+    function isValidSignedSkuMap(m, minVal, maxVal) {
+      return m is map &&
+        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
+        (!('GR-635743' in m) || (m['GR-635743'] is number && m['GR-635743'] >= minVal && m['GR-635743'] <= maxVal)) &&
+        (!('RI-369456' in m) || (m['RI-369456'] is number && m['RI-369456'] >= minVal && m['RI-369456'] <= maxVal)) &&
+        (!('HO-819319' in m) || (m['HO-819319'] is number && m['HO-819319'] >= minVal && m['HO-819319'] <= maxVal)) &&
+        (!('MA-329592' in m) || (m['MA-329592'] is number && m['MA-329592'] >= minVal && m['MA-329592'] <= maxVal));
     }
 
     function isValidBlendAllocList(arr) {
@@ -565,7 +577,8 @@ service cloud.firestore {
     function isValidBlend(data) {
       return hasOnlyAllowedFields(data, [
           'id', 'date', 'refNo', 'setA', 'setB', 'usedEmptySetB',
-          'operator', 'note', 'used', 'allocations', 'deductionDetails',
+          'operator', 'note', 'used', 'stdUsed', 'varianceKg', 'variancePct',
+          'allocations', 'deductionDetails',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, ['date', 'refNo', 'setA', 'setB']) &&
@@ -580,6 +593,9 @@ service cloud.firestore {
         isValidOptStr(data, 'operator', 0, 120) &&
         isValidOptStr(data, 'note', 0, 500) &&
         (!('used' in data) || isValidUsedSkuMap(data.used)) &&
+        (!('stdUsed' in data) || isValidUsedSkuMap(data.stdUsed)) &&
+        (!('varianceKg' in data) || isValidSignedSkuMap(data.varianceKg, -500000, 500000)) &&
+        (!('variancePct' in data) || isValidSignedSkuMap(data.variancePct, -100, 10000)) &&
         (!('allocations' in data) || isValidBlendAllocList(data.allocations)) &&
         (!('deductionDetails' in data) || isValidDeductionList(data.deductionDetails)) &&
         isValidAuditMetadata(data);
