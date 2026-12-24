@@ -1,0 +1,75 @@
+name: Deploy Flavour Logs PWA (GitHub Pages + Optional Firebase)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: true
+
+jobs:
+  build_and_deploy_pages:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage clean static PWA output
+        run: |
+          mkdir -p _site/rust-core/pkg
+          cp index.html manifest.webmanifest sw.js archify-diagram.html _site/
+          if [ -f rust-core/pkg/flavour_core_bg.wasm ]; then
+            cp rust-core/pkg/flavour_core_bg.wasm _site/rust-core/pkg/
+          fi
+          touch _site/.nojekyll
+
+      - name: Inject Firebase Web Config from GitHub Secret (Anti-Leak Pattern)
+        env:
+          FIREBASE_WEB_CONFIG_JSON: ${{ secrets.FIREBASE_WEB_CONFIG_JSON }}
+        run: |
+          if [ -n "$FIREBASE_WEB_CONFIG_JSON" ]; then
+            printf 'window.FLAVOUR_FIREBASE_CONFIG = %s;\n' "$FIREBASE_WEB_CONFIG_JSON" > _site/firebase-config.js
+            echo "Injected runtime firebase-config.js from GitHub Secrets (zero keys in git history)."
+          else
+            echo "FIREBASE_WEB_CONFIG_JSON secret not set; app runs in Offline PWA LocalStorage mode until configured in Admin panel."
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  deploy_firebase_rules:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_FIREBASE_CI == 'true' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Deploy Firestore Rules & Indexes
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes --project "${{ vars.FIREBASE_PROJECT_ID || 'flavour-logs' }}" --non-interactive
