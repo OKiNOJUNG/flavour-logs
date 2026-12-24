@@ -1,0 +1,19 @@
+# Security: NEVER commit API keys, local Firebase configs, or service account credentials
+firebase-config.js
+firebase-config.local.js
+.env
+.env.*
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# Tooling & Local Build Artifacts
+.firebase/
+.impeccable/review/
+.impeccable/mocks/
+node_modules/
+rust-core/target/
+*.log
+.DS_Store
+Thumbs.db

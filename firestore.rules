@@ -1,0 +1,803 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Flavour Logs PWA
+// ===============================================================
+//
+// Firebase Project: Flavour Logs (flavour-logs)
+// Authentication: Firebase Authentication (Email/Password only; anonymous disabled)
+// Operational Accounts:
+//   - staff@flavourlogs.local -> role: 'staff'
+//   - admin@flavourlogs.local -> role: 'admin'
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - uid: string (optional, immutable, must match document ID {uid})
+//   - username: string (required, 1..60 chars, immutable for non-admins)
+//   - role: string (required, enum: 'staff' | 'admin', admin-only writable)
+//   - displayName: string (required, 1..100 chars, user-editable)
+//   - email: string (optional, valid email <= 120 chars, admin-only writable)
+//   - theme: string (optional, enum: 'light' | 'dark', user-editable)
+//   - sound: bool (optional, user-editable)
+//   - active: bool (optional, defaults active if absent, admin-only writable)
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - updatedAt: timestamp | ISO string (optional)
+//
+// Collection: config
+// Document ID: 'recipes'
+// Fields:
+//   - ratesA: map (required, exact 4 SKU keys, each number > 0 && <= 1000)
+//   - ratesB: map (required, exact 4 SKU keys, each number > 0 && <= 1000)
+//   - lotOrderKg: map (optional, exact 4 SKU keys, each number > 0 && <= 100000)
+//   - leadTimeDays: int (required, 1..365)
+//   - lowStockPairs: int (optional, 0..100000)
+//   - drumKg: number (required, > 0 && <= 10000)
+//   - setsPerBox: int (required, 1..1000)
+//   - litersPerPair: number (required, > 0 && <= 10000000)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - updatedBy: string (optional, 1..128 chars)
+//
+// Collection: config
+// Document ID: 'system'
+// Fields:
+//   - isDemo: bool (optional, admin-only)
+//   - demoDismissed: bool (optional, admin-only)
+//   - emptySetBReady: int (optional, 0..100000; staff may update only this pool + updatedAt/updatedBy)
+//   - appVersion: string (optional, 1..40 chars, admin-only)
+//   - plantNameA: string (optional, 1..120 chars, admin-only)
+//   - plantNameB: string (optional, 1..120 chars, admin-only)
+//   - maintenanceMode: bool (optional, admin-only)
+//   - quotaDailyReadLimit: int (optional, 1..10000000, admin-only)
+//   - quotaDailyWriteLimit: int (optional, 1..10000000, admin-only)
+//   - quotaDailyDeleteLimit: int (optional, 1..10000000, admin-only)
+//   - quotaWarningPct: number (optional, > 0 && <= 100, admin-only)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - updatedBy: string (optional, 1..128 chars)
+//
+// Collection: lots
+// Document ID: {lotId}
+// Fields:
+//   - id: string (optional, immutable, 1..80 chars)
+//   - lotNo: string (required, 1..80 chars)
+//   - poNo: string (required, 1..80 chars)
+//   - orderNo: string (required, 1..80 chars)
+//   - stage: int (required, 1..6; staff updates may only keep or advance +1)
+//   - orderDate: string (required, YYYY-MM-DD)
+//   - deliveryDate: string (required, YYYY-MM-DD)
+//   - mfgDate: string (required, YYYY-MM-DD)
+//   - expDate: string (required, YYYY-MM-DD, strictly > mfgDate)
+//   - note: string (optional, 0..500 chars)
+//   - items: list (required, 1..10 maps of { sku, batchNo, initialKg, remainingKg })
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - createdBy: string (optional, immutable, 1..120 chars)
+//   - createdByUid: string (optional, immutable, must equal request.auth.uid on create)
+//   - updatedBy: string (optional, 1..120 chars)
+//
+// Collection: blends
+// Document ID: {blendId}
+// Fields:
+//   - id: string (optional, immutable, 1..80 chars)
+//   - date: string (required, YYYY-MM-DD)
+//   - refNo: string (required, 1..80 chars)
+//   - setA: int (required, 0..100000)
+//   - setB: int (required, 0..100000; setA + setB > 0)
+//   - usedEmptySetB: int (optional, 0..100000)
+//   - operator: string (optional, 0..120 chars)
+//   - note: string (optional, 0..500 chars)
+//   - used: map (optional, subset of 4 SKU keys -> number 0..500000)
+//   - allocations: list (optional, 0..20 non-empty strings <= 120 chars)
+//   - deductionDetails: list (optional, 0..20 maps of { lotId, sku, takeKg })
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - createdBy: string (optional, immutable, 1..120 chars)
+//   - createdByUid: string (optional, immutable, must equal request.auth.uid on create)
+//   - updatedBy: string (optional, 1..120 chars)
+//
+// Collection: packaging_returns
+// Document ID: {pkgId}
+// Fields:
+//   - id: string (optional, immutable, 1..80 chars)
+//   - date: string (required, YYYY-MM-DD)
+//   - docNo: string (optional, 0..80 chars)
+//   - sets: int (required, 1..10000)
+//   - condition: string (required, 1..80 chars)
+//   - note: string (optional, 0..500 chars)
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - createdBy: string (optional, immutable, 1..120 chars)
+//   - createdByUid: string (optional, immutable, must equal request.auth.uid on create)
+//   - updatedBy: string (optional, 1..120 chars)
+//
+// Collection: samples
+// Document ID: {sampleId}
+// Fields:
+//   - id: string (optional, immutable, 1..80 chars)
+//   - lotId: string (optional, 0..80 chars)
+//   - lotNo: string (required, 1..80 chars)
+//   - poNo: string (optional, 0..80 chars)
+//   - orderNo: string (optional, 0..80 chars)
+//   - deliveryDate: string (optional, YYYY-MM-DD or '')
+//   - mfgDate: string (optional, YYYY-MM-DD or '')
+//   - expDate: string (optional, YYYY-MM-DD or '')
+//   - sku: string (required, valid Flavour SKU code)
+//   - batchNo: string (optional, 0..80 chars)
+//   - date: string (required, YYYY-MM-DD)
+//   - volume: string (optional, 0..120 chars)
+//   - location: string (optional, 0..160 chars)
+//   - qc: string (required, 1..80 chars)
+//   - collector: string (optional, 0..120 chars)
+//   - note: string (optional, 0..500 chars)
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - createdBy: string (optional, immutable, 1..120 chars)
+//   - createdByUid: string (optional, immutable, must equal request.auth.uid on create)
+//   - updatedBy: string (optional, 1..120 chars)
+//
+// Collection: notifications
+// Document ID: {notifId}
+// Fields:
+//   - id: string (optional, immutable, 1..100 chars)
+//   - type: string (required, enum: 'reorder' | 'expiry' | 'lowstock' | 'quota' | 'system')
+//   - severity: string (optional, enum: 'info' | 'warn' | 'urgent' | 'critical')
+//   - createdAt: timestamp | ISO string (required, immutable)
+//   - title: string (required, 1..200 chars)
+//   - detail: string (required, 0..1000 chars)
+//   - refLotId: string (optional, 0..80 chars)
+//   - cleared: bool (required; staff updates may only mark cleared == true)
+//   - clearedAt: timestamp | ISO string (optional)
+//   - clearedBy: string (optional, 1..120 chars)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - createdBy: string (optional, immutable, 1..120 chars)
+//   - createdByUid: string (optional, immutable, must equal request.auth.uid on create)
+//   - updatedBy: string (optional, 1..120 chars)
+//
+// Collection: quota_telemetry
+// Document ID: {dateKey} (strict YYYY-MM-DD format)
+// Fields:
+//   - date: string (optional, must equal {dateKey})
+//   - reads: int (optional/at-least-one-counter, 0..10000000, non-decreasing for staff)
+//   - writes: int (optional/at-least-one-counter, 0..10000000, non-decreasing for staff)
+//   - deletes: int (optional/at-least-one-counter, 0..10000000, non-decreasing for staff)
+//   - bytesApprox: int (optional, 0..10000000000, non-decreasing for staff)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - updatedBy: string (optional, 1..128 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Core Auth & Ownership Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return (!('uid' in request.resource.data) ||
+              request.resource.data.uid == request.auth.uid) &&
+             (!('createdByUid' in request.resource.data) ||
+              request.resource.data.createdByUid == request.auth.uid);
+    }
+
+    function uidNotModified() {
+      return (!('uid' in resource.data) ||
+              (('uid' in request.resource.data) &&
+               request.resource.data.uid == resource.data.uid)) &&
+             (!('createdByUid' in resource.data) ||
+              (('createdByUid' in request.resource.data) &&
+               request.resource.data.createdByUid == resource.data.createdByUid));
+    }
+
+    // ===============================================================
+    // RBAC Authority Functions (Trusted Claims + Locked User Profile)
+    // ===============================================================
+
+    function hasTokenRole(allowedRoles) {
+      return isAuthenticated() &&
+        ('role' in request.auth.token) &&
+        request.auth.token.role is string &&
+        request.auth.token.role in allowedRoles;
+    }
+
+    function isVerifiedBootstrapAdmin() {
+      return isAuthenticated() &&
+        ('email' in request.auth.token) &&
+        ('email_verified' in request.auth.token) &&
+        request.auth.token.email == 'admin@flavourlogs.local' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function userProfileMatchesRole(allowedRoles) {
+      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return ('role' in profile) &&
+        profile.role is string &&
+        profile.role in allowedRoles &&
+        (!('active' in profile) || profile.active == true);
+    }
+
+    function hasProfileRole(allowedRoles) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userProfileMatchesRole(allowedRoles);
+    }
+
+    function isAdmin() {
+      return hasTokenRole(['admin']) ||
+        isVerifiedBootstrapAdmin() ||
+        hasProfileRole(['admin']);
+    }
+
+    function isStaffOrAdmin() {
+      return hasTokenRole(['staff', 'admin']) ||
+        isVerifiedBootstrapAdmin() ||
+        hasProfileRole(['staff', 'admin']);
+    }
+
+    // ===============================================================
+    // Generic Schema & Type Helper Functions
+    // ===============================================================
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidOptStr(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 120 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Format-only validation for YYYY-MM-DD calendar date strings
+    function isValidIsoDate(val) {
+      return val is string &&
+        val.size() == 10 &&
+        val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // Format-only validation for YYYY-MM-DD or ISO-8601 timestamp strings
+    function isValidIsoDateOrDateTime(val) {
+      return val is string &&
+        val.size() >= 10 &&
+        val.size() <= 40 &&
+        (val.matches('^\\d{4}-\\d{2}-\\d{2}$') ||
+         val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?$'));
+    }
+
+    function isValidTimestampOrIso(val) {
+      return val is timestamp || isValidIsoDateOrDateTime(val);
+    }
+
+    function isValidOptIsoDate(data, field) {
+      return !(field in data) ||
+        data[field] == '' ||
+        isValidIsoDate(data[field]);
+    }
+
+    function isValidOptTimestampOrIso(data, field) {
+      return !(field in data) || isValidTimestampOrIso(data[field]);
+    }
+
+    function isValidSku(sku) {
+      return sku is string &&
+        sku in ['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592'];
+    }
+
+    function isValidAuditMetadata(data) {
+      return isValidOptTimestampOrIso(data, 'createdAt') &&
+        isValidOptTimestampOrIso(data, 'updatedAt') &&
+        isValidOptStr(data, 'createdBy', 1, 120) &&
+        isValidOptStr(data, 'createdByUid', 1, 128) &&
+        isValidOptStr(data, 'updatedBy', 1, 120);
+    }
+
+    // ===============================================================
+    // Domain Validators (Mandatory in BOTH create and update rules)
+    // ===============================================================
+
+    // 1. User Profile Validator
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields(data, [
+          'uid', 'username', 'role', 'displayName', 'email',
+          'theme', 'sound', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(data, ['username', 'role', 'displayName']) &&
+        (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
+        isNonEmptyStr(data.username, 60) &&
+        data.role is string && data.role in ['staff', 'admin'] &&
+        isNonEmptyStr(data.displayName, 100) &&
+        (!('email' in data) || isValidEmail(data.email)) &&
+        (!('theme' in data) || (data.theme is string && data.theme in ['light', 'dark'])) &&
+        (!('sound' in data) || data.sound is bool) &&
+        (!('active' in data) || data.active is bool) &&
+        isValidOptTimestampOrIso(data, 'createdAt') &&
+        isValidOptTimestampOrIso(data, 'updatedAt');
+    }
+
+    // 2a. Config Recipes Validator
+    function isValidSkuRateMap(m) {
+      return m is map &&
+        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
+        m.keys().hasAll(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
+        m['GR-635743'] is number && m['GR-635743'] > 0 && m['GR-635743'] <= 1000 &&
+        m['RI-369456'] is number && m['RI-369456'] > 0 && m['RI-369456'] <= 1000 &&
+        m['HO-819319'] is number && m['HO-819319'] > 0 && m['HO-819319'] <= 1000 &&
+        m['MA-329592'] is number && m['MA-329592'] > 0 && m['MA-329592'] <= 1000;
+    }
+
+    function isValidSkuLotOrderMap(m) {
+      return m is map &&
+        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
+        m.keys().hasAll(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
+        m['GR-635743'] is number && m['GR-635743'] > 0 && m['GR-635743'] <= 100000 &&
+        m['RI-369456'] is number && m['RI-369456'] > 0 && m['RI-369456'] <= 100000 &&
+        m['HO-819319'] is number && m['HO-819319'] > 0 && m['HO-819319'] <= 100000 &&
+        m['MA-329592'] is number && m['MA-329592'] > 0 && m['MA-329592'] <= 100000;
+    }
+
+    function isValidRecipesConfig(data) {
+      return hasOnlyAllowedFields(data, [
+          'ratesA', 'ratesB', 'lotOrderKg', 'leadTimeDays', 'lowStockPairs',
+          'drumKg', 'setsPerBox', 'litersPerPair', 'updatedAt', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, [
+          'ratesA', 'ratesB', 'leadTimeDays', 'drumKg', 'setsPerBox', 'litersPerPair'
+        ]) &&
+        isValidSkuRateMap(data.ratesA) &&
+        isValidSkuRateMap(data.ratesB) &&
+        (!('lotOrderKg' in data) || isValidSkuLotOrderMap(data.lotOrderKg)) &&
+        data.leadTimeDays is int && data.leadTimeDays > 0 && data.leadTimeDays <= 365 &&
+        (!('lowStockPairs' in data) ||
+         (data.lowStockPairs is int && data.lowStockPairs >= 0 && data.lowStockPairs <= 100000)) &&
+        data.drumKg is number && data.drumKg > 0 && data.drumKg <= 10000 &&
+        data.setsPerBox is int && data.setsPerBox > 0 && data.setsPerBox <= 1000 &&
+        data.litersPerPair is number && data.litersPerPair > 0 && data.litersPerPair <= 10000000 &&
+        isValidOptTimestampOrIso(data, 'updatedAt') &&
+        isValidOptStr(data, 'updatedBy', 1, 128);
+    }
+
+    // 2b. Config System Validator
+    function isValidSystemConfig(data) {
+      return data.keys().size() > 0 &&
+        hasOnlyAllowedFields(data, [
+          'isDemo', 'demoDismissed', 'emptySetBReady', 'appVersion',
+          'plantNameA', 'plantNameB', 'maintenanceMode',
+          'quotaDailyReadLimit', 'quotaDailyWriteLimit', 'quotaDailyDeleteLimit',
+          'quotaWarningPct', 'updatedAt', 'updatedBy'
+        ]) &&
+        (!('isDemo' in data) || data.isDemo is bool) &&
+        (!('demoDismissed' in data) || data.demoDismissed is bool) &&
+        (!('emptySetBReady' in data) ||
+         (data.emptySetBReady is int && data.emptySetBReady >= 0 && data.emptySetBReady <= 100000)) &&
+        isValidOptStr(data, 'appVersion', 1, 40) &&
+        isValidOptStr(data, 'plantNameA', 1, 120) &&
+        isValidOptStr(data, 'plantNameB', 1, 120) &&
+        (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
+        (!('quotaDailyReadLimit' in data) ||
+         (data.quotaDailyReadLimit is int && data.quotaDailyReadLimit > 0 && data.quotaDailyReadLimit <= 10000000)) &&
+        (!('quotaDailyWriteLimit' in data) ||
+         (data.quotaDailyWriteLimit is int && data.quotaDailyWriteLimit > 0 && data.quotaDailyWriteLimit <= 10000000)) &&
+        (!('quotaDailyDeleteLimit' in data) ||
+         (data.quotaDailyDeleteLimit is int && data.quotaDailyDeleteLimit > 0 && data.quotaDailyDeleteLimit <= 10000000)) &&
+        (!('quotaWarningPct' in data) ||
+         (data.quotaWarningPct is number && data.quotaWarningPct > 0 && data.quotaWarningPct <= 100)) &&
+        isValidOptTimestampOrIso(data, 'updatedAt') &&
+        isValidOptStr(data, 'updatedBy', 1, 128);
+    }
+
+    // 3. Lots Validator (Deep inspection for all items up to max 10)
+    function isValidLotItem(item) {
+      return item is map &&
+        item.keys().hasOnly(['sku', 'batchNo', 'initialKg', 'remainingKg']) &&
+        item.keys().hasAll(['sku', 'batchNo', 'initialKg', 'remainingKg']) &&
+        isValidSku(item.sku) &&
+        isNonEmptyStr(item.batchNo, 80) &&
+        item.initialKg is number && item.initialKg >= 0 && item.initialKg <= 100000 &&
+        item.remainingKg is number && item.remainingKg >= 0 && item.remainingKg <= 100000;
+    }
+
+    function isValidLotItemsList(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 10 &&
+        (items.size() <= 0 || isValidLotItem(items[0])) &&
+        (items.size() <= 1 || isValidLotItem(items[1])) &&
+        (items.size() <= 2 || isValidLotItem(items[2])) &&
+        (items.size() <= 3 || isValidLotItem(items[3])) &&
+        (items.size() <= 4 || isValidLotItem(items[4])) &&
+        (items.size() <= 5 || isValidLotItem(items[5])) &&
+        (items.size() <= 6 || isValidLotItem(items[6])) &&
+        (items.size() <= 7 || isValidLotItem(items[7])) &&
+        (items.size() <= 8 || isValidLotItem(items[8])) &&
+        (items.size() <= 9 || isValidLotItem(items[9]));
+    }
+
+    function isValidLot(data) {
+      return hasOnlyAllowedFields(data, [
+          'id', 'lotNo', 'poNo', 'orderNo', 'stage',
+          'orderDate', 'deliveryDate', 'mfgDate', 'expDate',
+          'note', 'items',
+          'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, [
+          'lotNo', 'poNo', 'orderNo', 'stage',
+          'orderDate', 'deliveryDate', 'mfgDate', 'expDate', 'items'
+        ]) &&
+        isValidOptStr(data, 'id', 1, 80) &&
+        isNonEmptyStr(data.lotNo, 80) &&
+        isNonEmptyStr(data.poNo, 80) &&
+        isNonEmptyStr(data.orderNo, 80) &&
+        data.stage is int && data.stage >= 1 && data.stage <= 6 &&
+        isValidIsoDate(data.orderDate) &&
+        isValidIsoDate(data.deliveryDate) &&
+        isValidIsoDate(data.mfgDate) &&
+        isValidIsoDate(data.expDate) &&
+        data.expDate > data.mfgDate &&
+        isValidOptStr(data, 'note', 0, 500) &&
+        isValidLotItemsList(data.items) &&
+        isValidAuditMetadata(data);
+    }
+
+    // 4. Blends Validator (Deep inspection for used map, allocations, deductionDetails)
+    function isValidUsedSkuMap(m) {
+      return m is map &&
+        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
+        (!('GR-635743' in m) || (m['GR-635743'] is number && m['GR-635743'] >= 0 && m['GR-635743'] <= 500000)) &&
+        (!('RI-369456' in m) || (m['RI-369456'] is number && m['RI-369456'] >= 0 && m['RI-369456'] <= 500000)) &&
+        (!('HO-819319' in m) || (m['HO-819319'] is number && m['HO-819319'] >= 0 && m['HO-819319'] <= 500000)) &&
+        (!('MA-329592' in m) || (m['MA-329592'] is number && m['MA-329592'] >= 0 && m['MA-329592'] <= 500000));
+    }
+
+    function isValidBlendAllocList(arr) {
+      return arr is list &&
+        arr.size() <= 20 &&
+        (arr.size() <= 0 || isNonEmptyStr(arr[0], 120)) &&
+        (arr.size() <= 1 || isNonEmptyStr(arr[1], 120)) &&
+        (arr.size() <= 2 || isNonEmptyStr(arr[2], 120)) &&
+        (arr.size() <= 3 || isNonEmptyStr(arr[3], 120)) &&
+        (arr.size() <= 4 || isNonEmptyStr(arr[4], 120)) &&
+        (arr.size() <= 5 || isNonEmptyStr(arr[5], 120)) &&
+        (arr.size() <= 6 || isNonEmptyStr(arr[6], 120)) &&
+        (arr.size() <= 7 || isNonEmptyStr(arr[7], 120)) &&
+        (arr.size() <= 8 || isNonEmptyStr(arr[8], 120)) &&
+        (arr.size() <= 9 || isNonEmptyStr(arr[9], 120)) &&
+        (arr.size() <= 10 || isNonEmptyStr(arr[10], 120)) &&
+        (arr.size() <= 11 || isNonEmptyStr(arr[11], 120)) &&
+        (arr.size() <= 12 || isNonEmptyStr(arr[12], 120)) &&
+        (arr.size() <= 13 || isNonEmptyStr(arr[13], 120)) &&
+        (arr.size() <= 14 || isNonEmptyStr(arr[14], 120)) &&
+        (arr.size() <= 15 || isNonEmptyStr(arr[15], 120)) &&
+        (arr.size() <= 16 || isNonEmptyStr(arr[16], 120)) &&
+        (arr.size() <= 17 || isNonEmptyStr(arr[17], 120)) &&
+        (arr.size() <= 18 || isNonEmptyStr(arr[18], 120)) &&
+        (arr.size() <= 19 || isNonEmptyStr(arr[19], 120));
+    }
+
+    function isValidDeductionItem(d) {
+      return d is map &&
+        d.keys().hasOnly(['lotId', 'sku', 'takeKg']) &&
+        d.keys().hasAll(['lotId', 'sku', 'takeKg']) &&
+        isNonEmptyStr(d.lotId, 80) &&
+        isValidSku(d.sku) &&
+        d.takeKg is number && d.takeKg >= 0 && d.takeKg <= 500000;
+    }
+
+    function isValidDeductionList(arr) {
+      return arr is list &&
+        arr.size() <= 20 &&
+        (arr.size() <= 0 || isValidDeductionItem(arr[0])) &&
+        (arr.size() <= 1 || isValidDeductionItem(arr[1])) &&
+        (arr.size() <= 2 || isValidDeductionItem(arr[2])) &&
+        (arr.size() <= 3 || isValidDeductionItem(arr[3])) &&
+        (arr.size() <= 4 || isValidDeductionItem(arr[4])) &&
+        (arr.size() <= 5 || isValidDeductionItem(arr[5])) &&
+        (arr.size() <= 6 || isValidDeductionItem(arr[6])) &&
+        (arr.size() <= 7 || isValidDeductionItem(arr[7])) &&
+        (arr.size() <= 8 || isValidDeductionItem(arr[8])) &&
+        (arr.size() <= 9 || isValidDeductionItem(arr[9])) &&
+        (arr.size() <= 10 || isValidDeductionItem(arr[10])) &&
+        (arr.size() <= 11 || isValidDeductionItem(arr[11])) &&
+        (arr.size() <= 12 || isValidDeductionItem(arr[12])) &&
+        (arr.size() <= 13 || isValidDeductionItem(arr[13])) &&
+        (arr.size() <= 14 || isValidDeductionItem(arr[14])) &&
+        (arr.size() <= 15 || isValidDeductionItem(arr[15])) &&
+        (arr.size() <= 16 || isValidDeductionItem(arr[16])) &&
+        (arr.size() <= 17 || isValidDeductionItem(arr[17])) &&
+        (arr.size() <= 18 || isValidDeductionItem(arr[18])) &&
+        (arr.size() <= 19 || isValidDeductionItem(arr[19]));
+    }
+
+    function isValidBlend(data) {
+      return hasOnlyAllowedFields(data, [
+          'id', 'date', 'refNo', 'setA', 'setB', 'usedEmptySetB',
+          'operator', 'note', 'used', 'allocations', 'deductionDetails',
+          'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, ['date', 'refNo', 'setA', 'setB']) &&
+        isValidOptStr(data, 'id', 1, 80) &&
+        isValidIsoDate(data.date) &&
+        isNonEmptyStr(data.refNo, 80) &&
+        data.setA is int && data.setA >= 0 && data.setA <= 100000 &&
+        data.setB is int && data.setB >= 0 && data.setB <= 100000 &&
+        (data.setA + data.setB) > 0 &&
+        (!('usedEmptySetB' in data) ||
+         (data.usedEmptySetB is int && data.usedEmptySetB >= 0 && data.usedEmptySetB <= 100000)) &&
+        isValidOptStr(data, 'operator', 0, 120) &&
+        isValidOptStr(data, 'note', 0, 500) &&
+        (!('used' in data) || isValidUsedSkuMap(data.used)) &&
+        (!('allocations' in data) || isValidBlendAllocList(data.allocations)) &&
+        (!('deductionDetails' in data) || isValidDeductionList(data.deductionDetails)) &&
+        isValidAuditMetadata(data);
+    }
+
+    // 5. Packaging Returns Validator
+    function isValidPackagingReturn(data) {
+      return hasOnlyAllowedFields(data, [
+          'id', 'date', 'docNo', 'sets', 'condition', 'note',
+          'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, ['date', 'sets', 'condition']) &&
+        isValidOptStr(data, 'id', 1, 80) &&
+        isValidIsoDate(data.date) &&
+        isValidOptStr(data, 'docNo', 0, 80) &&
+        data.sets is int && data.sets > 0 && data.sets <= 10000 &&
+        isNonEmptyStr(data.condition, 80) &&
+        isValidOptStr(data, 'note', 0, 500) &&
+        isValidAuditMetadata(data);
+    }
+
+    // 6. Retention Samples Validator
+    function isValidSample(data) {
+      return hasOnlyAllowedFields(data, [
+          'id', 'lotId', 'lotNo', 'poNo', 'orderNo',
+          'deliveryDate', 'mfgDate', 'expDate',
+          'sku', 'batchNo', 'date', 'volume', 'location',
+          'qc', 'collector', 'note',
+          'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, ['lotNo', 'sku', 'date', 'qc']) &&
+        isValidOptStr(data, 'id', 1, 80) &&
+        isValidOptStr(data, 'lotId', 0, 80) &&
+        isNonEmptyStr(data.lotNo, 80) &&
+        isValidOptStr(data, 'poNo', 0, 80) &&
+        isValidOptStr(data, 'orderNo', 0, 80) &&
+        isValidOptIsoDate(data, 'deliveryDate') &&
+        isValidOptIsoDate(data, 'mfgDate') &&
+        isValidOptIsoDate(data, 'expDate') &&
+        isValidSku(data.sku) &&
+        isValidOptStr(data, 'batchNo', 0, 80) &&
+        isValidIsoDate(data.date) &&
+        isValidOptStr(data, 'volume', 0, 120) &&
+        isValidOptStr(data, 'location', 0, 160) &&
+        isNonEmptyStr(data.qc, 80) &&
+        isValidOptStr(data, 'collector', 0, 120) &&
+        isValidOptStr(data, 'note', 0, 500) &&
+        isValidAuditMetadata(data);
+    }
+
+    // 7. Notifications Validator
+    function isValidNotification(data) {
+      return hasOnlyAllowedFields(data, [
+          'id', 'type', 'severity', 'createdAt', 'title', 'detail',
+          'refLotId', 'cleared', 'clearedAt', 'clearedBy',
+          'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, ['type', 'createdAt', 'title', 'detail', 'cleared']) &&
+        isValidOptStr(data, 'id', 1, 100) &&
+        data.type is string && data.type in ['reorder', 'expiry', 'lowstock', 'quota', 'system'] &&
+        (!('severity' in data) ||
+         (data.severity is string && data.severity in ['info', 'warn', 'urgent', 'critical'])) &&
+        isValidTimestampOrIso(data.createdAt) &&
+        isNonEmptyStr(data.title, 200) &&
+        data.detail is string && data.detail.size() <= 1000 &&
+        isValidOptStr(data, 'refLotId', 0, 80) &&
+        data.cleared is bool &&
+        isValidOptTimestampOrIso(data, 'clearedAt') &&
+        isValidOptStr(data, 'clearedBy', 1, 120) &&
+        isValidOptTimestampOrIso(data, 'updatedAt') &&
+        isValidOptStr(data, 'createdBy', 1, 120) &&
+        isValidOptStr(data, 'createdByUid', 1, 128) &&
+        isValidOptStr(data, 'updatedBy', 1, 120);
+    }
+
+    // 8. Quota Telemetry Validator (Daily Spark Plan Counter Doc YYYY-MM-DD)
+    function isValidQuotaTelemetry(data, dateKey) {
+      return isValidIsoDate(dateKey) &&
+        hasOnlyAllowedFields(data, [
+          'date', 'reads', 'writes', 'deletes', 'bytesApprox', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasAny(['reads', 'writes', 'deletes']) &&
+        (!('date' in data) || data.date == dateKey) &&
+        (!('reads' in data) ||
+         (data.reads is int && data.reads >= 0 && data.reads <= 10000000)) &&
+        (!('writes' in data) ||
+         (data.writes is int && data.writes >= 0 && data.writes <= 10000000)) &&
+        (!('deletes' in data) ||
+         (data.deletes is int && data.deletes >= 0 && data.deletes <= 10000000)) &&
+        (!('bytesApprox' in data) ||
+         (data.bytesApprox is int && data.bytesApprox >= 0 && data.bytesApprox <= 10000000000)) &&
+        isValidOptTimestampOrIso(data, 'updatedAt') &&
+        isValidOptStr(data, 'updatedBy', 1, 128);
+    }
+
+    function isMonotonicQuotaUpdate() {
+      return (!('reads' in resource.data) ||
+              (('reads' in request.resource.data) &&
+               request.resource.data.reads >= resource.data.reads)) &&
+             (!('writes' in resource.data) ||
+              (('writes' in request.resource.data) &&
+               request.resource.data.writes >= resource.data.writes)) &&
+             (!('deletes' in resource.data) ||
+              (('deletes' in request.resource.data) &&
+               request.resource.data.deletes >= resource.data.deletes)) &&
+             (!('bytesApprox' in resource.data) ||
+              (('bytesApprox' in request.resource.data) &&
+               request.resource.data.bytesApprox >= resource.data.bytesApprox));
+    }
+
+    // ===============================================================
+    // Collection Match Rules
+    // ===============================================================
+
+    // 1. User Profiles & RBAC Roles (No self-escalation; no cross-user PII leak)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() && isValidUser(request.resource.data, uid);
+      allow update: if isAuthenticated() &&
+        isValidUser(request.resource.data, uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        (
+          isAdmin() ||
+          (isOwner(uid) &&
+           (!('active' in resource.data) || resource.data.active == true) &&
+           request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['theme', 'sound', 'displayName', 'updatedAt']) &&
+           request.resource.data.role == resource.data.role &&
+           request.resource.data.username == resource.data.username)
+        );
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // 2. Application Configuration (Strictly scoped to recipes & system)
+    match /config/recipes {
+      allow read: if isStaffOrAdmin();
+      allow create: if isAdmin() && isValidRecipesConfig(request.resource.data);
+      allow update: if isAdmin() && isValidRecipesConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/system {
+      allow read: if isStaffOrAdmin();
+      allow create: if isAdmin() && isValidSystemConfig(request.resource.data);
+      allow update: if isStaffOrAdmin() &&
+        isValidSystemConfig(request.resource.data) &&
+        (
+          isAdmin() ||
+          (('emptySetBReady' in request.resource.data) &&
+           request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['emptySetBReady', 'updatedAt', 'updatedBy']))
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 3. Flavour Inventory Lots & PO Pipeline
+    match /lots/{lotId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        uidUnchanged() &&
+        isValidLot(request.resource.data);
+      allow update: if isStaffOrAdmin() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        isValidLot(request.resource.data) &&
+        (
+          isAdmin() ||
+          request.resource.data.stage == resource.data.stage ||
+          request.resource.data.stage == resource.data.stage + 1
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 4. Blending / Production Deduction Ledger (Append-only for staff; undo via delete)
+    match /blends/{blendId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        uidUnchanged() &&
+        isValidBlend(request.resource.data);
+      allow update: if isAdmin() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        isValidBlend(request.resource.data);
+      allow delete: if isStaffOrAdmin();
+    }
+
+    // 5. Kanchanasingkorn Packaging Returns
+    match /packaging_returns/{pkgId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        uidUnchanged() &&
+        isValidPackagingReturn(request.resource.data);
+      allow update: if isAdmin() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        isValidPackagingReturn(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 6. Retention Samples & QC Records
+    match /samples/{sampleId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        uidUnchanged() &&
+        isValidSample(request.resource.data);
+      allow update: if isStaffOrAdmin() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        isValidSample(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 7. Persistent Bell Notifications (Staff can mark cleared: true; Admin full control)
+    match /notifications/{notifId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        uidUnchanged() &&
+        isValidNotification(request.resource.data);
+      allow update: if isStaffOrAdmin() &&
+        isValidNotification(request.resource.data) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        (
+          isAdmin() ||
+          (request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['cleared', 'clearedAt', 'clearedBy', 'updatedAt', 'updatedBy']) &&
+           request.resource.data.cleared == true)
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 8. Daily Spark Plan Quota Telemetry (Document ID must be YYYY-MM-DD)
+    match /quota_telemetry/{dateKey} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        isValidQuotaTelemetry(request.resource.data, dateKey);
+      allow update: if isStaffOrAdmin() &&
+        isValidQuotaTelemetry(request.resource.data, dateKey) &&
+        (isAdmin() || isMonotonicQuotaUpdate());
+      allow delete: if isAdmin();
+    }
+
+    // 9. Explicit Default Deny Fallback (Blocks all unmatched paths & subcollections)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

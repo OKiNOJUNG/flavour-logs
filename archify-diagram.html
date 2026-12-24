@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archify Diagram — Flavour Logs PO-to-Delivery &amp; Architecture</title>
+  <style>
+    :root {
+      --bg: #EEF3F8;
+      --panel: #FFFFFF;
+      --panel-translucent: rgba(255,255,255,0.88);
+      --stroke: rgba(15,23,42,0.13);
+      --ink: #0F172A;
+      --muted: #475569;
+      --accent: #1D4ED8;
+      --teal: #0B5E56;
+      --amber: #92400E;
+      --indigo: #4338CA;
+      --danger: #B91C1C;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1220;
+      --panel: #131F36;
+      --panel-translucent: rgba(20,31,54,0.92);
+      --stroke: rgba(148,163,184,0.24);
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #60A5FA;
+      --teal: #2DD4BF;
+      --amber: #FBBF24;
+      --indigo: #818CF8;
+      --danger: #F87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--stroke);
+      backdrop-filter: blur(16px);
+    }
+    h1 { margin: 0; font-size: 1.05rem; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, button {
+      font-family: inherit;
+      font-size: 0.84rem;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      color: var(--ink);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .canvas-box, .inspector {
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .canvas-box { overflow: auto; position: relative; }
+    svg { width: 100%; min-width: 0; max-width: 100%; height: auto; display: block; }
+    .node-group { cursor: pointer; transition: opacity 180ms ease; }
+    .node-group.dim { opacity: 0.28; }
+    .node-rect { transition: stroke-width 150ms ease, filter 150ms ease; }
+    .node-group:hover .node-rect, .node-group.active .node-rect { stroke-width: 3; filter: drop-shadow(0 6px 14px rgba(29,78,216,0.22)); }
+    .edge-path { fill: none; stroke-width: 2; transition: opacity 180ms ease, stroke-width 180ms ease; }
+    .edge-path.dim { opacity: 0.16; }
+    .edge-path.highlight { stroke-width: 3.2; }
+    .edge-path.animated { stroke-dasharray: 8 6; animation: flow 1.6s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -28; } }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(29,78,216,0.12);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .meta-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--stroke); font-size: 0.84rem; line-height: 1.6; }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } svg { min-width: 780px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Archify Interactive Diagram — Flavour Logs (PO-to-Delivery &amp; Production Flow)</h1>
+      <div class="sub">คลิกที่แต่ละโหนดเพื่อตรวจสอบเส้นทางต้นน้ำ-ปลายน้ำ (Upstream/Downstream Trace) · Self-contained HTML (Zero CDN)</div>
+    </div>
+    <div class="controls">
+      <input id="searchBox" type="search" placeholder="ค้นหาโหนด (เช่น PO, FEFO, กาญจนสิงขร)..." />
+      <button type="button" id="btnToggleAnim">สลับแอนิเมชันสายพาน</button>
+      <button type="button" id="btnExportSvg">Export SVG</button>
+      <button type="button" id="btnTheme">สลับโหมดสว่าง/มืด</button>
+    </div>
+  </header>
+  <main>
+    <div class="canvas-box">
+      <svg id="diagramSvg" viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนผัง Archify กระบวนการจัดซื้อและปรุงหัวเชื้อ Flavour Logs"></svg>
+    </div>
+    <aside class="inspector" id="inspector">
+      <span class="badge">ARCHIFY INSPECTOR</span>
+      <h2 id="insTitle" style="margin:0 0 6px;font-size:1.05rem;">คลิกเลือกโหนดบนแผนผัง</h2>
+      <div id="insOwner" class="sub">ดูรายละเอียดผู้รับผิดชอบและเส้นทางเชื่อมโยง</div>
+      <div id="insDetail" class="meta-row">แผนผังนี้แสดงจุดเชื่อมโยงทั้งหมดตั้งแต่ระบบแจ้งเตือนเปิด PO, Lead Time 90 วัน, การตรวจรับถึงโรงงานสุรากระทิงแดง, การตัดสต๊อกด้วย Rust/WASM Core, การปรุงชุด A/B และวงจรส่งคืนบรรจุภัณฑ์จากโรงงานสุรากาญจนสิงขร</div>
+      <div id="insLinks" class="meta-row"></div>
+    </aside>
+  </main>
+
+  <script>
+    const NODES = [
+      { id: 'trigger_bell', x: 30, y: 76, w: 220, h: 78, kind: 'trigger', color: '#92400E', label: '1. แจ้งเตือนสั่งซื้อ', sub: 'Bell Badge (Persistent)', owner: 'Flavour Logs System', detail: 'แจ้งเตือนทันทีที่ Lot ล่าสุดเข้าส่งถึงโรงงาน หรือสต๊อกต่ำกว่าเกณฑ์ เลข Badge ค้างจนกว่าผู้ใช้จะกดเคลียร์' },
+      { id: 'po_draft', x: 315, y: 76, w: 225, h: 78, kind: 'process', color: '#1D4ED8', label: '2. ออกใบ PO & Order', sub: '1 Lot = 7,000 kg (280 ถัง)', owner: 'ฝ่ายจัดซื้อ', detail: 'GR 2,000 / RI 2,000 / HO 2,000 / MA 1,000 kg พร้อมเลขที่ PO และเลขที่ Order' },
+      { id: 'supplier_mfg', x: 605, y: 76, w: 225, h: 78, kind: 'external', color: '#4338CA', label: '3. ผลิต & บรรจุ 25 kg', sub: 'ออก Batch / MFG / EXP', owner: 'Supplier ต่างประเทศ', detail: 'ผลิต Flavour 4 ชนิด ออกใบ COA, เลข Batch, วันผลิตและวันหมดอายุ' },
+      { id: 'ocean_transit', x: 895, y: 76, w: 230, h: 78, kind: 'transit', color: '#075985', label: '4. ขนส่ง & ศุลกากร', sub: 'Lead Time ~90 วัน (3 เดือน)', owner: 'Logistics / Import', detail: 'ติดตามระยะเวลาขนส่งและวันกำหนดส่งถึงโรงงานสุรากระทิงแดง' },
+      { id: 'factory_receive', x: 865, y: 245, w: 260, h: 84, kind: 'milestone', color: '#065F46', label: '5. ส่งถึง รง.สุรากระทิงแดง', sub: 'Trigger สั่ง Lot ถัดไปทันที', owner: 'คลังหัวเชื้อ รง.กระทิงแดง', detail: 'ตรวจรับ 280 ถัง บันทึกเข้า Flavour Logs และยิง Trigger วนกลับไปขั้น 1 เพื่อเปิด PO Lot ถัดไป' },
+      { id: 'qc_sample', x: 485, y: 245, w: 265, h: 84, kind: 'storage', color: '#0B5E56', label: '6. เก็บตัวอย่าง & คลัง FEFO', sub: 'Retention Sample ครบ 4 ชนิด', owner: 'ห้อง Lab QC + คลัง', detail: 'เก็บตัวอย่างอ้างอิงทุก Lot ตรวจ QC และเรียงคิวตัดจ่ายตามวันหมดอายุก่อน (FEFO)' },
+      { id: 'wasm_engine', x: 90, y: 245, w: 275, h: 84, kind: 'service', color: '#1D4ED8', label: 'Rust / WASM Compute Core', sub: '490B Binary · Zero-Lag Math', owner: 'rust-core/src/lib.rs', detail: 'คำนวณสูตรชุด A/B คอขวดคู่ผลิต (317 คู่/Lot) ปริมาตรสุรา (30,000 ลิตร/คู่) และตัด FEFO อัตโนมัติ' },
+      { id: 'blend_set_a', x: 30, y: 425, w: 260, h: 84, kind: 'production', color: '#1D4ED8', label: 'หัวเชื้อชุดใหญ่ (ชุด A)', sub: '21.45 kg · รง.สุรากระทิงแดง', owner: 'ห้องผสม รง.กระทิงแดง', detail: 'GR 6.15 + RI 6.15 + HO 6.15 + MA 3.00 kg/ชุด เติมปรุงที่โรงงานสุรากระทิงแดง' },
+      { id: 'blend_set_b', x: 390, y: 425, w: 275, h: 84, kind: 'production', color: '#0B5E56', label: 'หัวเชื้อชุดเล็ก (ชุด B)', sub: '0.60 kg · รง.สุรากาญจนสิงขร', owner: 'บรรจุ 20 ชุด/กล่อง', detail: 'GR 0.15 + RI 0.15 + HO 0.15 + MA 0.15 kg/ชุด รวมกับชุด A 1 คู่ = สุรา 30,000 ลิตร' },
+      { id: 'pkg_return', x: 810, y: 425, w: 280, h: 84, kind: 'loop', color: '#92400E', label: 'รับคืนบรรจุภัณฑ์ กาญจนฯ', sub: 'บันทึกวันที่ + จำนวนชุด/กล่อง', owner: 'กาญจนสิงขร -> กระทิงแดง', detail: 'ติดตามยอดส่งออก vs ส่งคืน vs คงค้าง เพื่อวางแผนผสมส่งรอบถัดไป' },
+      { id: 'storage_layer', x: 240, y: 580, w: 680, h: 74, kind: 'database', color: '#4338CA', label: 'PWA LocalStorage Adapter  -->  Firebase Firestore (Future Ready)', sub: 'ปฏิทินรายวัน · รายงาน PDF A4 (รายวัน/สัปดาห์/เดือน/ปี) · JSON Backup', owner: 'Storage Adapter Layer', detail: 'แยกชั้นจัดเก็บข้อมูลชัดเจน ใช้งานออฟไลน์แบบ PWA ได้ทันที และสลับเชื่อมต่อ Firebase Firestore ได้ในอนาคต' }
+    ];
+
+    const EDGES = [
+      { from: 'trigger_bell', to: 'po_draft', label: 'เปิด PO', mode: 'h' },
+      { from: 'po_draft', to: 'supplier_mfg', label: 'PO/Order', mode: 'h' },
+      { from: 'supplier_mfg', to: 'ocean_transit', label: '280 ถัง', mode: 'h' },
+      { from: 'ocean_transit', to: 'factory_receive', label: 'Lead Time ~90 วัน', mode: 'v' },
+      { from: 'factory_receive', to: 'trigger_bell', label: 'Trigger สั่งซื้อ Lot ถัดไปทันที', mode: 'top-loop', dashed: true },
+      { from: 'factory_receive', to: 'qc_sample', label: 'ตรวจรับ + Sample', mode: 'h-rev' },
+      { from: 'qc_sample', to: 'wasm_engine', label: 'คิวสต๊อก FEFO', mode: 'h-rev' },
+      { from: 'wasm_engine', to: 'blend_set_a', label: '21.45 kg/ชุด', mode: 'v' },
+      { from: 'wasm_engine', to: 'blend_set_b', label: '0.60 kg/ชุด', mode: 'v' },
+      { from: 'blend_set_b', to: 'pkg_return', label: '20 ชุด/กล่อง', mode: 'h-top' },
+      { from: 'pkg_return', to: 'blend_set_b', label: 'ส่งคืนภาชนะเปล่า', mode: 'h-bot', dashed: true },
+      { from: 'blend_set_a', to: 'storage_layer', label: 'บันทึกปฏิทิน & PDF', mode: 'v' },
+      { from: 'blend_set_b', to: 'storage_layer', label: 'ซิงก์ยอดผลิต', mode: 'v' },
+      { from: 'pkg_return', to: 'storage_layer', label: 'ยอดคืนบรรจุภัณฑ์', mode: 'v' }
+    ];
+
+    let selectedId = null;
+    let animOn = true;
+    const svg = document.getElementById('diagramSvg');
+
+    function edgeGeom(e, a, b) {
+      if (e.mode === 'h') {
+        const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+        return { d: `M ${x1} ${y1} L ${x2} ${y2}`, lx: (x1 + x2) / 2, ly: y1 - 12 };
+      }
+      if (e.mode === 'h-rev') {
+        const x1 = a.x, y1 = a.y + a.h / 2, x2 = b.x + b.w, y2 = b.y + b.h / 2;
+        return { d: `M ${x1} ${y1} L ${x2} ${y2}`, lx: (x1 + x2) / 2, ly: y1 - 12 };
+      }
+      if (e.mode === 'h-top') {
+        const x1 = a.x + a.w, y1 = a.y + 26, x2 = b.x, y2 = b.y + 26;
+        return { d: `M ${x1} ${y1} L ${x2} ${y2}`, lx: (x1 + x2) / 2, ly: y1 - 11 };
+      }
+      if (e.mode === 'h-bot') {
+        const x1 = a.x, y1 = a.y + a.h - 24, x2 = b.x + b.w, y2 = b.y + b.h - 24;
+        return { d: `M ${x1} ${y1} L ${x2} ${y2}`, lx: (x1 + x2) / 2, ly: y1 + 17 };
+      }
+      if (e.mode === 'top-loop') {
+        const x1 = a.x + a.w - 30, y1 = a.y, x2 = b.x + b.w / 2, y2 = b.y;
+        return { d: `M ${x1} ${y1} C ${x1} 18, ${x2} 18, ${x2} ${y2}`, lx: (x1 + x2) / 2 - 40, ly: 32 };
+      }
+      const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y;
+      const my = (y1 + y2) / 2;
+      return { d: `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`, lx: (x1 + x2) / 2, ly: my };
+    }
+
+    function render() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const connected = new Set();
+      if (selectedId) {
+        connected.add(selectedId);
+        EDGES.forEach((e) => {
+          if (e.from === selectedId || e.to === selectedId) {
+            connected.add(e.from); connected.add(e.to);
+          }
+        });
+      }
+
+      const defs = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="currentColor" />
+          </marker>
+        </defs>
+      `;
+
+      const edgesMarkup = EDGES.map((e) => {
+        const a = NODES.find((n) => n.id === e.from);
+        const b = NODES.find((n) => n.id === e.to);
+        const g = edgeGeom(e, a, b);
+        const isRel = !selectedId || e.from === selectedId || e.to === selectedId;
+        const cls = ['edge-path', !isRel ? 'dim' : '', selectedId && isRel ? 'highlight' : '', animOn ? 'animated' : ''].join(' ');
+        const strokeCol = e.dashed ? 'var(--amber)' : 'var(--accent)';
+        const pillW = Math.max(66, e.label.length * 6.4 + 16);
+        return `
+          <g style="color:${strokeCol}">
+            <path class="${cls}" d="${g.d}" stroke="${strokeCol}" ${e.dashed ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#arrow)"/>
+            <rect x="${g.lx - pillW / 2}" y="${g.ly - 11}" width="${pillW}" height="20" rx="10" fill="var(--bg)" fill-opacity="0.94" stroke="var(--stroke)" stroke-width="0.8"/>
+            <text x="${g.lx}" y="${g.ly + 3}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${e.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      const nodesMarkup = NODES.map((n) => {
+        const matchSearch = !q || `${n.label} ${n.sub} ${n.detail} ${n.owner}`.toLowerCase().includes(q);
+        const isVis = matchSearch && (!selectedId || connected.has(n.id));
+        const cls = ['node-group', !isVis ? 'dim' : '', selectedId === n.id ? 'active' : ''].join(' ');
+        return `
+          <g class="${cls}" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.label}">
+            <rect class="node-rect" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="16" fill="var(--panel)" stroke="${n.color}" stroke-width="1.8"/>
+            <rect x="${n.x}" y="${n.y}" width="8" height="${n.h}" rx="4" fill="${n.color}"/>
+            <text x="${n.x + 18}" y="${n.y + 30}" font-size="13.5" font-weight="700" fill="var(--ink)">${n.label}</text>
+            <text x="${n.x + 18}" y="${n.y + 52}" font-size="11.5" fill="var(--muted)">${n.sub}</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = defs + edgesMarkup + nodesMarkup;
+      svg.querySelectorAll('.node-group').forEach((g) => {
+        const pick = () => {
+          selectedId = selectedId === g.dataset.id ? null : g.dataset.id;
+          render();
+          updateInspector();
+        };
+        g.addEventListener('click', pick);
+        g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+      });
+    }
+
+    function updateInspector() {
+      const n = NODES.find((x) => x.id === selectedId);
+      if (!n) {
+        document.getElementById('insTitle').textContent = 'คลิกเลือกโหนดบนแผนผัง';
+        document.getElementById('insOwner').textContent = 'ดูรายละเอียดผู้รับผิดชอบและเส้นทางเชื่อมโยง';
+        document.getElementById('insDetail').textContent = 'แผนผังแสดงเส้นทางครบวงจรของ Flavour Logs ตั้งแต่ Trigger แจ้งเตือนสั่งซื้อจนถึงส่งคืนบรรจุภัณฑ์และออกรายงาน PDF';
+        document.getElementById('insLinks').innerHTML = '';
+        return;
+      }
+      document.getElementById('insTitle').textContent = n.label;
+      document.getElementById('insOwner').textContent = `ผู้รับผิดชอบ / โมดูล: ${n.owner}`;
+      document.getElementById('insDetail').textContent = n.detail;
+      const up = EDGES.filter((e) => e.to === n.id).map((e) => `${NODES.find((x) => x.id === e.from)?.label} (${e.label})`);
+      const down = EDGES.filter((e) => e.from === n.id).map((e) => `${NODES.find((x) => x.id === e.to)?.label} (${e.label})`);
+      document.getElementById('insLinks').innerHTML =
+        `<div><strong>ต้นน้ำ (Upstream):</strong> ${up.length ? up.join(', ') : 'จุดเริ่มต้น'}</div>` +
+        `<div style="margin-top:6px;"><strong>ปลายน้ำ (Downstream):</strong> ${down.length ? down.join(', ') : 'ปลายทางจัดเก็บ'}</div>`;
+    }
+
+    document.getElementById('searchBox').addEventListener('input', render);
+    document.getElementById('btnToggleAnim').addEventListener('click', () => { animOn = !animOn; render(); });
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+    document.getElementById('btnExportSvg').addEventListener('click', () => {
+      const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'flavour-logs-archify.svg'; a.click();
+      URL.revokeObjectURL(url);
+    });
+    render();
+  </script>
+</body>
+</html>
