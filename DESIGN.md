@@ -162,7 +162,7 @@ The palette anchors calm daylight glass surfaces with a single primary cobalt ac
 **Primary UI Font:** `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Noto Sans Thai", "Segoe UI", sans-serif`
 **Code / Identifier Font:** `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`
 
-**Character:** Native iOS system geometry paired with Noto Sans Thai produces clean, authoritative Thai diacritics and crisp operational density, while JetBrains Mono is reserved strictly for PO numbers, Order codes, Lot/Batch IDs, and WASM diagnostics.
+**Character:** Native iOS system geometry paired with Noto Sans Thai produces clean, authoritative Thai diacritics and crisp operational density, while JetBrains Mono is reserved strictly for PO numbers, Lot/Batch IDs, and WASM diagnostics. All operational tables standardize Thai dates to `DD/มิ.ย./YYYY` (e.g., `28/มิ.ย./2569`) with `tabular-nums`.
 
 ### Hierarchy
 - **Display** (700, `2.35rem`, `1.12` line-height, `-0.03em` tracking): Bottleneck pair capacity headline metric only.
@@ -218,8 +218,13 @@ Every surface follows soft continuous iOS corner geometry: large glass panels us
 ### Persistent Notification Bell & Drawer
 - **Behavior:** Red numeric badge persists across views and reloads even after inspecting details until the operator explicitly clicks Clear and confirms via SweetAlert2.
 
-### Archify PO-to-Delivery Pipeline
-- **Behavior:** 6 interactive stage cards wired to `ARCHIFY_PROCUREMENT_IR`, showing completed checkmarks, active cobalt highlight, elapsed/remaining days out of 90-day lead time, and 1-click stage advancement.
+### Flow Path PO-to-Delivery Pipeline & Process Tracking Timeline Modal (v2.5)
+- **Pipeline Strip:** 6 interactive stage cards wired to `ARCHIFY_PROCUREMENT_IR`, showing completed checkmarks, active accent highlight, elapsed/remaining days out of 90-day lead time, direct "ดูไทม์ไลน์ติดตามสถานะ" trigger, and 1-click stage advancement.
+- **Process Tracking Timeline Modal:** Split-panel courier-style tracker rendered strictly in Flavour Logs Liquid Glass tokens (Light & Dark parity): left summary column shows Lot/PO metadata (with inline `+ ใส่เลข PO`), per-Flavour Batch + MFG/EXP wells, and quick actions; right vertical timeline traces Stage 1 → 6 with date/time stamps (`28/มิ.ย./2569 · 09:23`), circular SVG icons (`done` / `current` / `upcoming`), and live operational details.
+
+### Dynamic Flavour Palette & Responsive Mobile PO Memo (v2.5)
+- **8-Hue Quarantined Flavour Palette:** Admin-managed Flavours choose from 8 WCAG AA light/dark token pairs (`emerald`, `cerulean`, `indigo`, `copper`, `teal`, `plum`, `rose`, `slate`) used consistently across badges, progress bars, and bottle labels.
+- **Mobile PO Memo (A4):** Uses a mobile tab switcher (`แก้ไขข้อมูล & รายการ` / `ตัวอย่างเอกสาร A4`), a touch-scrollable horizontal viewport (`overflow-x: auto`, `touch-action: pan-x pan-y`) plus a fit-to-screen toggle, and compact responsive item cards with Admin Flavour dropdown + custom `อื่นๆ` entry.
 
 ## Do's and Don'ts
 

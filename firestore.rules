@@ -27,9 +27,17 @@ rules_version = '2';
 // Collection: config
 // Document ID: 'recipes'
 // Fields:
-//   - ratesA: map (required, exact 4 SKU keys, each number > 0 && <= 1000)
-//   - ratesB: map (required, exact 4 SKU keys, each number > 0 && <= 1000)
-//   - lotOrderKg: map (optional, exact 4 SKU keys, each number > 0 && <= 100000)
+//   - flavours: list (optional, 1..30 maps of { code, short, name, rateA, rateB, lotKg, colorKey })
+//       - code: string (required, valid dynamic Flavour SKU code, 1..60 chars, no control chars / whitespace-only)
+//       - short: string (required, 1..20 chars)
+//       - name: string (required, 1..120 chars)
+//       - rateA: number (required, >= 0 && <= 1000)
+//       - rateB: number (required, >= 0 && <= 1000)
+//       - lotKg: number (required, > 0 && <= 100000)
+//       - colorKey: string (required, enum: 'emerald' | 'cerulean' | 'indigo' | 'copper' | 'teal' | 'plum' | 'rose' | 'slate')
+//   - ratesA: map (required, 1..30 dynamic SKU keys -> kg/set A)
+//   - ratesB: map (required, 1..30 dynamic SKU keys -> kg/set B)
+//   - lotOrderKg: map (optional, 1..30 dynamic SKU keys -> standard lot kg)
 //   - leadTimeDays: int (required, 1..365)
 //   - lowStockPairs: int (optional, 0..100000)
 //   - drumKg: number (required, > 0 && <= 10000)
@@ -60,15 +68,16 @@ rules_version = '2';
 // Fields:
 //   - id: string (optional, immutable, 1..80 chars)
 //   - lotNo: string (required, 1..80 chars)
-//   - poNo: string (required, 1..80 chars)
-//   - orderNo: string (required, 1..80 chars)
+//   - poNo: string (optional, 0..80 chars; empty string allowed because PO number may be entered later)
+//   - orderNo: string (DEPRECATED / legacy-only optional, 0..80 chars; retained only for backward compatibility with pre-v2.5.0 docs on merge/update)
 //   - stage: int (required, 1..6; staff updates may only keep or advance +1)
 //   - orderDate: string (required, YYYY-MM-DD)
 //   - deliveryDate: string (required, YYYY-MM-DD)
-//   - mfgDate: string (required, YYYY-MM-DD)
-//   - expDate: string (required, YYYY-MM-DD, strictly > mfgDate)
+//   - mfgDate: string (optional, YYYY-MM-DD or ''; summary date — MFG/EXP tracked per item)
+//   - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
 //   - note: string (optional, 0..500 chars)
-//   - items: list (required, 1..10 maps of { sku, batchNo, initialKg, remainingKg })
+//   - items: list (required, 1..20 maps of { sku, batchNo, initialKg, remainingKg, mfgDate?, expDate? })
+//   - statusHistory: list (optional, 0..20 maps of { stage: int 1..6, at: timestamp | ISO, by?: string 0..120, note?: string 0..300 })
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - updatedAt: timestamp | ISO string (optional)
 //   - createdBy: string (optional, immutable, 1..120 chars)
@@ -86,12 +95,12 @@ rules_version = '2';
 //   - usedEmptySetB: int (optional, 0..100000)
 //   - operator: string (optional, 0..120 chars)
 //   - note: string (optional, 0..500 chars)
-//   - used: map (optional, subset of 4 SKU keys -> number 0..500000)
-//   - stdUsed: map (optional, subset of 4 SKU keys -> number 0..500000; formula target kg)
-//   - varianceKg: map (optional, subset of 4 SKU keys -> number -500000..500000; actual - formula kg)
-//   - variancePct: map (optional, subset of 4 SKU keys -> number -100..10000; % variance)
-//   - stockBeforeKg: map (optional, subset of 4 SKU keys -> number 0..500000; physical stock before blend)
-//   - measuredRemKg: map (optional, subset of 4 SKU keys -> number 0..500000; physical remaining stock after blend)
+//   - used: map (optional, 0..30 dynamic SKU keys -> kg used)
+//   - stdUsed: map (optional, 0..30 dynamic SKU keys -> formula target kg)
+//   - varianceKg: map (optional, 0..30 dynamic SKU keys -> actual - formula kg)
+//   - variancePct: map (optional, 0..30 dynamic SKU keys -> % variance)
+//   - stockBeforeKg: map (optional, 0..30 dynamic SKU keys -> physical stock before blend)
+//   - measuredRemKg: map (optional, 0..30 dynamic SKU keys -> physical remaining stock after blend)
 //   - allocations: list (optional, 0..20 non-empty strings <= 120 chars)
 //   - deductionDetails: list (optional, 0..20 maps of { lotId, sku, takeKg })
 //   - createdAt: timestamp | ISO string (optional, immutable)
@@ -122,11 +131,11 @@ rules_version = '2';
 //   - lotId: string (optional, 0..80 chars)
 //   - lotNo: string (required, 1..80 chars)
 //   - poNo: string (optional, 0..80 chars)
-//   - orderNo: string (optional, 0..80 chars)
+//   - orderNo: string (DEPRECATED / legacy-only optional, 0..80 chars; backward compatibility on update)
 //   - deliveryDate: string (optional, YYYY-MM-DD or '')
 //   - mfgDate: string (optional, YYYY-MM-DD or '')
 //   - expDate: string (optional, YYYY-MM-DD or '')
-//   - sku: string (required, valid Flavour SKU code)
+//   - sku: string (required, valid dynamic Flavour SKU code, 1..60 chars)
 //   - batchNo: string (optional, 0..80 chars)
 //   - date: string (required, YYYY-MM-DD)
 //   - volume: string (optional, 0..120 chars)
@@ -181,7 +190,7 @@ rules_version = '2';
 //   - subject: string (required, 1..200 chars)
 //   - toLine: string (required, 1..200 chars)
 //   - introText: string (required, 1..1500 chars)
-//   - items: list (required, 1..10 maps of { lineNo: int 1..20, label: string 1..160, qtyText: string 1..80 })
+//   - items: list (required, 1..20 maps of { lineNo: int 1..20, label: string 1..160, qtyText: string 1..80 })
 //   - bodyText: string (required, 1..1500 chars)
 //   - closingText: string (required, 1..400 chars)
 //   - signer1Name: string (required, 1..160 chars)
@@ -320,8 +329,7 @@ service cloud.firestore {
       return val is string &&
         val.size() >= 10 &&
         val.size() <= 40 &&
-        (val.matches('^\\d{4}-\\d{2}-\\d{2}$') ||
-         val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?$'));
+        val.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?)?$');
     }
 
     function isValidTimestampOrIso(val) {
@@ -334,13 +342,23 @@ service cloud.firestore {
         isValidIsoDate(data[field]);
     }
 
+    // Validates optional MFG/EXP ISO date pair; enforces exp > mfg when both are non-empty
+    function isValidOptIsoDatePair(mfg, exp) {
+      return (mfg == '' || isValidIsoDate(mfg)) &&
+        (exp == '' || isValidIsoDate(exp)) &&
+        (mfg == '' || exp == '' || exp > mfg);
+    }
+
     function isValidOptTimestampOrIso(data, field) {
       return !(field in data) || isValidTimestampOrIso(data[field]);
     }
 
+    // Dynamic Flavour SKU code: non-empty string, 1..60 chars, no ASCII control chars, not whitespace-only
     function isValidSku(sku) {
       return sku is string &&
-        sku in ['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592'];
+        sku.size() >= 1 &&
+        sku.size() <= 60 &&
+        sku.matches('^[^\\x00-\\x1f\\x7f]*[^\\x00-\\x20\\x7f][^\\x00-\\x1f\\x7f]*$');
     }
 
     function isValidAuditMetadata(data) {
@@ -374,35 +392,68 @@ service cloud.firestore {
         isValidOptTimestampOrIso(data, 'updatedAt');
     }
 
-    // 2a. Config Recipes Validator
+    // 2a. Config Recipes Validator (Dynamic Flavour Catalog — up to 30 flavours)
+    function isValidFlavourFields(code, sh, nm, rA, rB, kg, col) {
+      return isValidSku(code) &&
+        sh is string && sh.size() >= 1 && sh.size() <= 20 &&
+        nm is string && nm.size() >= 1 && nm.size() <= 120 &&
+        rA is number && rA >= 0 && rA <= 1000 &&
+        rB is number && rB >= 0 && rB <= 1000 &&
+        kg is number && kg > 0 && kg <= 100000 &&
+        col is string &&
+        col in ['emerald', 'cerulean', 'indigo', 'copper', 'teal', 'plum', 'rose', 'slate'];
+    }
+
+    function isValidFlavourItem(f) {
+      return f is map &&
+        f.size() == 7 &&
+        f.keys().hasOnly(['code', 'short', 'name', 'rateA', 'rateB', 'lotKg', 'colorKey']) &&
+        isValidFlavourFields(f.code, f.short, f.name, f.rateA, f.rateB, f.lotKg, f.colorKey);
+    }
+
+    function isValidFlavourChunk5(arr, n, i) {
+      return (n <= i || isValidFlavourItem(arr[i])) &&
+        (n <= i + 1 || isValidFlavourItem(arr[i + 1])) &&
+        (n <= i + 2 || isValidFlavourItem(arr[i + 2])) &&
+        (n <= i + 3 || isValidFlavourItem(arr[i + 3])) &&
+        (n <= i + 4 || isValidFlavourItem(arr[i + 4]));
+    }
+
+    function isValidFlavoursListBounded(arr, n) {
+      return n >= 1 && n <= 30 &&
+        isValidFlavourChunk5(arr, n, 0) &&
+        (n <= 5 || isValidFlavourChunk5(arr, n, 5)) &&
+        (n <= 10 || isValidFlavourChunk5(arr, n, 10)) &&
+        (n <= 15 || isValidFlavourChunk5(arr, n, 15)) &&
+        (n <= 20 || isValidFlavourChunk5(arr, n, 20)) &&
+        (n <= 25 || isValidFlavourChunk5(arr, n, 25));
+    }
+
+    function isValidFlavoursList(arr) {
+      return arr is list && isValidFlavoursListBounded(arr, arr.size());
+    }
+
     function isValidSkuRateMap(m) {
       return m is map &&
-        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
-        m.keys().hasAll(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
-        m['GR-635743'] is number && m['GR-635743'] > 0 && m['GR-635743'] <= 1000 &&
-        m['RI-369456'] is number && m['RI-369456'] > 0 && m['RI-369456'] <= 1000 &&
-        m['HO-819319'] is number && m['HO-819319'] > 0 && m['HO-819319'] <= 1000 &&
-        m['MA-329592'] is number && m['MA-329592'] > 0 && m['MA-329592'] <= 1000;
+        m.keys().size() >= 1 &&
+        m.keys().size() <= 30;
     }
 
     function isValidSkuLotOrderMap(m) {
       return m is map &&
-        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
-        m.keys().hasAll(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
-        m['GR-635743'] is number && m['GR-635743'] > 0 && m['GR-635743'] <= 100000 &&
-        m['RI-369456'] is number && m['RI-369456'] > 0 && m['RI-369456'] <= 100000 &&
-        m['HO-819319'] is number && m['HO-819319'] > 0 && m['HO-819319'] <= 100000 &&
-        m['MA-329592'] is number && m['MA-329592'] > 0 && m['MA-329592'] <= 100000;
+        m.keys().size() >= 1 &&
+        m.keys().size() <= 30;
     }
 
     function isValidRecipesConfig(data) {
       return hasOnlyAllowedFields(data, [
-          'ratesA', 'ratesB', 'lotOrderKg', 'leadTimeDays', 'lowStockPairs',
+          'flavours', 'ratesA', 'ratesB', 'lotOrderKg', 'leadTimeDays', 'lowStockPairs',
           'drumKg', 'setsPerBox', 'litersPerPair', 'updatedAt', 'updatedBy'
         ]) &&
         hasRequiredFields(data, [
           'ratesA', 'ratesB', 'leadTimeDays', 'drumKg', 'setsPerBox', 'litersPerPair'
         ]) &&
+        (!('flavours' in data) || isValidFlavoursList(data.flavours)) &&
         isValidSkuRateMap(data.ratesA) &&
         isValidSkuRateMap(data.ratesB) &&
         (!('lotOrderKg' in data) || isValidSkuLotOrderMap(data.lotOrderKg)) &&
@@ -445,135 +496,166 @@ service cloud.firestore {
         isValidOptStr(data, 'updatedBy', 1, 128);
     }
 
-    // 3. Lots Validator (Deep inspection for all items up to max 10)
+    // 3. Lots Validator (Deep inspection for items up to 20 & statusHistory up to 20)
+    function isValidLotItemFields(sku, batchNo, initKg, remKg, mfg, exp) {
+      return isValidSku(sku) &&
+        batchNo is string && batchNo.size() >= 1 && batchNo.size() <= 80 &&
+        initKg is number && initKg >= 0 && initKg <= 100000 &&
+        remKg is number && remKg >= 0 && remKg <= 100000 &&
+        isValidOptIsoDatePair(mfg, exp);
+    }
+
     function isValidLotItem(item) {
       return item is map &&
-        item.keys().hasOnly(['sku', 'batchNo', 'initialKg', 'remainingKg']) &&
+        item.keys().hasOnly(['sku', 'batchNo', 'initialKg', 'remainingKg', 'mfgDate', 'expDate']) &&
         item.keys().hasAll(['sku', 'batchNo', 'initialKg', 'remainingKg']) &&
-        isValidSku(item.sku) &&
-        isNonEmptyStr(item.batchNo, 80) &&
-        item.initialKg is number && item.initialKg >= 0 && item.initialKg <= 100000 &&
-        item.remainingKg is number && item.remainingKg >= 0 && item.remainingKg <= 100000;
+        isValidLotItemFields(
+          item.sku, item.batchNo, item.initialKg, item.remainingKg,
+          item.get('mfgDate', ''), item.get('expDate', '')
+        );
+    }
+
+    function isValidLotItemChunk5(items, n, i) {
+      return (n <= i || isValidLotItem(items[i])) &&
+        (n <= i + 1 || isValidLotItem(items[i + 1])) &&
+        (n <= i + 2 || isValidLotItem(items[i + 2])) &&
+        (n <= i + 3 || isValidLotItem(items[i + 3])) &&
+        (n <= i + 4 || isValidLotItem(items[i + 4]));
+    }
+
+    function isValidLotItemsListBounded(items, n) {
+      return n >= 1 && n <= 20 &&
+        isValidLotItemChunk5(items, n, 0) &&
+        (n <= 5 || isValidLotItemChunk5(items, n, 5)) &&
+        (n <= 10 || isValidLotItemChunk5(items, n, 10)) &&
+        (n <= 15 || isValidLotItemChunk5(items, n, 15));
     }
 
     function isValidLotItemsList(items) {
-      return items is list &&
-        items.size() >= 1 &&
-        items.size() <= 10 &&
-        (items.size() <= 0 || isValidLotItem(items[0])) &&
-        (items.size() <= 1 || isValidLotItem(items[1])) &&
-        (items.size() <= 2 || isValidLotItem(items[2])) &&
-        (items.size() <= 3 || isValidLotItem(items[3])) &&
-        (items.size() <= 4 || isValidLotItem(items[4])) &&
-        (items.size() <= 5 || isValidLotItem(items[5])) &&
-        (items.size() <= 6 || isValidLotItem(items[6])) &&
-        (items.size() <= 7 || isValidLotItem(items[7])) &&
-        (items.size() <= 8 || isValidLotItem(items[8])) &&
-        (items.size() <= 9 || isValidLotItem(items[9]));
+      return items is list && isValidLotItemsListBounded(items, items.size());
+    }
+
+    function isValidStatusHistoryFields(stage, at, by, note) {
+      return stage is int && stage >= 1 && stage <= 6 &&
+        isValidTimestampOrIso(at) &&
+        by is string && by.size() <= 120 &&
+        note is string && note.size() <= 300;
+    }
+
+    function isValidStatusHistoryItem(h) {
+      return h is map &&
+        h.keys().hasOnly(['stage', 'at', 'by', 'note']) &&
+        h.keys().hasAll(['stage', 'at']) &&
+        isValidStatusHistoryFields(h.stage, h.at, h.get('by', ''), h.get('note', ''));
+    }
+
+    function isValidStatusHistoryChunk5(arr, n, i) {
+      return (n <= i || isValidStatusHistoryItem(arr[i])) &&
+        (n <= i + 1 || isValidStatusHistoryItem(arr[i + 1])) &&
+        (n <= i + 2 || isValidStatusHistoryItem(arr[i + 2])) &&
+        (n <= i + 3 || isValidStatusHistoryItem(arr[i + 3])) &&
+        (n <= i + 4 || isValidStatusHistoryItem(arr[i + 4]));
+    }
+
+    function isValidStatusHistoryListBounded(arr, n) {
+      return n <= 20 &&
+        (n == 0 || isValidStatusHistoryChunk5(arr, n, 0)) &&
+        (n <= 5 || isValidStatusHistoryChunk5(arr, n, 5)) &&
+        (n <= 10 || isValidStatusHistoryChunk5(arr, n, 10)) &&
+        (n <= 15 || isValidStatusHistoryChunk5(arr, n, 15));
+    }
+
+    function isValidStatusHistoryList(arr) {
+      return arr is list && isValidStatusHistoryListBounded(arr, arr.size());
     }
 
     function isValidLot(data) {
       return hasOnlyAllowedFields(data, [
           'id', 'lotNo', 'poNo', 'orderNo', 'stage',
           'orderDate', 'deliveryDate', 'mfgDate', 'expDate',
-          'note', 'items',
+          'note', 'items', 'statusHistory',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, [
-          'lotNo', 'poNo', 'orderNo', 'stage',
-          'orderDate', 'deliveryDate', 'mfgDate', 'expDate', 'items'
+          'lotNo', 'stage', 'orderDate', 'deliveryDate', 'items'
         ]) &&
         isValidOptStr(data, 'id', 1, 80) &&
         isNonEmptyStr(data.lotNo, 80) &&
-        isNonEmptyStr(data.poNo, 80) &&
-        isNonEmptyStr(data.orderNo, 80) &&
+        isValidOptStr(data, 'poNo', 0, 80) &&
+        // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility with pre-v2.5.0 docs on merge/update
+        isValidOptStr(data, 'orderNo', 0, 80) &&
         data.stage is int && data.stage >= 1 && data.stage <= 6 &&
         isValidIsoDate(data.orderDate) &&
         isValidIsoDate(data.deliveryDate) &&
-        isValidIsoDate(data.mfgDate) &&
-        isValidIsoDate(data.expDate) &&
-        data.expDate > data.mfgDate &&
+        isValidOptIsoDatePair(data.get('mfgDate', ''), data.get('expDate', '')) &&
         isValidOptStr(data, 'note', 0, 500) &&
         isValidLotItemsList(data.items) &&
+        (!('statusHistory' in data) || isValidStatusHistoryList(data.statusHistory)) &&
         isValidAuditMetadata(data);
     }
 
-    // 4. Blends Validator (Deep inspection for used/variance maps, allocations, deductionDetails)
+    // 4. Blends Validator (Dynamic SKU maps + deep inspection for allocations & deductionDetails)
     function isValidUsedSkuMap(m) {
       return m is map &&
-        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
-        (!('GR-635743' in m) || (m['GR-635743'] is number && m['GR-635743'] >= 0 && m['GR-635743'] <= 500000)) &&
-        (!('RI-369456' in m) || (m['RI-369456'] is number && m['RI-369456'] >= 0 && m['RI-369456'] <= 500000)) &&
-        (!('HO-819319' in m) || (m['HO-819319'] is number && m['HO-819319'] >= 0 && m['HO-819319'] <= 500000)) &&
-        (!('MA-329592' in m) || (m['MA-329592'] is number && m['MA-329592'] >= 0 && m['MA-329592'] <= 500000));
+        m.keys().size() <= 30;
     }
 
-    function isValidSignedSkuMap(m, minVal, maxVal) {
+    function isValidSignedSkuMap(m) {
       return m is map &&
-        m.keys().hasOnly(['GR-635743', 'RI-369456', 'HO-819319', 'MA-329592']) &&
-        (!('GR-635743' in m) || (m['GR-635743'] is number && m['GR-635743'] >= minVal && m['GR-635743'] <= maxVal)) &&
-        (!('RI-369456' in m) || (m['RI-369456'] is number && m['RI-369456'] >= minVal && m['RI-369456'] <= maxVal)) &&
-        (!('HO-819319' in m) || (m['HO-819319'] is number && m['HO-819319'] >= minVal && m['HO-819319'] <= maxVal)) &&
-        (!('MA-329592' in m) || (m['MA-329592'] is number && m['MA-329592'] >= minVal && m['MA-329592'] <= maxVal));
+        m.keys().size() <= 30;
+    }
+
+    function isValidBlendAllocChunk5(arr, n, i) {
+      return (n <= i || isNonEmptyStr(arr[i], 120)) &&
+        (n <= i + 1 || isNonEmptyStr(arr[i + 1], 120)) &&
+        (n <= i + 2 || isNonEmptyStr(arr[i + 2], 120)) &&
+        (n <= i + 3 || isNonEmptyStr(arr[i + 3], 120)) &&
+        (n <= i + 4 || isNonEmptyStr(arr[i + 4], 120));
+    }
+
+    function isValidBlendAllocListBounded(arr, n) {
+      return n <= 20 &&
+        (n == 0 || isValidBlendAllocChunk5(arr, n, 0)) &&
+        (n <= 5 || isValidBlendAllocChunk5(arr, n, 5)) &&
+        (n <= 10 || isValidBlendAllocChunk5(arr, n, 10)) &&
+        (n <= 15 || isValidBlendAllocChunk5(arr, n, 15));
     }
 
     function isValidBlendAllocList(arr) {
-      return arr is list &&
-        arr.size() <= 20 &&
-        (arr.size() <= 0 || isNonEmptyStr(arr[0], 120)) &&
-        (arr.size() <= 1 || isNonEmptyStr(arr[1], 120)) &&
-        (arr.size() <= 2 || isNonEmptyStr(arr[2], 120)) &&
-        (arr.size() <= 3 || isNonEmptyStr(arr[3], 120)) &&
-        (arr.size() <= 4 || isNonEmptyStr(arr[4], 120)) &&
-        (arr.size() <= 5 || isNonEmptyStr(arr[5], 120)) &&
-        (arr.size() <= 6 || isNonEmptyStr(arr[6], 120)) &&
-        (arr.size() <= 7 || isNonEmptyStr(arr[7], 120)) &&
-        (arr.size() <= 8 || isNonEmptyStr(arr[8], 120)) &&
-        (arr.size() <= 9 || isNonEmptyStr(arr[9], 120)) &&
-        (arr.size() <= 10 || isNonEmptyStr(arr[10], 120)) &&
-        (arr.size() <= 11 || isNonEmptyStr(arr[11], 120)) &&
-        (arr.size() <= 12 || isNonEmptyStr(arr[12], 120)) &&
-        (arr.size() <= 13 || isNonEmptyStr(arr[13], 120)) &&
-        (arr.size() <= 14 || isNonEmptyStr(arr[14], 120)) &&
-        (arr.size() <= 15 || isNonEmptyStr(arr[15], 120)) &&
-        (arr.size() <= 16 || isNonEmptyStr(arr[16], 120)) &&
-        (arr.size() <= 17 || isNonEmptyStr(arr[17], 120)) &&
-        (arr.size() <= 18 || isNonEmptyStr(arr[18], 120)) &&
-        (arr.size() <= 19 || isNonEmptyStr(arr[19], 120));
+      return arr is list && isValidBlendAllocListBounded(arr, arr.size());
+    }
+
+    function isValidDeductionFields(lotId, sku, takeKg) {
+      return lotId is string && lotId.size() >= 1 && lotId.size() <= 80 &&
+        isValidSku(sku) &&
+        takeKg is number && takeKg >= 0 && takeKg <= 500000;
     }
 
     function isValidDeductionItem(d) {
       return d is map &&
+        d.size() == 3 &&
         d.keys().hasOnly(['lotId', 'sku', 'takeKg']) &&
-        d.keys().hasAll(['lotId', 'sku', 'takeKg']) &&
-        isNonEmptyStr(d.lotId, 80) &&
-        isValidSku(d.sku) &&
-        d.takeKg is number && d.takeKg >= 0 && d.takeKg <= 500000;
+        isValidDeductionFields(d.lotId, d.sku, d.takeKg);
+    }
+
+    function isValidDeductionChunk5(arr, n, i) {
+      return (n <= i || isValidDeductionItem(arr[i])) &&
+        (n <= i + 1 || isValidDeductionItem(arr[i + 1])) &&
+        (n <= i + 2 || isValidDeductionItem(arr[i + 2])) &&
+        (n <= i + 3 || isValidDeductionItem(arr[i + 3])) &&
+        (n <= i + 4 || isValidDeductionItem(arr[i + 4]));
+    }
+
+    function isValidDeductionListBounded(arr, n) {
+      return n <= 20 &&
+        (n == 0 || isValidDeductionChunk5(arr, n, 0)) &&
+        (n <= 5 || isValidDeductionChunk5(arr, n, 5)) &&
+        (n <= 10 || isValidDeductionChunk5(arr, n, 10)) &&
+        (n <= 15 || isValidDeductionChunk5(arr, n, 15));
     }
 
     function isValidDeductionList(arr) {
-      return arr is list &&
-        arr.size() <= 20 &&
-        (arr.size() <= 0 || isValidDeductionItem(arr[0])) &&
-        (arr.size() <= 1 || isValidDeductionItem(arr[1])) &&
-        (arr.size() <= 2 || isValidDeductionItem(arr[2])) &&
-        (arr.size() <= 3 || isValidDeductionItem(arr[3])) &&
-        (arr.size() <= 4 || isValidDeductionItem(arr[4])) &&
-        (arr.size() <= 5 || isValidDeductionItem(arr[5])) &&
-        (arr.size() <= 6 || isValidDeductionItem(arr[6])) &&
-        (arr.size() <= 7 || isValidDeductionItem(arr[7])) &&
-        (arr.size() <= 8 || isValidDeductionItem(arr[8])) &&
-        (arr.size() <= 9 || isValidDeductionItem(arr[9])) &&
-        (arr.size() <= 10 || isValidDeductionItem(arr[10])) &&
-        (arr.size() <= 11 || isValidDeductionItem(arr[11])) &&
-        (arr.size() <= 12 || isValidDeductionItem(arr[12])) &&
-        (arr.size() <= 13 || isValidDeductionItem(arr[13])) &&
-        (arr.size() <= 14 || isValidDeductionItem(arr[14])) &&
-        (arr.size() <= 15 || isValidDeductionItem(arr[15])) &&
-        (arr.size() <= 16 || isValidDeductionItem(arr[16])) &&
-        (arr.size() <= 17 || isValidDeductionItem(arr[17])) &&
-        (arr.size() <= 18 || isValidDeductionItem(arr[18])) &&
-        (arr.size() <= 19 || isValidDeductionItem(arr[19]));
+      return arr is list && isValidDeductionListBounded(arr, arr.size());
     }
 
     function isValidBlend(data) {
@@ -597,8 +679,8 @@ service cloud.firestore {
         isValidOptStr(data, 'note', 0, 500) &&
         (!('used' in data) || isValidUsedSkuMap(data.used)) &&
         (!('stdUsed' in data) || isValidUsedSkuMap(data.stdUsed)) &&
-        (!('varianceKg' in data) || isValidSignedSkuMap(data.varianceKg, -500000, 500000)) &&
-        (!('variancePct' in data) || isValidSignedSkuMap(data.variancePct, -100, 10000)) &&
+        (!('varianceKg' in data) || isValidSignedSkuMap(data.varianceKg)) &&
+        (!('variancePct' in data) || isValidSignedSkuMap(data.variancePct)) &&
         (!('stockBeforeKg' in data) || isValidUsedSkuMap(data.stockBeforeKg)) &&
         (!('measuredRemKg' in data) || isValidUsedSkuMap(data.measuredRemKg)) &&
         (!('allocations' in data) || isValidBlendAllocList(data.allocations)) &&
@@ -636,6 +718,7 @@ service cloud.firestore {
         isValidOptStr(data, 'lotId', 0, 80) &&
         isNonEmptyStr(data.lotNo, 80) &&
         isValidOptStr(data, 'poNo', 0, 80) &&
+        // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility with pre-v2.5.0 docs on update
         isValidOptStr(data, 'orderNo', 0, 80) &&
         isValidOptIsoDate(data, 'deliveryDate') &&
         isValidOptIsoDate(data, 'mfgDate') &&
@@ -711,30 +794,38 @@ service cloud.firestore {
                request.resource.data.bytesApprox >= resource.data.bytesApprox));
     }
 
-    // 9. Official Purchase Order Memos Validator (Deep inspection for all items up to max 10)
+    // 9. Official Purchase Order Memos Validator (Deep inspection for all items up to max 20)
+    function isValidPoMemoItemFields(lineNo, label, qtyText) {
+      return lineNo is int && lineNo >= 1 && lineNo <= 20 &&
+        label is string && label.size() >= 1 && label.size() <= 160 &&
+        qtyText is string && qtyText.size() >= 1 && qtyText.size() <= 80;
+    }
+
     function isValidPoMemoItem(item) {
       return item is map &&
+        item.size() == 3 &&
         item.keys().hasOnly(['lineNo', 'label', 'qtyText']) &&
-        item.keys().hasAll(['lineNo', 'label', 'qtyText']) &&
-        item.lineNo is int && item.lineNo >= 1 && item.lineNo <= 20 &&
-        isNonEmptyStr(item.label, 160) &&
-        isNonEmptyStr(item.qtyText, 80);
+        isValidPoMemoItemFields(item.lineNo, item.label, item.qtyText);
+    }
+
+    function isValidPoMemoItemChunk5(items, n, i) {
+      return (n <= i || isValidPoMemoItem(items[i])) &&
+        (n <= i + 1 || isValidPoMemoItem(items[i + 1])) &&
+        (n <= i + 2 || isValidPoMemoItem(items[i + 2])) &&
+        (n <= i + 3 || isValidPoMemoItem(items[i + 3])) &&
+        (n <= i + 4 || isValidPoMemoItem(items[i + 4]));
+    }
+
+    function isValidPoMemoItemsListBounded(items, n) {
+      return n >= 1 && n <= 20 &&
+        isValidPoMemoItemChunk5(items, n, 0) &&
+        (n <= 5 || isValidPoMemoItemChunk5(items, n, 5)) &&
+        (n <= 10 || isValidPoMemoItemChunk5(items, n, 10)) &&
+        (n <= 15 || isValidPoMemoItemChunk5(items, n, 15));
     }
 
     function isValidPoMemoItemsList(items) {
-      return items is list &&
-        items.size() >= 1 &&
-        items.size() <= 10 &&
-        (items.size() <= 0 || isValidPoMemoItem(items[0])) &&
-        (items.size() <= 1 || isValidPoMemoItem(items[1])) &&
-        (items.size() <= 2 || isValidPoMemoItem(items[2])) &&
-        (items.size() <= 3 || isValidPoMemoItem(items[3])) &&
-        (items.size() <= 4 || isValidPoMemoItem(items[4])) &&
-        (items.size() <= 5 || isValidPoMemoItem(items[5])) &&
-        (items.size() <= 6 || isValidPoMemoItem(items[6])) &&
-        (items.size() <= 7 || isValidPoMemoItem(items[7])) &&
-        (items.size() <= 8 || isValidPoMemoItem(items[8])) &&
-        (items.size() <= 9 || isValidPoMemoItem(items[9]));
+      return items is list && isValidPoMemoItemsListBounded(items, items.size());
     }
 
     function isValidPoMemo(data) {
