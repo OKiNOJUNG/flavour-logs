@@ -1,6 +1,6 @@
 # เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
 
-**เวอร์ชัน:** 2.2.0  
+**เวอร์ชัน:** 2.3.0  
 **ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
 **สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
 **URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
@@ -46,7 +46,7 @@ flowchart TD
     SW["Service Worker (sw.js v2.0.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
     WASM["Compute Core (Rust -> WebAssembly)<br/>490B Inline .wasm + JS Parity Fallback"]
     DASH["Interlinked Insights Dashboard<br/>FEFO · PO ETA · Set B Pool · Expiry · QC"]
-    ARCH["Archify PO-to-Delivery Pipeline<br/>6-Stage Typed JSON IR + archify-diagram.html"]
+    ARCH["ผัง Flow Path PO-to-Delivery Pipeline<br/>6-Stage Typed JSON IR + archify-diagram.html"]
     PRINT["Print & Export Engine<br/>A4 PDF Report (html2pdf.js) + Bottle Labels"]
     ADAPTER["Dual Storage & Auth Adapter"]
     LOCAL["LocalStorage + Salted SHA-256 Auth<br/>(Offline-First Fallback)"]
@@ -79,7 +79,7 @@ flowchart TD
 3. **สายพานจัดซื้อ & ความเสี่ยงขาดสต๊อก (PO Pipeline ↔ Lead Time 90 วัน)**: เทียบวันคงเหลือของสต๊อกปัจจุบันกับวันกำหนดส่ง (ETA) ของ PO ที่อยู่ระหว่างทาง
 4. **คุณภาพ & การหมดอายุ (FEFO Expiry ↔ Retention QC)**: เตือน Batch ที่ใกล้หมดอายุที่สุดพร้อมสถานะการเก็บตัวอย่างครบทั้ง 4 ชนิดของ Lot ล่าสุด
 
-### 2.3 สายพานจัดซื้อ Archify PO-to-Delivery (6 ขั้นตอน)
+### 2.3 ผัง Flow Path จัดซื้อ PO-to-Delivery (6 ขั้นตอน)
 อ้างอิง Typed JSON IR ใน `.archify/flavour-logs-procurement/candidate.json` และแผนผังโต้ตอบ `archify-diagram.html`:
 1. **Stage 1 — ร่างขออนุมัติสั่งซื้อ (Draft)**
 2. **Stage 2 — ออกใบ PO & Order**
@@ -125,7 +125,7 @@ flowchart TD
 | `config/recipes` | `recipes` | Staff / Admin | Admin | Admin | Admin | บังคับ Map ครบ 4 SKU (`ratesA`, `ratesB`, optional `lotOrderKg`), ค่า > 0 และอยู่ในช่วงปลอดภัย |
 | `config/system` | `system` | Staff / Admin | Admin | Admin หรือ Staff **เฉพาะฟิลด์ `emptySetBReady`, `updatedAt`, `updatedBy`** | Admin | ป้องกัน Staff แก้ `isDemo`, `maintenanceMode`, หรือ Quota limits |
 | `lots` | `{lotId}` | Staff / Admin | Staff / Admin | Staff (`stage` คงเดิมหรือ +1 เท่านั้น) / Admin | Admin | ตรวจ `expDate > mfgDate`, รูปแบบ `YYYY-MM-DD`, `items` 1–10 รายการ, ล็อก `createdByUid` |
-| `blends` | `{blendId}` | Staff / Admin | Staff / Admin | Admin | Staff / Admin (รองรับ Undo) | `setA + setB > 0`, ตรวจ Map `used` (ใช้จริง), `stdUsed` (ตามสูตร), `varianceKg`, `variancePct`, `allocations` (<=20), `deductionDetails` (<=20) |
+| `blends` | `{blendId}` | Staff / Admin | Staff / Admin | Admin | Staff / Admin (รองรับ Undo) | `setA + setB > 0`, ตรวจ Map `stockBeforeKg`, `measuredRemKg` (ชั่งคงเหลือหลังปรุง), `used` (ใช้จริง), `stdUsed` (ตามสูตร), `varianceKg`, `variancePct`, `allocations` (<=20), `deductionDetails` (<=20) |
 | `packaging_returns` | `{pkgId}` | Staff / Admin | Staff / Admin | Admin | Admin | `sets` 1..10,000, Append-only สำหรับ Staff |
 | `samples` | `{sampleId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | ตรวจ SKU 4 ชนิด, วันที่ ISO, ล็อก `createdByUid` |
 | `notifications` | `{notifId}` | Staff / Admin | Staff / Admin | Staff (เปลี่ยนเป็น `cleared: true` เท่านั้น) / Admin | Admin | ป้องกัน Staff แก้ข้อความแจ้งเตือนหรือปลดเคลียร์ย้อนกลับ |
@@ -196,7 +196,7 @@ flowchart TD
 | รายการที่ตรวจพบ / ปรับปรุง | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
 |---|---|---|
 | บันทึกข้อความขอซื้อ PO ตามแบบฟอร์มทางการของโรงงาน (แก้ไขได้ทุกส่วน + บันทึก + พิมพ์/PDF A4) | **Feature v2.1** | เพิ่ม Modal บันทึกข้อความ (`#poMemoModalBackdrop`) ฟอนต์ Sarabun ขนาด A4 ตรงแบบฟอร์มแนบ แก้ไขได้ทุกฟิลด์ + เชื่อม `po_memos` ใน Firestore + ปุ่มเปิดจากแจ้งเตือนกระดิ่ง, Dashboard และหน้า Lots |
-| ระบบสรุปยอดสูญเสียในการใช้หัวเชื้อรายรอบ & ราย Lot เทียบสูตรมาตรฐาน (`±kg` / `±%`) | **Feature v2.2** | เพิ่มช่องกรอกน้ำหนักใช้จริง 4 ตัวในหน้าปรุงหัวเชื้อ (Smart Default = ตามสูตร), ตัดสต๊อก FEFO ตามน้ำหนักใช้จริง, คำนวณส่วนต่าง `±kg` และ `±%` (มากกว่า/น้อยกว่าสูตร) พร้อมตารางสรุปยอดสูญเสียแยกราย Lot อัตโนมัติทั้งบนหน้าปรุงและในรายงาน PDF A4 + อัปเดต `firestore.rules` (`stdUsed`, `varianceKg`, `variancePct`) |
+| ระบบสรุปยอดสูญเสียจากการชั่งวัดคงเหลือหลังปรุง & Dashboard ประวัติการสูญเสียรายตัว (Interactive) + Admin Offline Backup/Import + เปลี่ยนชื่อเป็น ผัง Flow Path | **Feature v2.3** | ชั่งวัดคงเหลือหลังปรุง (`measuredRemKg`) เทียบก่อนปรุง (`stockBeforeKg`) คำนวณ `ใช้จริง = ก่อนปรุง - คงเหลือจริง` และ `% สูญเสียเทียบสูตร` อัตโนมัติ, แสดง Interactive Loss History Dashboard รายตัว (แท็บ 4 SKU, Sparkline, กราฟแท่ง +/- รายรอบ, Round Inspector, กรองตาม Lot), เพิ่มปุ่ม Backup/Import Offline (.json แบบไม่ติด API Key) ในศูนย์ควบคุม Admin, และเปลี่ยนคำว่า Archify ทุกจุดเป็น "ผัง Flow Path" |
 | ปุ่ม "ข้ามไปยังเนื้อหาหลัก" (`.skip-link`) โผล่ในหน้าพิมพ์ Label และ Report + ฉลากเรียงไม่ครบ 6 ใบ/A4 | **High** | ซ่อน `.skip-link` ใน `@media print` ทุกโหมด, แบ่งฉลากขวดเป็นหน้า `.label-a4-page` แบบ 2 คอลัมน์ สูงสุด 6 ใบ/หน้า A4 (ทั้งสติกเกอร์และขวดใหญ่) + ปุ่มบันทึก PDF Label โดยตรง |
 | การ์ดสรุป 4 ใบในรายงาน A4 ซ้อนแถวในบางความกว้าง + ปฏิทิน Desktop เล็กเกินไป | **Medium** | ล็อก `.a4-summary-strip` เป็น `repeat(4, minmax(0, 1fr))` แถวเดียวเสมอ, ขยายช่องปฏิทิน Desktop (`min-height: 124px`, แสดงได้ 4 ชิป/วัน) + ปุ่มขยายปฏิทิน และเพิ่มปุ่มขยายเต็มหน้าจอ (Fullscreen) ที่ Topbar |
 | ข้อมูลสาธิตติดมากับค่าเริ่มต้น & กล่องสถานะ WASM Core/DB ทำให้ Staff สับสน | **Medium** | เปลี่ยนค่าเริ่มต้นเป็นฐานข้อมูลว่างพร้อมใช้งานจริง (`createEmptyState()`), ล้าง Demo เก่าอัตโนมัติ, ซ่อนกล่อง `WASM Core / Local PWA` ด้วย `data-admin-only="true"` เฉพาะ Admin |
