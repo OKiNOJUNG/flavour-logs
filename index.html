@@ -19,7 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <!-- SweetAlert2 >= 2.0 (v11) & html2pdf.js (with clean offline fallbacks) -->
+  <!-- SweetAlert2 >= 2.0 (v11), html2pdf.js & GreenSock GSAP (npm install gsap -> vendor/gsap.min.js) -->
+  <script src="./vendor/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
 
@@ -2622,7 +2623,7 @@
           </svg>
         </div>
         <h1 style="margin:2px 0 0;font-size:1.45rem;letter-spacing:-0.02em;">Flavour Logs</h1>
-        <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);">เข้าสู่ระบบบริหารจัดการหัวเชื้อสุรา 2 โรงงาน</p>
+        <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);">เข้าสู่ระบบบริหารจัดการหัวเชื้อสุรา</p>
       </div>
 
       <form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:12px;">
@@ -2630,7 +2631,7 @@
           <label for="loginUser">รหัสผู้ใช้งาน (ID)</label>
           <div class="login-input-wrap">
             <svg class="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <input id="loginUser" name="username" autocomplete="username" class="input" placeholder="ระบุ staff หรือ admin" required />
+            <input id="loginUser" name="username" autocomplete="username" class="input" placeholder="กรอกรหัสผู้ใช้งาน" required />
           </div>
         </div>
         <div class="field">
@@ -2650,16 +2651,10 @@
             <input id="loginRemember" type="checkbox" checked />
             <span>จดจำการเข้าสู่ระบบ</span>
           </label>
-          <span id="loginAuthModeChip" class="badge badge-info" style="font-size:0.76rem;">Local SHA-256</span>
         </div>
 
         <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="width:100%;min-height:48px;font-size:0.96rem;margin-top:4px;">เข้าสู่ระบบ</button>
       </form>
-
-      <div style="border-top:1px solid var(--glass-stroke);padding-top:12px;font-size:0.79rem;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <span>สิทธิ์พนักงาน: <strong class="mono">staff</strong></span>
-        <span>สิทธิ์ผู้ดูแลสูตร &amp; Firebase: <strong class="mono">admin</strong></span>
-      </div>
     </div>
   </section>
 
@@ -4941,6 +4936,77 @@
         }
       }
 
+      /* =====================================================================
+         3.5 GREENSOCK GSAP MOTION ENGINE (GPU-Composited, Reduced-Motion Safe)
+         ===================================================================== */
+      const Motion = (() => {
+        let lastKpiPairs = null;
+        const canRun = () => Boolean(window.gsap) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        return {
+          loginEnter() {
+            if (!canRun()) return;
+            const card = document.querySelector('#loginGate .login-card');
+            if (!card) return;
+            window.gsap.fromTo(card, { y: 20, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.42, ease: 'power3.out', clearProps: 'transform,opacity' });
+          },
+          shake(el) {
+            if (!canRun() || !el) return;
+            window.gsap.fromTo(el, { x: 0 }, { x: 0, keyframes: [{ x: -8 }, { x: 8 }, { x: -6 }, { x: 6 }, { x: -3 }, { x: 0 }], duration: 0.36, ease: 'power2.out', clearProps: 'transform' });
+          },
+          viewEnter(sectionEl) {
+            if (!canRun() || !sectionEl) return;
+            const panels = sectionEl.querySelectorAll(':scope > .glass-panel, :scope > div > .glass-panel, :scope > .command-grid > .glass-panel, :scope > .command-grid > div > .glass-panel');
+            if (!panels.length) return;
+            window.gsap.fromTo(panels, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, stagger: 0.045, ease: 'power2.out', clearProps: 'transform,opacity' });
+          },
+          countUpPairs(el, targetVal) {
+            if (!el) return;
+            const num = Math.max(0, Math.round(Number(targetVal || 0)));
+            if (!canRun() || lastKpiPairs === null || lastKpiPairs === num) {
+              el.textContent = fmtNum(num);
+              lastKpiPairs = num;
+              return;
+            }
+            const proxy = { v: lastKpiPairs };
+            lastKpiPairs = num;
+            window.gsap.to(proxy, {
+              v: num,
+              duration: 0.55,
+              ease: 'power2.out',
+              onUpdate: () => { el.textContent = fmtNum(Math.round(proxy.v)); }
+            });
+          },
+          lossBars(chartEl) {
+            if (!canRun() || !chartEl) return;
+            const bars = chartEl.querySelectorAll('.loss-bar-pos, .loss-bar-neg');
+            if (!bars.length) return;
+            window.gsap.fromTo(bars, { scaleY: 0, transformOrigin: 'center bottom' }, { scaleY: 1, duration: 0.36, stagger: 0.03, ease: 'back.out(1.4)', clearProps: 'transform' });
+          },
+          modalPop(dialogEl) {
+            if (!canRun() || !dialogEl) return;
+            window.gsap.fromTo(dialogEl, { y: 16, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'back.out(1.25)', clearProps: 'transform,opacity' });
+          },
+          drawerItems(listEl) {
+            if (!canRun() || !listEl) return;
+            const items = listEl.querySelectorAll('.notif-item');
+            if (!items.length) return;
+            window.gsap.fromTo(items, { x: 18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.26, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' });
+          },
+          radialFan(nodes) {
+            if (!canRun() || !nodes || !nodes.length) return;
+            window.gsap.fromTo(nodes, { scale: 0.45, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, stagger: 0.04, ease: 'back.out(1.65)', clearProps: 'transform,opacity' });
+          },
+          toastIn(card) {
+            if (!canRun() || !card) return;
+            window.gsap.fromTo(card, { y: 14, scale: 0.95, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.26, ease: 'back.out(1.3)', clearProps: 'transform,opacity' });
+          },
+          islandPulse(el) {
+            if (!canRun() || !el) return;
+            window.gsap.fromTo(el, { scale: 1 }, { keyframes: [{ scale: 1.05, duration: 0.14 }, { scale: 1, duration: 0.28 }], ease: 'back.out(2)', clearProps: 'transform' });
+          }
+        };
+      })();
+
       function showToast(title, message, variant = 'success') {
         const stack = document.getElementById('toastStack');
         if (!stack) return;
@@ -4966,6 +5032,7 @@
           </div>
         `;
         stack.appendChild(card);
+        Motion.toastIn(card);
         let timer = setTimeout(dismiss, 3600);
         card.addEventListener('mouseenter', () => clearTimeout(timer));
         card.addEventListener('mouseleave', () => { timer = setTimeout(dismiss, 1600); });
@@ -6206,6 +6273,7 @@
             renderLossDashboard();
           });
         });
+        Motion.lossBars(chartEl);
 
         // Interactive Round Detail Inspector
         const selEntry = chartSlice.find((r) => r.blend.id === lossDashSelectedRoundId) || chartSlice[chartSlice.length - 1];
@@ -6271,7 +6339,7 @@
         renderArchifyPipeline();
         renderLossDashboard();
 
-        document.getElementById('kpiBottleneckPairs').textContent = fmtNum(summary.bottleneckPairs);
+        Motion.countUpPairs(document.getElementById('kpiBottleneckPairs'), summary.bottleneckPairs);
         document.getElementById('kpiAlcoholLiters').textContent = fmtNum(summary.alcoholLiters);
         document.getElementById('kpiDaysLeft').textContent = summary.daysLeft >= 9999 ? '∞' : fmtNum(summary.daysLeft);
         document.getElementById('kpiTotalKg').textContent = `${fmtNum(summary.totalKg, 1)} kg`;
@@ -6949,6 +7017,7 @@
         activeLabelSamples = samplesList;
         renderSampleLabels();
         document.getElementById('labelModalBackdrop').classList.add('open');
+        Motion.modalPop(document.querySelector('#labelModalBackdrop .label-modal'));
         playFeedback('tap');
       }
 
@@ -7461,6 +7530,7 @@
         document.getElementById('notifBackdrop').classList.add('open');
         document.getElementById('notifDrawer').classList.add('open');
         document.getElementById('btnBell').setAttribute('aria-expanded', 'true');
+        Motion.drawerItems(document.getElementById('notifList'));
         playFeedback('tap');
       }
       function closeNotifDrawer() {
@@ -7492,7 +7562,12 @@
           return;
         }
         currentView = viewName;
-        document.querySelectorAll('.view-section').forEach((s) => s.classList.toggle('active', s.id === `view-${viewName}`));
+        let activeSection = null;
+        document.querySelectorAll('.view-section').forEach((s) => {
+          const isMatch = s.id === `view-${viewName}`;
+          s.classList.toggle('active', isMatch);
+          if (isMatch) activeSection = s;
+        });
         document.querySelectorAll('.nav-btn, .dock-btn').forEach((b) => {
           const isAct = b.dataset.view === viewName;
           b.classList.toggle('active', isAct);
@@ -7505,6 +7580,7 @@
         if (viewName === 'calendar') renderCalendar();
         if (viewName === 'blending') renderBlendPreview();
         if (viewName === 'settings') renderFirebaseQuotaMonitor();
+        Motion.viewEnter(activeSection);
         playFeedback('tap');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -7574,6 +7650,7 @@
       function pulseIsland() {
         const el = document.getElementById('dynamicIsland');
         if (!el) return;
+        if (window.gsap) { Motion.islandPulse(el); return; }
         el.classList.remove('pulse');
         void el.offsetWidth;
         el.classList.add('pulse');
@@ -7725,6 +7802,7 @@
           if (!authed) {
             errEl.textContent = 'รหัสผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
             errEl.classList.add('visible');
+            Motion.shake(document.querySelector('#loginGate .login-card'));
             playFeedback('error');
             return;
           }
@@ -7767,6 +7845,7 @@
           radialOverlay.classList.add('open');
           btnCenterFab.setAttribute('aria-expanded', 'true');
           radialOpenedAt = Date.now();
+          Motion.radialFan(radialNodes);
           playFeedback('tap');
         }
         function closeRadialMenu() {
@@ -8568,6 +8647,7 @@
           populatePoMemoForm(target);
           renderPoMemoHistorySelect();
           document.getElementById('poMemoModalBackdrop').classList.add('open');
+          Motion.modalPop(document.querySelector('#poMemoModalBackdrop .po-memo-modal'));
           playFeedback('tap');
         };
 
@@ -8947,8 +9027,6 @@
         bindEvents();
         await Promise.all([initWasmEngine(), loadRuntimeFirebaseConfig()]);
         if (Cloud.getActiveConfig()) {
-          const authChip = document.getElementById('loginAuthModeChip');
-          if (authChip) { authChip.textContent = 'Firebase Cloud Ready'; authChip.className = 'badge badge-gr'; }
           Cloud.connect().then(async (ok) => {
             if (ok && Cloud.auth?.currentUser && currentUser) {
               await Cloud.pullFromCloud();
@@ -8959,6 +9037,8 @@
         }
         applyAuthUI();
         renderAll();
+        if (!currentUser) Motion.loginEnter();
+        else Motion.viewEnter(document.getElementById(`view-${currentView}`));
         registerServiceWorker();
       }
 
