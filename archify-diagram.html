@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archify Diagram — Flavour Logs PO-to-Delivery &amp; Architecture</title>
+  <title>ผัง Flow Path — Flavour Logs PO-to-Delivery &amp; Architecture</title>
   <style>
     :root {
       --bg: #EEF3F8;
@@ -111,7 +111,7 @@
 <body>
   <header>
     <div>
-      <h1>Archify Interactive Diagram — Flavour Logs (PO-to-Delivery &amp; Production Flow)</h1>
+      <h1>ผัง Flow Path — Flavour Logs (PO-to-Delivery &amp; Production Flow)</h1>
       <div class="sub">คลิกที่แต่ละโหนดเพื่อตรวจสอบเส้นทางต้นน้ำ-ปลายน้ำ (Upstream/Downstream Trace) · Self-contained HTML (Zero CDN)</div>
     </div>
     <div class="controls">
@@ -123,10 +123,10 @@
   </header>
   <main>
     <div class="canvas-box">
-      <svg id="diagramSvg" viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนผัง Archify กระบวนการจัดซื้อและปรุงหัวเชื้อ Flavour Logs"></svg>
+      <svg id="diagramSvg" viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ผัง Flow Path กระบวนการจัดซื้อและปรุงหัวเชื้อ Flavour Logs"></svg>
     </div>
     <aside class="inspector" id="inspector">
-      <span class="badge">ARCHIFY INSPECTOR</span>
+      <span class="badge">FLOW PATH INSPECTOR</span>
       <h2 id="insTitle" style="margin:0 0 6px;font-size:1.05rem;">คลิกเลือกโหนดบนแผนผัง</h2>
       <div id="insOwner" class="sub">ดูรายละเอียดผู้รับผิดชอบและเส้นทางเชื่อมโยง</div>
       <div id="insDetail" class="meta-row">แผนผังนี้แสดงจุดเชื่อมโยงทั้งหมดตั้งแต่ระบบแจ้งเตือนเปิด PO, Lead Time 90 วัน, การตรวจรับถึงโรงงานสุรากระทิงแดง, การตัดสต๊อกด้วย Rust/WASM Core, การปรุงชุด A/B และวงจรส่งคืนบรรจุภัณฑ์จากโรงงานสุรากาญจนสิงขร</div>
@@ -288,7 +288,7 @@
       const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'flavour-logs-archify.svg'; a.click();
+      a.href = url; a.download = 'flavour-logs-flow-path.svg'; a.click();
       URL.revokeObjectURL(url);
     });
     render();

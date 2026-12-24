@@ -2323,6 +2323,130 @@
       border-color: var(--accent-ring);
     }
 
+    /* Interactive Flavour Loss History Dashboard */
+    .loss-dash-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .loss-sku-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .loss-tab-btn {
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-stroke);
+      background: var(--surface-well);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-spring);
+    }
+    .loss-tab-btn:hover { background: var(--surface-hover); color: var(--ink-primary); }
+    .loss-tab-btn.active {
+      background: var(--brand-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+    .loss-sku-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .loss-sku-card {
+      padding: 12px 13px;
+      border-radius: 15px;
+      border: 1.5px solid var(--glass-stroke);
+      background: var(--surface-glass-strong);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast), background var(--dur-fast);
+    }
+    .loss-sku-card:hover { transform: translateY(-2px); border-color: var(--accent-ring); }
+    .loss-sku-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .loss-chart-shell {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface-well);
+      border: 1px solid var(--glass-stroke);
+      margin-bottom: 14px;
+    }
+    .loss-bars-grid {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 8px 4px 4px;
+      min-height: 176px;
+    }
+    .loss-bar-col {
+      min-width: 72px;
+      flex: 1 0 72px;
+      max-width: 112px;
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 6px 5px;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+    }
+    .loss-bar-col:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    .loss-bar-col.active { background: var(--surface-glass-strong); border-color: var(--accent); }
+    .loss-bar-track {
+      width: 100%;
+      height: 108px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .loss-bar-zero {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: var(--glass-stroke);
+    }
+    .loss-bar-pos, .loss-bar-neg {
+      width: 24px;
+      border-radius: 6px;
+      position: absolute;
+      transition: height 260ms var(--ease-spring);
+    }
+    .loss-bar-pos { bottom: 50%; background: linear-gradient(180deg, #DC2626 0%, #F59E0B 100%); border-radius: 6px 6px 2px 2px; }
+    .loss-bar-neg { top: 50%; background: linear-gradient(180deg, #0284C7 0%, #0D9488 100%); border-radius: 2px 2px 6px 6px; }
+    .loss-bar-exact { position: absolute; top: calc(50% - 4px); width: 10px; height: 10px; border-radius: 50%; background: var(--sem-success); }
+    .loss-round-inspector {
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: var(--surface-glass-strong);
+      border: 1px solid var(--glass-stroke);
+    }
+    .sku-row.interactive { cursor: pointer; }
+    .sku-row.interactive:hover { border-color: var(--accent-ring); background: var(--surface-hover); }
+    @media (max-width: 960px) {
+      .loss-sku-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
     /* Full-Page A4 Report + Dedicated 2-Col 6-Up Bottle Label + Official PO Memo Print Stylesheet */
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
@@ -2747,7 +2871,7 @@
               </button>
               <a class="m-tile" href="./archify-diagram.html" target="_blank" rel="noopener" style="text-decoration:none;">
                 <span class="m-tile-icon" style="background:rgba(7,89,133,0.12);color:var(--sem-info);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 11l8-4M8 13l8 4"/></svg></span>
-                <span>Archify</span>
+                <span>ผัง Flow Path</span>
               </a>
               <button type="button" class="m-tile" data-goto="settings" data-admin-only="true">
                 <span class="m-tile-icon" style="background:rgba(217,119,6,0.14);color:var(--sem-warn);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
@@ -2772,17 +2896,17 @@
             <div id="linkedInsightsGrid" class="linked-grid"></div>
           </article>
 
-          <!-- Archify Live PO-to-Delivery Pipeline Strip -->
+          <!-- Flow Path Live PO-to-Delivery Pipeline Strip -->
           <article class="glass-panel spotlight">
             <div class="panel-head">
               <div>
-                <h2>สายพานสถานะจัดซื้อหัวเชื้อ (Archify PO-to-Delivery)</h2>
+                <h2>สายพานสถานะจัดซื้อหัวเชื้อ (ผัง Flow Path)</h2>
                 <p>ติดตามจุดเชื่อมโยงตั้งแต่เปิดใบ PO รอบ Lead Time 90 วัน จนถึงตรวจรับที่โรงงานสุรากระทิงแดง</p>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <select id="dashPoSelect" class="input" style="min-height:38px;padding:6px 12px;width:auto;font-size:0.84rem;" aria-label="เลือก PO เพื่อดูสถานะ"></select>
                 <button type="button" class="btn btn-primary btn-sm" id="btnOpenPoMemoDash">บันทึกข้อความขอซื้อ (A4)</button>
-                <a class="btn btn-glass btn-sm" href="./archify-diagram.html" target="_blank" rel="noopener">แผนผัง Archify</a>
+                <a class="btn btn-glass btn-sm" href="./archify-diagram.html" target="_blank" rel="noopener">ผัง Flow Path</a>
                 <button type="button" class="btn btn-glass btn-sm" data-goto="lots">จัดการ PO &amp; รับเข้า</button>
               </div>
             </div>
@@ -2790,6 +2914,51 @@
               <div id="dashArchifyStages" class="archify-stages" role="list"></div>
               <div id="dashArchifyInspector" class="archify-inspector"></div>
             </div>
+          </article>
+
+          <!-- Interactive Per-SKU Flavour Loss History Dashboard -->
+          <article class="glass-panel spotlight" id="lossDashboardPanel">
+            <div class="panel-head">
+              <div>
+                <h2>Dashboard ประวัติการสูญเสียหัวเชื้อรายตัว (Interactive)</h2>
+                <p>คำนวณจากการชั่งวัดคงเหลือจริงหลังปรุงทุกรอบ · คลิกเลือกชนิด Flavour, กรองตาม Lot, หรือคลิกแท่งกราฟแต่ละรอบเพื่อดูรายละเอียด</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="lossDashLotFilter" class="input" style="min-height:36px;padding:4px 10px;width:auto;font-size:0.82rem;" aria-label="กรองประวัติการสูญเสียตาม Lot">
+                  <option value="ALL">ทุก Lot</option>
+                </select>
+                <div style="display:inline-flex;gap:4px;background:var(--surface-well);padding:3px;border-radius:var(--radius-pill);border:1px solid var(--glass-stroke);">
+                  <button type="button" class="loss-tab-btn active" id="btnLossMetricPct" data-loss-metric="pct" style="min-height:28px;padding:2px 10px;">% สูญเสีย</button>
+                  <button type="button" class="loss-tab-btn" id="btnLossMetricKg" data-loss-metric="kg" style="min-height:28px;padding:2px 10px;">ส่วนต่าง kg</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="loss-dash-controls">
+              <div class="loss-sku-tabs" id="lossDashSkuTabs" role="tablist" aria-label="เลือกชนิด Flavour">
+                <button type="button" class="loss-tab-btn active" data-loss-sku="ALL">รวม 4 ชนิด</button>
+                <button type="button" class="loss-tab-btn" data-loss-sku="GR-635743">GR-635743</button>
+                <button type="button" class="loss-tab-btn" data-loss-sku="RI-369456">RI-369456</button>
+                <button type="button" class="loss-tab-btn" data-loss-sku="HO-819319">HO-819319</button>
+                <button type="button" class="loss-tab-btn" data-loss-sku="MA-329592">MA-329592</button>
+              </div>
+              <span id="lossDashSummaryBadge" class="badge badge-success tabular">ยังไม่มีรอบปรุง</span>
+            </div>
+
+            <div id="lossDashSkuCards" class="loss-sku-cards"></div>
+
+            <div class="loss-chart-shell">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong id="lossChartHeading" style="font-size:0.88rem;">แนวโน้มส่วนต่างเทียบสูตรรายรอบ (คลิกแท่งกราฟเพื่อตรวจสอบรอบนั้น)</strong>
+                <div style="display:flex;gap:12px;font-size:0.78rem;color:var(--ink-muted);">
+                  <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#DC2626;margin-right:4px;"></span>+% ใช้มากกว่าสูตร (สูญเสีย)</span>
+                  <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#0284C7;margin-right:4px;"></span>-% ใช้น้อยกว่าสูตร</span>
+                </div>
+              </div>
+              <div id="lossDashChart" class="loss-bars-grid"></div>
+            </div>
+
+            <div id="lossDashRoundInspector" class="loss-round-inspector"></div>
           </article>
 
           <!-- Asymmetric Command Grid -->
@@ -2946,7 +3115,7 @@
                     <span class="field-error" id="err-orderNo"></span>
                   </div>
                   <div class="field">
-                    <label for="poStage">สถานะบนสายพาน Archify *</label>
+                    <label for="poStage">สถานะบนผัง Flow Path *</label>
                     <select id="poStage" name="poStage" class="input">
                       <option value="1">1. ร่างใบขอซื้อ (Draft)</option>
                       <option value="2">2. ออกใบ PO &amp; ยืนยัน Order</option>
@@ -3149,33 +3318,41 @@
                   </div>
                   <div class="field full" style="margin-top:4px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                      <label style="margin:0;">น้ำหนักหัวเชื้อที่ใช้จริงรอบนี้ (kg) — เทียบสูตร &amp; คำนวณ % สูญเสียอัตโนมัติ</label>
-                      <button type="button" id="btnSyncActualToStd" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.78rem;">ตั้งใช้จริง = ตามสูตร (0%)</button>
+                      <label style="margin:0;">ชั่งวัดยอดคงเหลือหลังปรุงจริง (kg) — ระบบคำนวณยอดใช้จริง &amp; % สูญเสียเทียบสูตรให้อัตโนมัติ</label>
+                      <button type="button" id="btnSyncRemToStd" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.78rem;">ตั้งคงเหลือจริง = ตามสูตร (สูญเสีย 0%)</button>
                     </div>
                     <div class="form-grid-4">
                       <div class="mini-well">
                         <div class="badge badge-gr" style="margin-bottom:5px;">GR-635743</div>
-                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintGR">0.00</strong> kg</div>
-                        <input id="actGR" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง GR กิโลกรัม" />
-                        <div id="varPillGR" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                        <div class="field-hint tabular">ก่อนปรุง: <strong id="beforeHintGR">0.00</strong> kg</div>
+                        <div class="field-hint tabular" style="margin-bottom:5px;">ควรเหลือตามสูตร: <strong id="expRemHintGR">0.00</strong> kg <span style="opacity:0.8;">(สูตร <span id="stdHintGR">0.00</span>)</span></div>
+                        <input id="remGR" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="ยอดคงเหลือจริงหลังปรุง GR กิโลกรัม" />
+                        <div class="field-hint tabular" style="margin-top:4px;">ใช้จริงรอบนี้: <strong id="calcActGR">0.00</strong> kg</div>
+                        <div id="varPillGR" class="field-hint tabular" style="margin-top:2px;font-weight:700;">ตรงสูตร (0.00%)</div>
                       </div>
                       <div class="mini-well">
                         <div class="badge badge-ri" style="margin-bottom:5px;">RI-369456</div>
-                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintRI">0.00</strong> kg</div>
-                        <input id="actRI" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง RI กิโลกรัม" />
-                        <div id="varPillRI" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                        <div class="field-hint tabular">ก่อนปรุง: <strong id="beforeHintRI">0.00</strong> kg</div>
+                        <div class="field-hint tabular" style="margin-bottom:5px;">ควรเหลือตามสูตร: <strong id="expRemHintRI">0.00</strong> kg <span style="opacity:0.8;">(สูตร <span id="stdHintRI">0.00</span>)</span></div>
+                        <input id="remRI" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="ยอดคงเหลือจริงหลังปรุง RI กิโลกรัม" />
+                        <div class="field-hint tabular" style="margin-top:4px;">ใช้จริงรอบนี้: <strong id="calcActRI">0.00</strong> kg</div>
+                        <div id="varPillRI" class="field-hint tabular" style="margin-top:2px;font-weight:700;">ตรงสูตร (0.00%)</div>
                       </div>
                       <div class="mini-well">
                         <div class="badge badge-ho" style="margin-bottom:5px;">HO-819319</div>
-                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintHO">0.00</strong> kg</div>
-                        <input id="actHO" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง HO กิโลกรัม" />
-                        <div id="varPillHO" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                        <div class="field-hint tabular">ก่อนปรุง: <strong id="beforeHintHO">0.00</strong> kg</div>
+                        <div class="field-hint tabular" style="margin-bottom:5px;">ควรเหลือตามสูตร: <strong id="expRemHintHO">0.00</strong> kg <span style="opacity:0.8;">(สูตร <span id="stdHintHO">0.00</span>)</span></div>
+                        <input id="remHO" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="ยอดคงเหลือจริงหลังปรุง HO กิโลกรัม" />
+                        <div class="field-hint tabular" style="margin-top:4px;">ใช้จริงรอบนี้: <strong id="calcActHO">0.00</strong> kg</div>
+                        <div id="varPillHO" class="field-hint tabular" style="margin-top:2px;font-weight:700;">ตรงสูตร (0.00%)</div>
                       </div>
                       <div class="mini-well">
                         <div class="badge badge-ma" style="margin-bottom:5px;">MA-329592</div>
-                        <div class="field-hint tabular" style="margin-bottom:4px;">ตามสูตร: <strong id="stdHintMA">0.00</strong> kg</div>
-                        <input id="actMA" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="น้ำหนักใช้จริง MA กิโลกรัม" />
-                        <div id="varPillMA" class="field-hint tabular" style="margin-top:4px;font-weight:600;">ตรงสูตร (0.00%)</div>
+                        <div class="field-hint tabular">ก่อนปรุง: <strong id="beforeHintMA">0.00</strong> kg</div>
+                        <div class="field-hint tabular" style="margin-bottom:5px;">ควรเหลือตามสูตร: <strong id="expRemHintMA">0.00</strong> kg <span style="opacity:0.8;">(สูตร <span id="stdHintMA">0.00</span>)</span></div>
+                        <input id="remMA" type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" aria-label="ยอดคงเหลือจริงหลังปรุง MA กิโลกรัม" />
+                        <div class="field-hint tabular" style="margin-top:4px;">ใช้จริงรอบนี้: <strong id="calcActMA">0.00</strong> kg</div>
+                        <div id="varPillMA" class="field-hint tabular" style="margin-top:2px;font-weight:700;">ตรงสูตร (0.00%)</div>
                       </div>
                     </div>
                   </div>
@@ -3787,15 +3964,23 @@
               <article class="glass-panel">
                 <div class="panel-head">
                   <div>
-                    <h2>สำรองข้อมูล &amp; เริ่มใช้งานข้อมูลโรงงานจริง</h2>
-                    <p>ส่งออก/นำเข้า JSON หรือล้างข้อมูลสาธิตเพื่อเริ่มบันทึกจริง (เฉพาะ Admin)</p>
+                    <h2>สำรอง &amp; นำเข้าข้อมูลแบบ Offline (Backup / Restore — Admin)</h2>
+                    <p>ส่งออกฐานข้อมูลทั้งหมดเป็นไฟล์ <code>.json</code> เก็บในเครื่องแบบออฟไลน์ (ไม่รวม API Key) และนำเข้ากลับเข้าสู่ระบบพร้อมซิงก์ขึ้น Cloud ได้ทันที</p>
                   </div>
+                  <span id="backupSizeBadge" class="badge badge-info tabular">Offline Ready</span>
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="btnExportJson" class="btn btn-glass btn-sm">Export JSON Backup</button>
+                <div id="backupStatsSummary" class="mini-well tabular" style="margin-bottom:12px;font-size:0.83rem;color:var(--ink-secondary);">
+                  กำลังสรุปรายการข้อมูลในฐานข้อมูล...
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="btnExportJson" class="btn btn-primary btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Backup ข้อมูล Offline (.json)</span>
+                  </button>
                   <label class="btn btn-glass btn-sm" style="cursor:pointer;">
-                    Import JSON
-                    <input id="inputImportJson" type="file" accept="application/json" style="display:none;" />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Import ข้อมูลที่ Backup (.json)</span>
+                    <input id="inputImportJson" type="file" accept=".json,application/json" style="display:none;" />
                   </label>
                   <button type="button" id="btnResetDemo" class="btn btn-glass btn-sm">โหลดข้อมูลสาธิตใหม่</button>
                   <button type="button" id="btnClearReal" class="btn btn-danger btn-sm">ล้างข้อมูลทั้งหมด (เริ่มงานจริง)</button>
@@ -3832,7 +4017,7 @@
                 <span id="profileSoundVal" class="badge badge-success">เปิด</span>
               </button>
               <a class="profile-menu-item" href="./archify-diagram.html" target="_blank" rel="noopener">
-                <span>เปิดแผนผังสายพานจัดซื้อ Archify เต็มจอ</span>
+                <span>เปิดผัง Flow Path เต็มจอ</span>
                 <span class="badge badge-info">SVG</span>
               </a>
               <button type="button" class="profile-menu-item" id="btnProfileLogout" style="background:var(--sem-danger-bg);color:var(--sem-danger);border-color:rgba(220,38,38,0.25);justify-content:center;margin-top:8px;">
@@ -4510,6 +4695,8 @@
                 note: String(b.note || '').slice(0, 500),
                 used: b.used || {},
                 ...(b.stdUsed ? { stdUsed: b.stdUsed } : {}),
+                ...(b.stockBeforeKg ? { stockBeforeKg: b.stockBeforeKg } : {}),
+                ...(b.measuredRemKg ? { measuredRemKg: b.measuredRemKg } : {}),
                 ...(b.varianceKg ? { varianceKg: b.varianceKg } : {}),
                 ...(b.variancePct ? { variancePct: b.variancePct } : {}),
                 allocations: (b.allocations || []).slice(0, 20).map((x) => String(x).slice(0, 120)),
@@ -5147,13 +5334,17 @@
       let activeLabelSamples = [];
       let openPoMemoModal = () => {};
       let closePoMemoModal = () => {};
-      const manualActualFlags = { 'GR-635743': false, 'RI-369456': false, 'HO-819319': false, 'MA-329592': false };
-      const SKU_ACT_IDS = {
-        'GR-635743': { inp: 'actGR', std: 'stdHintGR', pill: 'varPillGR' },
-        'RI-369456': { inp: 'actRI', std: 'stdHintRI', pill: 'varPillRI' },
-        'HO-819319': { inp: 'actHO', std: 'stdHintHO', pill: 'varPillHO' },
-        'MA-329592': { inp: 'actMA', std: 'stdHintMA', pill: 'varPillMA' }
+      const manualRemFlags = { 'GR-635743': false, 'RI-369456': false, 'HO-819319': false, 'MA-329592': false };
+      const SKU_REM_IDS = {
+        'GR-635743': { inp: 'remGR', before: 'beforeHintGR', expRem: 'expRemHintGR', std: 'stdHintGR', calcAct: 'calcActGR', pill: 'varPillGR' },
+        'RI-369456': { inp: 'remRI', before: 'beforeHintRI', expRem: 'expRemHintRI', std: 'stdHintRI', calcAct: 'calcActRI', pill: 'varPillRI' },
+        'HO-819319': { inp: 'remHO', before: 'beforeHintHO', expRem: 'expRemHintHO', std: 'stdHintHO', calcAct: 'calcActHO', pill: 'varPillHO' },
+        'MA-329592': { inp: 'remMA', before: 'beforeHintMA', expRem: 'expRemHintMA', std: 'stdHintMA', calcAct: 'calcActMA', pill: 'varPillMA' }
       };
+      let lossDashSku = 'ALL';
+      let lossDashLot = 'ALL';
+      let lossDashMetric = 'pct';
+      let lossDashSelectedRoundId = null;
 
       function formatVarianceLabel(varKg, varPct) {
         const kg = Math.round(Number(varKg || 0) * 1000) / 1000;
@@ -5839,11 +6030,246 @@
           const yearsUntilStorageFull = Math.floor(SPARK_LIMITS.storageBytes / Math.max(storageBytes * 12, 102400));
           projEl.innerHTML = `<strong>สรุปประเมิน Spark Plan ฟรี:</strong> ปัจจุบันใช้พื้นที่ฐานข้อมูลจริง <strong>${(storageBytes / 1024).toFixed(1)} KB</strong> จาก 1,024 MiB (รองรับการใช้งานต่อเนื่องได้มากกว่า <strong>${Math.min(99, Math.max(1, yearsUntilStorageFull))} ปี</strong> ภายใต้โควตาฟรี) · การเปิด/บันทึกแบบ Local-first ช่วยลด Reads ลงกว่า 90%`;
         }
+        renderBackupStats(storageBytes);
+      }
+
+      function renderBackupStats(bytesPrecomp) {
+        const box = document.getElementById('backupStatsSummary');
+        const badge = document.getElementById('backupSizeBadge');
+        const bytes = typeof bytesPrecomp === 'number' ? bytesPrecomp : new Blob([JSON.stringify(state)]).size;
+        if (badge) badge.textContent = `~${(bytes / 1024).toFixed(1)} KB`;
+        if (box) {
+          box.innerHTML = `ข้อมูลพร้อมสำรอง: <strong>${state.lots.length} Lot</strong> · <strong>${state.blends.length} รอบปรุง</strong> · <strong>${state.packagingReturns.length} บรรจุภัณฑ์คืน</strong> · <strong>${state.samples.length} ตัวอย่าง</strong> · <strong>${(state.poMemos || []).length} บันทึกข้อความ PO</strong> · สูตรมาตรฐานครบชุด`;
+        }
+      }
+
+      function buildSparklineSvg(values, color) {
+        if (!values.length) return '<svg width="86" height="24" aria-hidden="true"><line x1="2" y1="12" x2="84" y2="12" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="2 3"/></svg>';
+        const w = 86, h = 24, pad = 3;
+        const maxAbs = Math.max(1, ...values.map((v) => Math.abs(v)));
+        const step = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
+        const pts = values.map((v, i) => {
+          const x = values.length > 1 ? pad + i * step : w / 2;
+          const y = h / 2 - (v / maxAbs) * (h / 2 - pad);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const last = pts.split(' ').pop().split(',');
+        return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+          <line x1="2" y1="${h / 2}" x2="${w - 2}" y2="${h / 2}" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+          ${values.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>` : ''}
+          <circle cx="${last[0]}" cy="${last[1]}" r="2.8" fill="${color}"/>
+        </svg>`;
+      }
+
+      function renderLossDashboard() {
+        const lotSel = document.getElementById('lossDashLotFilter');
+        const cardsEl = document.getElementById('lossDashSkuCards');
+        const chartEl = document.getElementById('lossDashChart');
+        const insEl = document.getElementById('lossDashRoundInspector');
+        const sumBadge = document.getElementById('lossDashSummaryBadge');
+        const headingEl = document.getElementById('lossChartHeading');
+        if (!cardsEl || !chartEl || !insEl) return;
+
+        // Populate Lot Filter from all Lots used in blends
+        const allLotLoss = computeLotLossSummary(state.blends);
+        if (lotSel) {
+          const prevVal = lossDashLot;
+          const opts = ['<option value="ALL">ทุก Lot ที่ใช้ปรุง</option>']
+            .concat(allLotLoss.rows.map((r) => `<option value="${escapeHtml(r.lotId)}" ${r.lotId === prevVal ? 'selected' : ''}>${escapeHtml(r.lotNo)} (${r.roundCount} รอบ)</option>`));
+          lotSel.innerHTML = opts.join('');
+          if (prevVal !== 'ALL' && !allLotLoss.rows.some((r) => r.lotId === prevVal)) lossDashLot = 'ALL';
+          lotSel.value = lossDashLot;
+        }
+
+        // Sync active tabs & metric toggle buttons
+        document.querySelectorAll('#lossDashSkuTabs [data-loss-sku]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lossSku === lossDashSku);
+        });
+        document.querySelectorAll('[data-loss-metric]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lossMetric === lossDashMetric);
+        });
+
+        // Filter blends by selected Lot (chronological oldest -> newest for trend)
+        const filteredBlends = [...state.blends]
+          .filter((b) => {
+            if (lossDashLot === 'ALL') return true;
+            const det = Array.isArray(b.deductionDetails) ? b.deductionDetails : [];
+            if (det.some((d) => d.lotId === lossDashLot)) return true;
+            const lotObj = state.lots.find((l) => l.id === lossDashLot);
+            return lotObj && (b.allocations || []).some((a) => String(a).includes(lotObj.lotNo));
+          })
+          .sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
+
+        const perRoundData = filteredBlends.map((b) => ({ blend: b, v: computeBlendVariance(b) }));
+
+        // 4 Interactive SKU Cards with Sparklines
+        let grandStd = 0, grandAct = 0;
+        cardsEl.innerHTML = SKUS.map((s) => {
+          let stdSum = 0, actSum = 0;
+          const series = perRoundData.map((r) => {
+            const sv = r.v.perSku[s.code];
+            stdSum += sv.stdKg; actSum += sv.actKg;
+            return lossDashMetric === 'pct' ? sv.varPct : sv.varKg;
+          });
+          grandStd += stdSum; grandAct += actSum;
+          const varKg = Math.round((actSum - stdSum) * 1000) / 1000;
+          const varPct = stdSum > 0 ? Math.round(((actSum - stdSum) / stdSum) * 10000) / 100 : 0;
+          const vm = formatVarianceLabel(varKg, varPct);
+          const isActive = lossDashSku === s.code;
+          return `
+            <button type="button" class="loss-sku-card ${isActive ? 'active' : ''}" data-loss-card-sku="${s.code}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;">
+                <span class="badge ${s.badgeClass}" style="font-size:0.74rem;padding:2px 8px;">${s.code}</span>
+                ${buildSparklineSvg(series.slice(-10), vm.color)}
+              </div>
+              <div class="tabular" style="font-size:1.08rem;font-weight:700;color:${vm.color};">
+                ${varPct > 0 ? '+' : ''}${fmtNum(varPct, 2)}% <span style="font-size:0.74rem;font-weight:600;">(${vm.dir})</span>
+              </div>
+              <div class="tabular" style="font-size:0.76rem;color:var(--ink-muted);">
+                ส่วนต่าง ${varKg > 0 ? '+' : ''}${fmtNum(varKg, 2)} kg · ใช้จริง ${fmtNum(actSum, 2)} / สูตร ${fmtNum(stdSum, 2)}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        cardsEl.querySelectorAll('[data-loss-card-sku]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            lossDashSku = lossDashSku === btn.dataset.lossCardSku ? 'ALL' : btn.dataset.lossCardSku;
+            playFeedback('tap');
+            renderLossDashboard();
+          });
+        });
+
+        const gVarKg = Math.round((grandAct - grandStd) * 1000) / 1000;
+        const gVarPct = grandStd > 0 ? Math.round(((grandAct - grandStd) / grandStd) * 10000) / 100 : 0;
+        const gMeta = formatVarianceLabel(gVarKg, gVarPct);
+        if (sumBadge) {
+          sumBadge.textContent = perRoundData.length
+            ? `${perRoundData.length} รอบ · รวม ${gMeta.text}`
+            : 'ยังไม่มีประวัติการปรุง';
+          sumBadge.className = `badge ${perRoundData.length ? gMeta.badge : 'badge-neutral'} tabular`;
+        }
+        if (headingEl) {
+          const skuTitle = lossDashSku === 'ALL' ? 'รวม Flavour ทั้ง 4 ชนิด' : `เฉพาะ ${lossDashSku}`;
+          const mTitle = lossDashMetric === 'pct' ? '% สูญเสียเทียบสูตร' : 'ส่วนต่างน้ำหนัก (kg)';
+          headingEl.textContent = `ประวัติรายรอบ — ${skuTitle} (${mTitle}) · คลิกแท่งกราฟเพื่อดูรายละเอียด`;
+        }
+
+        // Interactive Diverging Bar Chart (last 14 rounds)
+        const chartSlice = perRoundData.slice(-14);
+        if (!chartSlice.length) {
+          chartEl.innerHTML = '<div class="empty-state" style="width:100%;padding:22px;"><h3>ยังไม่มีรอบการปรุงหัวเชื้อ</h3><p>เมื่อบันทึกการปรุงพร้อมชั่งวัดคงเหลือ กราฟประวัติการสูญเสียของแต่ละตัวจะแสดงที่นี่โดยอัตโนมัติ</p></div>';
+          insEl.innerHTML = '<div style="font-size:0.84rem;color:var(--ink-muted);text-align:center;">เลือกหรือบันทึกการปรุงหัวเชื้อเพื่อดูรายละเอียดการชั่งวัดคงเหลือและส่วนต่างรายตัว</div>';
+          return;
+        }
+
+        if (!lossDashSelectedRoundId || !chartSlice.some((r) => r.blend.id === lossDashSelectedRoundId)) {
+          lossDashSelectedRoundId = chartSlice[chartSlice.length - 1].blend.id;
+        }
+
+        const vals = chartSlice.map((r) => {
+          const src = lossDashSku === 'ALL' ? { varPct: r.v.totalVarPct, varKg: r.v.totalVarKg } : r.v.perSku[lossDashSku];
+          return lossDashMetric === 'pct' ? src.varPct : src.varKg;
+        });
+        const maxAbsVal = Math.max(lossDashMetric === 'pct' ? 1 : 0.5, ...vals.map((x) => Math.abs(x)));
+
+        chartEl.innerHTML = chartSlice.map((r, i) => {
+          const val = vals[i];
+          const isSel = r.blend.id === lossDashSelectedRoundId;
+          const pctHeight = Math.max(10, Math.min(48, Math.round((Math.abs(val) / maxAbsVal) * 46)));
+          const barHtml = Math.abs(val) < 0.001
+            ? '<span class="loss-bar-exact" title="ตรงสูตร 0%"></span>'
+            : val > 0
+              ? `<span class="loss-bar-pos" style="height:${pctHeight}%;"></span>`
+              : `<span class="loss-bar-neg" style="height:${pctHeight}%;"></span>`;
+          const valTxt = lossDashMetric === 'pct'
+            ? `${val > 0 ? '+' : ''}${fmtNum(val, 2)}%`
+            : `${val > 0 ? '+' : ''}${fmtNum(val, 2)}kg`;
+          const colColor = Math.abs(val) < 0.001 ? '#065F46' : val > 0 ? '#B91C1C' : '#0369A1';
+          return `
+            <button type="button" class="loss-bar-col ${isSel ? 'active' : ''}" data-loss-round="${escapeHtml(r.blend.id)}" title="${escapeHtml(r.blend.refNo)} (${formatThaiDate(r.blend.date)}): ${valTxt}">
+              <span class="tabular" style="font-size:0.74rem;font-weight:700;color:${colColor};margin-bottom:2px;">${valTxt}</span>
+              <div class="loss-bar-track">
+                <div class="loss-bar-zero"></div>
+                ${barHtml}
+              </div>
+              <span class="mono" style="font-size:0.72rem;font-weight:700;margin-top:3px;">${escapeHtml(r.blend.refNo.slice(-7))}</span>
+              <span class="tabular" style="font-size:0.7rem;color:var(--ink-muted);">${r.blend.date.slice(5)}</span>
+            </button>
+          `;
+        }).join('');
+
+        chartEl.querySelectorAll('[data-loss-round]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            lossDashSelectedRoundId = btn.dataset.lossRound;
+            playFeedback('tap');
+            renderLossDashboard();
+          });
+        });
+
+        // Interactive Round Detail Inspector
+        const selEntry = chartSlice.find((r) => r.blend.id === lossDashSelectedRoundId) || chartSlice[chartSlice.length - 1];
+        const sb = selEntry.blend;
+        const svAll = selEntry.v;
+        const selMeta = formatVarianceLabel(svAll.totalVarKg, svAll.totalVarPct);
+        const skuDetailRows = SKUS.map((s) => {
+          const sv = svAll.perSku[s.code];
+          const vm = formatVarianceLabel(sv.varKg, sv.varPct);
+          const beforeVal = sb.stockBeforeKg && typeof sb.stockBeforeKg[s.code] === 'number' ? `${fmtNum(sb.stockBeforeKg[s.code], 2)} kg` : '—';
+          const remVal = sb.measuredRemKg && typeof sb.measuredRemKg[s.code] === 'number' ? `${fmtNum(sb.measuredRemKg[s.code], 2)} kg` : '—';
+          const hl = lossDashSku === s.code ? 'background:var(--accent-soft);' : '';
+          return `
+            <tr style="${hl}">
+              <td><span class="badge ${s.badgeClass}" style="font-size:0.74rem;">${s.code}</span></td>
+              <td class="td-num tabular">${beforeVal}</td>
+              <td class="td-num tabular">${remVal}</td>
+              <td class="td-num tabular">${fmtNum(sv.stdKg, 2)} kg</td>
+              <td class="td-num tabular"><strong>${fmtNum(sv.actKg, 2)} kg</strong></td>
+              <td class="td-num tabular" style="font-weight:700;color:${vm.color};">${sv.varKg > 0 ? '+' : ''}${fmtNum(sv.varKg, 2)} kg (${sv.varPct > 0 ? '+' : ''}${fmtNum(sv.varPct, 2)}% ${vm.dir})</td>
+            </tr>
+          `;
+        }).join('');
+
+        insEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <strong class="mono" style="font-size:0.94rem;">รอบ ${escapeHtml(sb.refNo)}</strong>
+              <span style="font-size:0.82rem;color:var(--ink-muted);margin-left:8px;">วันที่ ${formatThaiDate(sb.date)} · ชุด A:${sb.setA} / B:${sb.setB} · Batch: ${escapeHtml((sb.allocations || []).join(', ') || '—')}</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="badge ${selMeta.badge} tabular">${escapeHtml(selMeta.text)}</span>
+              <button type="button" class="btn btn-glass btn-sm" id="btnJumpRoundReport" style="min-height:30px;padding:0 10px;font-size:0.76rem;">เปิดรายงาน A4 รอบนี้</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="padding:4px;">
+            <table class="data-table" style="font-size:0.8rem;">
+              <thead>
+                <tr>
+                  <th>Flavour</th>
+                  <th class="td-num">ก่อนปรุง</th>
+                  <th class="td-num">วัดคงเหลือจริง</th>
+                  <th class="td-num">ตามสูตร</th>
+                  <th class="td-num">ใช้จริง</th>
+                  <th class="td-num">ส่วนต่าง / % สูญเสีย</th>
+                </tr>
+              </thead>
+              <tbody>${skuDetailRows}</tbody>
+            </table>
+          </div>
+        `;
+        document.getElementById('btnJumpRoundReport')?.addEventListener('click', () => {
+          document.getElementById('repPeriod').value = 'daily';
+          document.getElementById('repAnchorDate').value = sb.date;
+          document.getElementById('repSkuFilter').value = lossDashSku;
+          switchView('reports');
+          renderReportSheet();
+        });
       }
 
       function renderDashboard(summary) {
         renderLinkedInsights(summary);
         renderArchifyPipeline();
+        renderLossDashboard();
 
         document.getElementById('kpiBottleneckPairs').textContent = fmtNum(summary.bottleneckPairs);
         document.getElementById('kpiAlcoholLiters').textContent = fmtNum(summary.alcoholLiters);
@@ -5857,7 +6283,7 @@
         bnBadge.textContent = `ตัวคอขวด: ${summary.bottleneckSku.code} (${fmtNum(summary.bottleneckPairs)} คู่)`;
         bnBadge.className = 'badge tabular ' + (summary.bottleneckPairs < state.config.lowStockPairs ? 'badge-danger' : 'badge-accent');
 
-        // 4 SKU rows
+        // 4 SKU rows (Interactive: click any SKU plate to inspect its loss history!)
         const skuList = document.getElementById('skuStockList');
         skuList.innerHTML = summary.skuStats
           .map((s, idx) => {
@@ -5867,7 +6293,7 @@
               ? `<span class="badge ${s.nextExp.daysLeft <= 60 ? 'badge-warn' : 'badge-neutral'}" style="padding:2px 9px;font-size:0.76rem;">FEFO: ${escapeHtml(s.nextExp.batchNo)} · EXP ${formatThaiDate(s.nextExp.expDate)}</span>`
               : `<span class="badge badge-danger" style="padding:2px 9px;font-size:0.76rem;">ไม่มีสต๊อกคงเหลือ</span>`;
             return `
-              <div class="sku-row anim-item" style="--i:${idx}">
+              <div class="sku-row interactive anim-item" style="--i:${idx}" data-inspect-sku="${s.code}" title="คลิกเพื่อดูประวัติการสูญเสียของ ${s.code}">
                 <div class="sku-code-plate">
                   <span class="sku-swatch" style="background:${s.colorVar};"></span>
                   <div>
@@ -5893,6 +6319,15 @@
             `;
           })
           .join('');
+
+        skuList.querySelectorAll('[data-inspect-sku]').forEach((row) => {
+          row.addEventListener('click', () => {
+            lossDashSku = row.dataset.inspectSku;
+            renderLossDashboard();
+            playFeedback('tap');
+            document.getElementById('lossDashboardPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
 
         // Side A / Side B balance & dynamic formula subtitles
         const subEl = document.getElementById('dashFormulaSub');
@@ -6163,35 +6598,57 @@
         document.getElementById('prevRemainB').textContent =
           setB <= readyB ? `ถังคืนเหลือหลังผสม: ${fmtNum(remainB)} ชุด` : `ใช้เกินถังคืน +${fmtNum(setB - readyB)} ชุด (ถังสำรอง)`;
 
+        const { totals: stockBefore } = getStockBySku();
         let totalStdKg = 0;
         let totalActKg = 0;
         let totalKgA = 0;
         let totalKgB = 0;
         let allOk = true;
+        let remInvalidMsg = '';
         const rowsHtml = SKUS.map((s) => {
+          const beforeKg = Math.round(Number(stockBefore[s.code] || 0) * 1000) / 1000;
           const kgA = Engine.calc_needed_kg(setA, 0, state.config.ratesA[s.code], state.config.ratesB[s.code]);
           const kgB = Engine.calc_needed_kg(0, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]);
           const stdKg = Math.round(Engine.calc_needed_kg(setA, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]) * 1000) / 1000;
-          const ids = SKU_ACT_IDS[s.code];
+          const expectedRemKg = Math.round(Math.max(0, beforeKg - stdKg) * 1000) / 1000;
+
+          const ids = SKU_REM_IDS[s.code];
+          const beforeEl = document.getElementById(ids.before);
+          const expRemEl = document.getElementById(ids.expRem);
           const stdHintEl = document.getElementById(ids.std);
-          const actInp = document.getElementById(ids.inp);
+          const remInp = document.getElementById(ids.inp);
+          const calcActEl = document.getElementById(ids.calcAct);
           const varPill = document.getElementById(ids.pill);
+
+          if (beforeEl) beforeEl.textContent = fmtNum(beforeKg, 2);
+          if (expRemEl) expRemEl.textContent = fmtNum(expectedRemKg, 2);
           if (stdHintEl) stdHintEl.textContent = fmtNum(stdKg, 2);
-          if (actInp && !manualActualFlags[s.code]) {
-            actInp.value = stdKg.toFixed(2);
+          if (remInp && !manualRemFlags[s.code]) {
+            remInp.value = expectedRemKg.toFixed(2);
           }
-          const actKg = Math.max(0, Math.round(Number(actInp ? actInp.value : stdKg) * 1000) / 1000);
+          const rawRem = Number(remInp ? remInp.value : expectedRemKg);
+          const measuredRemKg = Math.round(rawRem * 1000) / 1000;
+          const isBadRem = Number.isNaN(rawRem) || measuredRemKg < -0.0005 || measuredRemKg > beforeKg + 0.0005;
+          const actKg = isBadRem ? stdKg : Math.max(0, Math.round((beforeKg - measuredRemKg) * 1000) / 1000);
           const varKg = Math.round((actKg - stdKg) * 1000) / 1000;
           const varPct = stdKg > 0 ? Math.round(((actKg - stdKg) / stdKg) * 10000) / 100 : (actKg > 0 ? 100 : 0);
           const vMeta = formatVarianceLabel(varKg, varPct);
+
+          if (calcActEl) calcActEl.textContent = isBadRem ? '—' : fmtNum(actKg, 2);
           if (varPill) {
-            varPill.textContent = vMeta.text;
-            varPill.style.color = vMeta.color;
+            if (isBadRem) {
+              varPill.textContent = `ต้องอยู่ระหว่าง 0 – ${fmtNum(beforeKg, 2)} kg`;
+              varPill.style.color = '#B91C1C';
+              if (!remInvalidMsg) remInvalidMsg = `ยอดชั่งวัดคงเหลือของ ${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`;
+            } else {
+              varPill.textContent = vMeta.text;
+              varPill.style.color = vMeta.color;
+            }
           }
 
           totalKgA += kgA; totalKgB += kgB; totalStdKg += stdKg; totalActKg += actKg;
           const plan = planFefoAllocation(s.code, actKg);
-          if (!plan.ok) allOk = false;
+          if (!plan.ok || isBadRem || beforeKg + 0.0005 < stdKg) allOk = false;
           const batchStr = plan.allocations.length
             ? plan.allocations.map((a) => `${a.lotNo}/${a.batchNo} (-${fmtNum(a.takeKg, 2)} kg)`).join(', ')
             : 'ไม่ต้องตัดสต๊อก';
@@ -6199,11 +6656,11 @@
             <div class="trace-card">
               <div class="trace-top">
                 <span class="badge ${s.badgeClass}">${s.code}</span>
-                <strong class="tabular">${fmtNum(actKg, 2)} kg <span style="font-size:0.78rem;color:${vMeta.color};">(${vMeta.short})</span></strong>
+                <strong class="tabular">ใช้จริง ${fmtNum(actKg, 2)} kg <span style="font-size:0.78rem;color:${vMeta.color};">(${vMeta.short})</span></strong>
               </div>
               <div class="trace-body">
-                <span class="tabular" style="color:var(--ink-muted);">ตามสูตร: ${fmtNum(stdKg, 2)} kg (A:${fmtNum(kgA, 2)} + B:${fmtNum(kgB, 2)}) · ใช้จริง: ${fmtNum(actKg, 2)} kg</span> ·
-                ${plan.ok ? `ตัด FEFO: ${escapeHtml(batchStr)}` : `<span style="color:var(--sem-danger);font-weight:600;">สต๊อกไม่พอ ขาดอีก ${fmtNum(plan.shortKg, 2)} kg</span>`}
+                <span class="tabular" style="color:var(--ink-muted);">ก่อนปรุง ${fmtNum(beforeKg, 2)} → วัดคงเหลือ ${fmtNum(measuredRemKg, 2)} kg · ตามสูตร ${fmtNum(stdKg, 2)} kg</span> ·
+                ${plan.ok && !isBadRem ? `ตัด FEFO: ${escapeHtml(batchStr)}` : `<span style="color:var(--sem-danger);font-weight:600;">${isBadRem ? 'ยอดคงเหลือที่กรอกเกินสต๊อกก่อนปรุง' : `สต๊อกไม่พอ ขาดอีก ${fmtNum(plan.shortKg, 2)} kg`}</span>`}
               </div>
             </div>
           `;
@@ -6229,6 +6686,10 @@
         const submitBtn = document.getElementById('btnSubmitBlend');
         if (setA === 0 && setB === 0) {
           errEl.textContent = 'กรุณาระบุจำนวนชุด A หรือชุด B อย่างน้อย 1 ชุด';
+          errEl.classList.add('visible');
+          submitBtn.disabled = true;
+        } else if (remInvalidMsg) {
+          errEl.textContent = remInvalidMsg;
           errEl.classList.add('visible');
           submitBtn.disabled = true;
         } else if (!allOk) {
@@ -7543,16 +8004,37 @@
           document.getElementById('lotNote').value = '';
         });
 
+        // Interactive Loss Dashboard Controls
+        document.querySelectorAll('#lossDashSkuTabs [data-loss-sku]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            lossDashSku = btn.dataset.lossSku;
+            playFeedback('tap');
+            renderLossDashboard();
+          });
+        });
+        document.getElementById('lossDashLotFilter')?.addEventListener('change', (e) => {
+          lossDashLot = e.target.value;
+          playFeedback('tap');
+          renderLossDashboard();
+        });
+        document.querySelectorAll('[data-loss-metric]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            lossDashMetric = btn.dataset.lossMetric;
+            playFeedback('tap');
+            renderLossDashboard();
+          });
+        });
+
         // Blending Smart Floor Controls (Decoupled Set B from returned containers + Max Set A)
-        const resetManualActuals = () => {
-          SKUS.forEach((s) => { manualActualFlags[s.code] = false; });
+        const resetManualRems = () => {
+          SKUS.forEach((s) => { manualRemFlags[s.code] = false; });
         };
         document.getElementById('btnPresetRealFloor').addEventListener('click', () => {
           const b = Math.max(0, Number(state.emptySetBReady || 0));
           const { maxA } = calcMaxSetAAfterB(b);
           document.getElementById('blendSetB').value = String(b);
           document.getElementById('blendSetA').value = String(maxA);
-          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
+          resetManualRems(); renderBlendPreview(); playFeedback('tap');
           showToast('คำนวณสูตรหน้างานแล้ว', `ชุด B ตามถังคืน ${b} ชุด + ชุด A สูงสุด ${maxA} ชุด`, 'info');
         });
         document.getElementById('btnPresetFefoClear').addEventListener('click', () => {
@@ -7560,41 +8042,41 @@
           const { maxA, lotNo } = calcMaxSetAFromFefoLot(b);
           document.getElementById('blendSetB').value = String(b);
           document.getElementById('blendSetA').value = String(maxA);
-          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
+          resetManualRems(); renderBlendPreview(); playFeedback('tap');
           showToast('ตั้งเป้าเคลียร์ Batch FEFO', `ชุด B ${b} ชุด + ชุด A ${maxA} ชุด (ปิดยอด ${lotNo})`, 'info');
         });
         document.getElementById('btnPresetMatchB').addEventListener('click', () => {
           const b = Math.max(0, Number(state.emptySetBReady || 0));
           document.getElementById('blendSetB').value = String(b);
-          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
+          resetManualRems(); renderBlendPreview(); playFeedback('tap');
         });
         document.getElementById('btnPresetMaxA').addEventListener('click', () => {
           const b = Math.max(0, Math.floor(Number(document.getElementById('blendSetB').value || 0)));
           const { maxA } = calcMaxSetAAfterB(b);
           document.getElementById('blendSetA').value = String(maxA);
-          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
+          resetManualRems(); renderBlendPreview(); playFeedback('tap');
         });
         document.getElementById('btnPresetOnlyA').addEventListener('click', () => {
           document.getElementById('blendSetB').value = '0';
           const { maxA } = calcMaxSetAAfterB(0);
           document.getElementById('blendSetA').value = String(Math.min(maxA, Math.max(1, Number(document.getElementById('blendSetA').value || 10))));
-          resetManualActuals(); renderBlendPreview(); playFeedback('tap');
+          resetManualRems(); renderBlendPreview(); playFeedback('tap');
         });
-        document.getElementById('btnSyncActualToStd')?.addEventListener('click', () => {
-          resetManualActuals();
+        document.getElementById('btnSyncRemToStd')?.addEventListener('click', () => {
+          resetManualRems();
           renderBlendPreview();
           playFeedback('tap');
-          showToast('ตั้งน้ำหนักใช้จริงตรงตามสูตรแล้ว', 'ส่วนต่างทุกชนิดรีเซ็ตเป็น 0.00%', 'info');
+          showToast('ตั้งยอดคงเหลือจริงตรงตามสูตรแล้ว', 'ส่วนต่างและยอดสูญเสียรีเซ็ตเป็น 0.00%', 'info');
         });
         SKUS.forEach((s) => {
-          document.getElementById(SKU_ACT_IDS[s.code].inp)?.addEventListener('input', () => {
-            manualActualFlags[s.code] = true;
+          document.getElementById(SKU_REM_IDS[s.code].inp)?.addEventListener('input', () => {
+            manualRemFlags[s.code] = true;
             renderBlendPreview();
           });
         });
 
-        document.getElementById('blendSetA').addEventListener('input', () => { resetManualActuals(); renderBlendPreview(); });
-        document.getElementById('blendSetB').addEventListener('input', () => { resetManualActuals(); renderBlendPreview(); });
+        document.getElementById('blendSetA').addEventListener('input', () => { resetManualRems(); renderBlendPreview(); });
+        document.getElementById('blendSetB').addEventListener('input', () => { resetManualRems(); renderBlendPreview(); });
 
         document.getElementById('blendForm').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -7608,16 +8090,27 @@
           setFieldError('blendRef', refNo ? '' : 'กรุณาระบุเลขใบสั่งผลิต'); if (!refNo) valid = false;
           if (!valid || (setA === 0 && setB === 0)) { playFeedback('error'); return; }
 
+          const { totals: stockBefore } = getStockBySku();
           const plans = {};
           const used = {};
           const stdUsed = {};
+          const stockBeforeKg = {};
+          const measuredRemKg = {};
           const varianceKg = {};
           const variancePct = {};
           let sumStd = 0, sumAct = 0;
           for (const s of SKUS) {
+            const beforeKg = Math.round(Number(stockBefore[s.code] || 0) * 1000) / 1000;
             const stdKg = Math.round(Engine.calc_needed_kg(setA, setB, state.config.ratesA[s.code], state.config.ratesB[s.code]) * 1000) / 1000;
-            const actInp = document.getElementById(SKU_ACT_IDS[s.code].inp);
-            const actKg = Math.max(0, Math.round(Number(actInp ? actInp.value : stdKg) * 1000) / 1000);
+            const remInp = document.getElementById(SKU_REM_IDS[s.code].inp);
+            const rawRem = Number(remInp ? remInp.value : Math.max(0, beforeKg - stdKg));
+            const remKg = Math.round(rawRem * 1000) / 1000;
+            if (Number.isNaN(rawRem) || remKg < -0.0005 || remKg > beforeKg + 0.0005) {
+              playFeedback('error');
+              showToast('ยอดคงเหลือไม่ถูกต้อง', `${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`, 'error');
+              return;
+            }
+            const actKg = Math.max(0, Math.round((beforeKg - remKg) * 1000) / 1000);
             const plan = planFefoAllocation(s.code, actKg);
             if (!plan.ok) {
               playFeedback('error');
@@ -7625,6 +8118,8 @@
               return;
             }
             plans[s.code] = plan;
+            stockBeforeKg[s.code] = beforeKg;
+            measuredRemKg[s.code] = Math.max(0, remKg);
             stdUsed[s.code] = stdKg;
             used[s.code] = actKg;
             const vKg = Math.round((actKg - stdKg) * 1000) / 1000;
@@ -7640,7 +8135,7 @@
           const totMeta = formatVarianceLabel(totVarKg, totVarPct);
           const perSkuSummaryHtml = SKUS.map((s) => {
             const vm = formatVarianceLabel(varianceKg[s.code], variancePct[s.code]);
-            return `${s.short}: ใช้จริง <b>${fmtNum(used[s.code], 2)}</b> (สูตร ${fmtNum(stdUsed[s.code], 2)} · <span style="color:${vm.color};font-weight:600;">${variancePct[s.code] > 0 ? '+' : ''}${fmtNum(variancePct[s.code], 2)}%</span>)`;
+            return `${s.short}: เหลือจริง <b>${fmtNum(measuredRemKg[s.code], 2)}</b> → ใช้จริง <b>${fmtNum(used[s.code], 2)}</b> (สูตร ${fmtNum(stdUsed[s.code], 2)} · <span style="color:${vm.color};font-weight:600;">${variancePct[s.code] > 0 ? '+' : ''}${fmtNum(variancePct[s.code], 2)}%</span>)`;
           }).join('<br/>');
 
           const litersA = calcLiters(setA);
@@ -7648,7 +8143,7 @@
           const usedEmptySetB = Math.min(readyBefore, setB);
           const ok = await confirmDialog({
             title: 'ยืนยันปรุงหัวเชื้อและตัดสต๊อก FEFO?',
-            html: `รหัส <b>${escapeHtml(refNo)}</b><br/>ชุดใหญ่ (A): <b>${fmtNum(setA)} ชุด</b> (รองรับสุรา ${fmtNum(litersA)} ลิตร)<br/>ชุดเล็ก (B): <b>${fmtNum(setB)} ชุด</b> (${calcBoxes(setB)} กล่อง · หักถังคืน ${usedEmptySetB} ชุด)<br/><br/><b>สรุปส่วนต่างรวม:</b> <span style="color:${totMeta.color};font-weight:700;">${escapeHtml(totMeta.text)}</span><br/><div style="font-size:0.86rem;margin-top:6px;text-align:left;">${perSkuSummaryHtml}</div>`,
+            html: `รหัส <b>${escapeHtml(refNo)}</b><br/>ชุดใหญ่ (A): <b>${fmtNum(setA)} ชุด</b> (รองรับสุรา ${fmtNum(litersA)} ลิตร)<br/>ชุดเล็ก (B): <b>${fmtNum(setB)} ชุด</b> (${calcBoxes(setB)} กล่อง · หักถังคืน ${usedEmptySetB} ชุด)<br/><br/><b>สรุปส่วนต่างรวม:</b> <span style="color:${totMeta.color};font-weight:700;">${escapeHtml(totMeta.text)}</span><br/><div style="font-size:0.84rem;margin-top:6px;text-align:left;">${perSkuSummaryHtml}</div>`,
             confirmText: 'ยืนยันตัดสต๊อก'
           });
           if (!ok) return;
@@ -7675,19 +8170,21 @@
             note: document.getElementById('blendNote').value.trim(),
             used,
             stdUsed,
+            stockBeforeKg,
+            measuredRemKg,
             varianceKg,
             variancePct,
             allocations: Array.from(allocLabels),
             deductionDetails
           });
 
-          resetManualActuals();
+          resetManualRems();
           persist(); playFeedback('success'); pulseIsland(); renderAll();
           document.getElementById('blendRef').value = `PRD-${todayISO().slice(2, 4)}${todayISO().slice(5, 7)}-${String(state.blends.length + 1).padStart(2, '0')}`;
           document.getElementById('blendSetB').value = String(state.emptySetBReady);
           document.getElementById('blendNote').value = '';
           renderBlendPreview();
-          showToast('ตัดสต๊อกและบันทึกยอดสูญเสียแล้ว', `${refNo} · ส่วนต่างรวม ${totMeta.text}`, 'success');
+          showToast('บันทึกยอดคงเหลือและคำนวณสูญเสียแล้ว', `${refNo} · ส่วนต่างรวม ${totMeta.text}`, 'success');
         });
 
         // Packaging Return Form + Ready Set B Pool Sync
@@ -8286,30 +8783,83 @@
           });
         });
 
-        // Backup JSON Export / Import / Reset / Clear
+        // Admin Offline Backup JSON Export (Secret-Free) & Validated Import Restore
         document.getElementById('btnExportJson').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          if (currentUser?.role !== 'admin') {
+            playFeedback('error');
+            showToast('จำกัดสิทธิ์เฉพาะ Admin', 'เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถ Backup ข้อมูลได้', 'error');
+            return;
+          }
+          const safeConfig = { ...(state.config || defaultConfig()) };
+          delete safeConfig.firebase; // Never export Firebase credentials into offline files
+          const backupPayload = {
+            schema: 'flavour-logs-offline-backup',
+            appVersion: '2.3.0',
+            exportedAt: new Date().toISOString(),
+            exportedBy: currentUser.username,
+            emptySetBReady: Number(state.emptySetBReady || 0),
+            config: safeConfig,
+            prefs: state.prefs || { theme: 'light', sound: true },
+            lots: state.lots || [],
+            blends: state.blends || [],
+            packagingReturns: state.packagingReturns || [],
+            samples: state.samples || [],
+            notifications: state.notifications || [],
+            poMemos: state.poMemos || []
+          };
+          const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = url; a.download = `flavour-logs-backup-${todayISO()}.json`; a.click();
+          a.href = url; a.download = `flavour-logs-offline-backup-${todayISO()}.json`; a.click();
           URL.revokeObjectURL(url);
           playFeedback('success');
-          showToast('สำรองข้อมูลสำเร็จ', 'ดาวน์โหลดไฟล์ JSON Backup เรียบร้อย', 'success');
+          showToast('Backup ข้อมูล Offline สำเร็จ', `ส่งออก ${backupPayload.lots.length} Lot, ${backupPayload.blends.length} รอบปรุง และ ${(backupPayload.poMemos || []).length} บันทึก PO แล้ว`, 'success');
         });
         document.getElementById('inputImportJson').addEventListener('change', (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
+          if (currentUser?.role !== 'admin') {
+            e.target.value = '';
+            playFeedback('error');
+            showToast('จำกัดสิทธิ์เฉพาะ Admin', 'เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถ Import ข้อมูลได้', 'error');
+            return;
+          }
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
             try {
               const parsed = JSON.parse(String(reader.result));
               if (!Array.isArray(parsed.lots) || !Array.isArray(parsed.blends)) throw new Error('Invalid schema');
-              state = parsed;
-              persist(); applyPrefs(); renderAll(); playFeedback('success');
-              showToast('นำเข้าข้อมูลสำเร็จ', `โหลดข้อมูล ${state.lots.length} Lot และ ${state.blends.length} รายการปรุงแล้ว`, 'success');
+              const ok = await confirmDialog({
+                title: 'ยืนยันนำเข้าข้อมูลจากไฟล์ Backup?',
+                html: `ไฟล์: <b>${escapeHtml(file.name)}</b><br/>ประกอบด้วย <b>${parsed.lots.length} Lot</b> · <b>${parsed.blends.length} รอบปรุง</b> · <b>${(parsed.packagingReturns || []).length} บรรจุภัณฑ์คืน</b> · <b>${(parsed.samples || []).length} ตัวอย่าง</b> · <b>${(parsed.poMemos || []).length} บันทึก PO</b><br/><br/>ข้อมูลปัจจุบันในระบบจะถูกแทนที่ด้วยไฟล์ Backup นี้`,
+                confirmText: 'ยืนยัน Import ข้อมูล',
+                icon: 'warning'
+              });
+              if (!ok) { e.target.value = ''; return; }
+              const keepFirebase = state.config?.firebase;
+              const defCfg = defaultConfig();
+              state = {
+                isDemo: false,
+                explicitDemo: false,
+                demoDismissed: true,
+                emptySetBReady: Math.max(0, Math.round(Number(parsed.emptySetBReady || 0))),
+                config: { ...defCfg, ...(parsed.config || {}), ...(keepFirebase ? { firebase: keepFirebase } : {}) },
+                quota: state.quota || defaultQuota(),
+                prefs: parsed.prefs || state.prefs || { theme: 'light', sound: true },
+                lots: parsed.lots || [],
+                blends: parsed.blends || [],
+                packagingReturns: parsed.packagingReturns || [],
+                samples: parsed.samples || [],
+                notifications: parsed.notifications || [],
+                poMemos: parsed.poMemos || []
+              };
+              persist('write', 1); applyPrefs(); renderAll(); playFeedback('success');
+              showToast('Import ข้อมูล Backup สำเร็จ', `กู้คืน ${state.lots.length} Lot และ ${state.blends.length} รอบปรุงเรียบร้อย`, 'success');
             } catch (_) {
               playFeedback('error');
-              showToast('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์ JSON ที่ส่งออกจาก Flavour Logs', 'error');
+              showToast('ไฟล์ Backup ไม่ถูกต้อง', 'กรุณาเลือกไฟล์ .json ที่ส่งออกจาก Flavour Logs', 'error');
+            } finally {
+              e.target.value = '';
             }
           };
           reader.readAsText(file);

@@ -90,6 +90,8 @@ rules_version = '2';
 //   - stdUsed: map (optional, subset of 4 SKU keys -> number 0..500000; formula target kg)
 //   - varianceKg: map (optional, subset of 4 SKU keys -> number -500000..500000; actual - formula kg)
 //   - variancePct: map (optional, subset of 4 SKU keys -> number -100..10000; % variance)
+//   - stockBeforeKg: map (optional, subset of 4 SKU keys -> number 0..500000; physical stock before blend)
+//   - measuredRemKg: map (optional, subset of 4 SKU keys -> number 0..500000; physical remaining stock after blend)
 //   - allocations: list (optional, 0..20 non-empty strings <= 120 chars)
 //   - deductionDetails: list (optional, 0..20 maps of { lotId, sku, takeKg })
 //   - createdAt: timestamp | ISO string (optional, immutable)
@@ -578,6 +580,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields(data, [
           'id', 'date', 'refNo', 'setA', 'setB', 'usedEmptySetB',
           'operator', 'note', 'used', 'stdUsed', 'varianceKg', 'variancePct',
+          'stockBeforeKg', 'measuredRemKg',
           'allocations', 'deductionDetails',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
@@ -596,6 +599,8 @@ service cloud.firestore {
         (!('stdUsed' in data) || isValidUsedSkuMap(data.stdUsed)) &&
         (!('varianceKg' in data) || isValidSignedSkuMap(data.varianceKg, -500000, 500000)) &&
         (!('variancePct' in data) || isValidSignedSkuMap(data.variancePct, -100, 10000)) &&
+        (!('stockBeforeKg' in data) || isValidUsedSkuMap(data.stockBeforeKg)) &&
+        (!('measuredRemKg' in data) || isValidUsedSkuMap(data.measuredRemKg)) &&
         (!('allocations' in data) || isValidBlendAllocList(data.allocations)) &&
         (!('deductionDetails' in data) || isValidDeductionList(data.deductionDetails)) &&
         isValidAuditMetadata(data);

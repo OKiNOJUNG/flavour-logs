@@ -4,7 +4,8 @@ Offline-first Progressive Web App (PWA) for managing 4 liquor flavour concentrat
 
 ## Core Capabilities
 - **Rust / WebAssembly Compute Core (`490B` embedded `.wasm`)**: Instant FEFO inventory deduction, bottleneck pair capacity, decoupled Set B returned container pool (`emptySetBReady`) + Max Set A calculation (`calc_max_set_a_after_b`), drums (`25 kg`), boxes (`20 sets/box`), and alcohol volume (`30,000 L/pair`).
-- **6-Stage Archify PO-to-Delivery Pipeline**: Tracks every Lot from Draft → PO/Order → Mfg/Batch → 90-day Lead Time Transit → Delivery Trigger (persistent Bell Badge until user clears) → QC & FEFO Ready, plus standalone interactive diagram (`archify-diagram.html`).
+- **6-Stage Flow Path (ผัง Flow Path) PO-to-Delivery Pipeline**: Tracks every Lot from Draft → PO/Order → Mfg/Batch → 90-day Lead Time Transit → Delivery Trigger (persistent Bell Badge until user clears) → QC & FEFO Ready, plus standalone interactive Flow Path diagram (`archify-diagram.html`).
+- **Remaining-Weight Scale Loss Tracking & Interactive Loss Dashboard**: Enter post-blend remaining weight per Flavour to auto-compute actual usage, loss/variance (`±kg`, `±%` over/under formula), per-Lot automatic A4 report summary, and interactive per-SKU round-history dashboard.
 - **Retention Samples & Bottle Labels**: Per-Lot sample logging with printable multi-size bottle labels (`90×55mm`, `105×68mm`, `145×92mm`) and inline SVG barcodes.
 - **RBAC Login & Admin Live Formula Engine**: Role-gated access (`staff` vs `admin`) with Salted SHA-256 offline fallback + live Firebase Auth & bidirectional Firestore sync, live recipe/volume auto-apply, and 8-card **Firebase Spark Plan** daily/monthly free-tier quota monitor.
 - **Responsive Green/Blue iOS Liquid Glass UI**: Desktop glass shell + Mobile Home 4×2 shortcut grid, Profile view, and Radial Arc Press-Drag-Release `+` FAB speed-dial.
