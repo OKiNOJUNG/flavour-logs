@@ -24,10 +24,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js & Install GSAP via npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install GSAP (npm install gsap)
+        run: |
+          npm install gsap --no-audit --no-fund
+
       - name: Stage clean static PWA output
         run: |
-          mkdir -p _site/rust-core/pkg
+          mkdir -p _site/rust-core/pkg _site/vendor
           cp index.html manifest.webmanifest sw.js archify-diagram.html _site/
+          cp node_modules/gsap/dist/gsap.min.js _site/vendor/gsap.min.js
           if [ -f rust-core/pkg/flavour_core_bg.wasm ]; then
             cp rust-core/pkg/flavour_core_bg.wasm _site/rust-core/pkg/
           fi
