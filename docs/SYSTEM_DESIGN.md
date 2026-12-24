@@ -1,6 +1,6 @@
 # เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
 
-**เวอร์ชัน:** 2.3.0  
+**เวอร์ชัน:** 2.4.0  
 **ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
 **สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
 **URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
@@ -188,6 +188,7 @@ flowchart TD
 | **beUI** | Spring Toast Stack (มุมขวาล่าง ไม่บังลิ้นชักแจ้งเตือน), Active Navigation Pill, Mobile Dock & Radial Arc |
 | **Bencho** | Dynamic Island Status Pill + Web Audio API Sound Synth & Vibration Haptics |
 | **SweetAlert2 (v11)** | หน้าต่างยืนยันรายการสำคัญสไตล์ Liquid Glass (ความทึบ 96% อ่านชัดไม่ทะลุพื้นหลัง) |
+| **GreenSock GSAP (`npm install gsap`)** | แอนิเมชันลื่นระดับ GPU (`vendor/gsap.min.js`): Login Card spring entrance & error shake, View Switching card cascade, Dashboard KPI count-up & diverging loss chart bars, Modal pop-in (Label / PO Memo), Notification Drawer stagger, Mobile Radial Arc FAB fan-out, Toast & Dynamic Island pulse (รองรับ `prefers-reduced-motion`) |
 
 ---
 
