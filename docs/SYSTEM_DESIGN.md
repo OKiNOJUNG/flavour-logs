@@ -1,0 +1,204 @@
+# เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
+
+**เวอร์ชัน:** 2.0.0  
+**ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
+**สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
+**URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
+**ชื่อโปรเจกต์ Firebase:** `Flavour Logs`
+
+---
+
+## 1. เป้าหมายและข้อกำหนดเชิงธุรกิจ (Business & Domain Specifications)
+
+### 1.1 รายการ Flavour ทั้ง 4 ชนิดและขนาดสั่งซื้อมาตรฐานต่อ 1 Lot
+- น้ำหนักบรรจุมาตรฐาน: **25 kg / ถัง** *(ปรับแก้ได้จากหน้า Admin และมีผลอัตโนมัติทั้งระบบ)*
+- ระยะเวลาจัดส่ง (Lead Time): **ประมาณ 3 เดือน (90 วัน)**
+- กฎการแจ้งเตือนสั่งซื้อ (Trigger-on-Delivery): เมื่อ Lot ล่าสุดที่สั่งซื้อไว้เข้าส่งถึงโรงงานสุรากระทิงแดง (ขั้นที่ 5) ระบบจะขึ้นตัวเลข Badge บนไอคอนกระดิ่งทันทีเพื่อแจ้งให้เริ่มทำหนังสือสั่งซื้อ (PO) ของ Lot ถัดไป โดยตัวเลข Badge **จะคงค้างตลอดจนกว่าผู้ใช้จะกดเคลียร์ด้วยตนเอง**
+
+| รหัส Flavour | ปริมาณสั่งต่อ 1 Lot | จำนวนถัง (25 kg) | สูตรชุดใหญ่ (ชุด A) | สูตรชุดเล็ก (ชุด B) | รวมต่อ 1 คู่ (A+B) | จำนวนคู่สูงสุด/Lot |
+|---|---:|---:|---:|---:|---:|---:|
+| `GR-635743` | 2,000 kg | 80 ถัง | 6.15 kg | 0.15 kg | 6.30 kg | 317 คู่ |
+| `RI-369456` | 2,000 kg | 80 ถัง | 6.15 kg | 0.15 kg | 6.30 kg | 317 คู่ |
+| `HO-819319` | 2,000 kg | 80 ถัง | 6.15 kg | 0.15 kg | 6.30 kg | 317 คู่ |
+| `MA-329592` | 1,000 kg | 40 ถัง | 3.00 kg | 0.15 kg | 3.15 kg | 317 คู่ |
+| **รวมทั้งหมด** | **7,000 kg** | **280 ถัง** | **21.45 kg** | **0.60 kg** | **22.05 kg** | **317 คู่ (~315 คู่ใช้งานจริง)** |
+
+### 1.2 ความสัมพันธ์ของการผลิตสุราและวงจรบรรจุภัณฑ์แบบแยกชุด A / ชุด B
+- **1 คู่มาตรฐาน (ชุดใหญ่ 1 ชุด + ชุดเล็ก 1 ชุด)** = ปรุงสุราได้ **30,000 ลิตร** *(Admin ปรับปริมาตรลิตรต่อคู่ได้ทันที)*
+  - **ชุดใหญ่ (ชุด A)**: เติมที่ **โรงงานสุรากระทิงแดง**
+  - **ชุดเล็ก (ชุด B)**: บรรจุใส่กล่อง **20 ชุด / กล่อง** ส่งไปเติมที่ **โรงงานสุรากาญจนสิงขร**
+- **การปรุงแบบแยกจำนวนชุด (Decoupled Blending)**:
+  - **ชุดเล็ก (ชุด B)** ทำเท่ากับจำนวนถัง/บรรจุภัณฑ์เปล่าที่โรงงานสุรากาญจนสิงขรส่งกลับมาและอยู่ในสภาพพร้อมใช้งาน (`emptySetBReady`)
+  - **ชุดใหญ่ (ชุด A)** คำนวณจำนวนสูงสุดที่ผลิตได้ (`calc_max_set_a_after_b` ใน Rust/WASM) หลังจากหัก Flavour สำหรับชุด B รอบนั้นแล้ว โดยรองรับทั้งโหมด **เต็มสต๊อกทั้งหมด** และโหมด **เคลียร์ Batch FEFO ใกล้หมดอายุ**
+  - เมื่อบันทึกปรุง ระบบจะตัดสต๊อก Flavour แบบ FEFO และลดยอด `emptySetBReady` อัตโนมัติ และหากกด **"คืนสต๊อก (Undo)"** ระบบจะคืนทั้งน้ำหนัก Flavour กลับเข้า Lot เดิมตาม `deductionDetails` คืนยอดถังเปล่าชุด B และลบเอกสาร `blends/{blendId}` บน Firestore ควบคู่กัน
+- **การเก็บตัวอย่าง Flavour และระบบพิมพ์ฉลากขวดตัวอย่าง (Retention Sample Bottle Labels)**:
+  - บันทึกข้อมูลครบทุกฟิลด์: `Sample ID`, `Flavour SKU`, `Lot No.`, `PO No.`, `Order No.`, `Batch No.`, `วันที่รับเข้า`, `MFG`, `EXP`, `วันที่เก็บ`, `กำหนดเก็บถึง (EXP + 3 เดือน)`, `ปริมาณ/ภาชนะ`, `ตำแหน่งตู้เก็บ`, `ผู้เก็บ/ผู้ตรวจ QC`, `ผล QC`, `หมายเหตุ` และสร้าง **SVG Barcode** ในตัว
+  - พิมพ์ฉลากติดขวดได้ทั้งรายขวดและยกทั้ง Lot (เลือกขนาดสติกเกอร์ `90×55mm`, `105×68mm`, `145×92mm` และจำนวนสำเนา `1 / 2 / 4 ดวง`) ผ่านโหมดพิมพ์เฉพาะ `body.print-mode-labels` ที่ซ่อนหน้าเว็บหลักและจัดขอบสติกเกอร์แม่นยำ
+
+---
+
+## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.0)
+
+```mermaid
+flowchart TD
+    USER["ผู้ใช้งาน (Desktop & Mobile PWA)<br/>Login Gate (staff / admin)"]
+    UI["PWA Shell (index.html)<br/>Green/Blue Liquid Glass 60-30-10<br/>Mobile Home + Radial Arc FAB"]
+    SW["Service Worker (sw.js v2.0.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
+    WASM["Compute Core (Rust -> WebAssembly)<br/>490B Inline .wasm + JS Parity Fallback"]
+    DASH["Interlinked Insights Dashboard<br/>FEFO · PO ETA · Set B Pool · Expiry · QC"]
+    ARCH["Archify PO-to-Delivery Pipeline<br/>6-Stage Typed JSON IR + archify-diagram.html"]
+    PRINT["Print & Export Engine<br/>A4 PDF Report (html2pdf.js) + Bottle Labels"]
+    ADAPTER["Dual Storage & Auth Adapter"]
+    LOCAL["LocalStorage + Salted SHA-256 Auth<br/>(Offline-First Fallback)"]
+    FB["Firebase Project: Flavour Logs<br/>Auth (Email/Pass) + Cloud Firestore + Rules"]
+    QUOTA["Spark Plan Quota Telemetry<br/>Daily / Monthly Limits & Threshold Alerts"]
+    GHP["GitHub Pages CI/CD (.github/workflows/deploy.yml)<br/>Runtime Inject FIREBASE_WEB_CONFIG_JSON Secret"]
+
+    USER --> UI
+    UI <--> SW
+    UI <--> WASM
+    UI <--> DASH
+    UI <--> ARCH
+    UI --> PRINT
+    UI <--> ADAPTER
+    ADAPTER <--> LOCAL
+    ADAPTER <--> FB
+    ADAPTER --> QUOTA
+    GHP -. Deploys Static PWA + Runtime Config .-> UI
+```
+
+### 2.1 ชั้นการคำนวณ Rust / WebAssembly (`rust-core/`)
+- ซอร์สโค้ด Rust อยู่ที่ `rust-core/src/lib.rs` (พร้อม `Cargo.toml`, `build.ps1`, และ unit tests ตรวจสอบ `317 pairs`, `9,450,000 L`, `calc_max_set_a_after_b`, `16 boxes`, `280 drums`)
+- ไฟล์ `index.html` ฝังไบนารี WebAssembly 1.0 ขนาดเพียง **490 bytes** (`WASM_INLINE_B64`) พร้อมไฟล์ไบนารี `rust-core/pkg/flavour_core_bg.wasm` ทำให้รันฟังก์ชันคำนวณหลักด้วย Native WASM speed ได้แม้เปิดใช้งานออฟไลน์
+- Wrapper แบบ Config-Aware (`calcDrums`, `calcBoxes`, `calcLiters`, `getLotOrderKg`) เชื่อมต่อกับค่าตั้งต้นของหน้า **Admin** โดยอัตโนมัติ: เมื่อค่าตรงกับมาตรฐานโรงงาน (`25 kg/ถัง`, `20 ชุด/กล่อง`, `30,000 ลิตร/คู่`) จะเรียกใช้ WASM โดยตรง และเมื่อ Admin ปรับค่าใหม่จะคำนวณตามสูตรใหม่ทันทีทุกหน้าจอ (Dashboard, ปรุงหัวเชื้อ, รับเข้า Lot, บรรจุภัณฑ์, ปฏิทิน และรายงาน PDF A4)
+
+### 2.2 ระบบเชื่อมต่อข้อมูล Interlinked Insights Dashboard
+หน้าแรก (Dashboard) แสดงความสัมพันธ์ข้ามโมดูลแบบเรียลไทม์ 4 มิติ (`#linkedInsightsGrid`):
+1. **สมดุลสต๊อก & การผลิต (Stock ↔ Blending)**: กำลังผลิตคู่สูงสุด (คอขวด), ปริมาตรสุราเทียบเท่า, และความต่างระหว่างชุด A ที่ปรุงกับชุด B ที่ส่งไปกาญจนสิงขร
+2. **วงจรบรรจุภัณฑ์ & แผนปรุงรอบถัดไป (Packaging ↔ Floor Blending)**: ยอดถังชุดเล็กที่ส่งคืนมาพร้อมผสม (`emptySetBReady`) คู่กับจำนวนชุดใหญ่ (A) Max ที่ทำได้หลังกัน Flavour ให้ชุด B แล้ว
+3. **สายพานจัดซื้อ & ความเสี่ยงขาดสต๊อก (PO Pipeline ↔ Lead Time 90 วัน)**: เทียบวันคงเหลือของสต๊อกปัจจุบันกับวันกำหนดส่ง (ETA) ของ PO ที่อยู่ระหว่างทาง
+4. **คุณภาพ & การหมดอายุ (FEFO Expiry ↔ Retention QC)**: เตือน Batch ที่ใกล้หมดอายุที่สุดพร้อมสถานะการเก็บตัวอย่างครบทั้ง 4 ชนิดของ Lot ล่าสุด
+
+### 2.3 สายพานจัดซื้อ Archify PO-to-Delivery (6 ขั้นตอน)
+อ้างอิง Typed JSON IR ใน `.archify/flavour-logs-procurement/candidate.json` และแผนผังโต้ตอบ `archify-diagram.html`:
+1. **Stage 1 — ร่างขออนุมัติสั่งซื้อ (Draft)**
+2. **Stage 2 — ออกใบ PO & Order**
+3. **Stage 3 — ผู้ผลิตปรุง & บรรจุถัง 25 kg** (ออกเลข Batch / MFG / EXP)
+4. **Stage 4 — ขนส่งทางเรือ & ศุลกากร** (Lead Time ~90 วัน)
+5. **Stage 5 — จัดส่งถึง รง.สุรากระทิงแดง (Milestone)**: เปิดยอดสต๊อกเข้าคลัง + ยิง Trigger แจ้งเตือนสั่ง Lot ถัดไปบนกระดิ่ง
+6. **Stage 6 — ตรวจ QC เก็บตัวอย่าง & พร้อมจ่าย FEFO**
+
+---
+
+## 3. ระบบยืนยันตัวตน (Authentication) และสิทธิ์การใช้งาน (RBAC)
+
+### 3.1 บัญชีผู้ใช้และการแมปสิทธิ์
+ระบบป้องกันการเข้าใช้งานด้วยหน้า **Login Gate** ก่อนเข้าสู่ข้อมูลโรงงานทุกครั้ง และไม่มีการเก็บรหัสผ่านแบบ Plaintext ในซอร์สโค้ด (ใช้ Salted SHA-256 Digest สำหรับโหมดออฟไลน์ และ Firebase Authentication Email/Password เมื่อออนไลน์):
+
+| บทบาท (Role) | รหัสเข้าใช้ในแอป (ID) | Firebase Auth Email | สิทธิ์การใช้งานในแอปและ Firestore |
+|---|---|---|---|
+| **Staff** (ฝ่ายปฏิบัติการ) | `staff` | `staff@flavourlogs.local` | ดู Dashboard, รับเข้า Lot & เลื่อนขั้นทีละขั้น (+1), ปรุงหัวเชื้อตัดสต๊อก FEFO / Undo, บันทึกรับคืนบรรจุภัณฑ์ & อัปเดต `emptySetBReady`, เก็บตัวอย่าง & พิมพ์ Label, ปฏิทิน, Export PDF A4, เคลียร์แจ้งเตือน (`cleared: true`). **ไม่เห็นและไม่สามารถเข้าหน้าตั้งค่าสูตร/Admin หรือลบ Lot ได้** |
+| **Admin** (ผู้ดูแลระบบ) | `admin` | `admin@flavourlogs.local` | สิทธิ์ครบทุกโมดูล + หน้า **ตั้งค่า & Admin**: แก้ไขสูตรชุด A/B, ปริมาณสั่งต่อ 1 Lot, น้ำหนักต่อถัง, ชุดต่อกล่อง, ลิตรสุราต่อคู่, Lead Time, ดูสถิติ **Firebase Spark Plan Quota Monitor**, ตั้งค่า/ซิงก์ Firebase Cloud, สำรอง/นำเข้า JSON, และล้างข้อมูลทั้งหมดเพื่อเริ่มงานจริง |
+
+### 3.2 สถาปัตยกรรม Bidirectional Sync & RBAC-Safe Delta Write (`FirebaseCloudAdapter`)
+- **เมื่อออนไลน์ (HTTPS + `firebase-config.js`)**:
+  1. `connect()` โหลด Firebase Modular SDK v11 (`firebase-app`, `firebase-auth`, `firebase-firestore`) และรอ `authStateReady()` เพื่อคืนสถานะเซสชันอัตโนมัติเมื่อรีเฟรชหน้า
+  2. `signIn()` ยืนยันตัวตนกับ Firebase Auth และดึงบทบาทจาก `users/{uid}`
+  3. `pullFromCloud()` ดึง `config/recipes`, `config/system`, `lots`, `blends`, `packaging_returns`, `samples`, `notifications` และ `quota_telemetry/{YYYY-MM-DD}` พร้อมเก็บรายการ `knownIds` และ `quotaHighWater`
+  4. `syncSnapshot()` ทำ **RBAC-aware Write**:
+     - `admin`: อัปเดต `config/recipes` + `config/system` + ทุก Collection ได้ครบถ้วน
+     - `staff`: อัปเดตเฉพาะ `emptySetBReady` บน `config/system` (`batch.update` เฉพาะ 3 ฟิลด์ที่กฎอนุญาต), สร้างเฉพาะเอกสารใหม่ใน `blends` / `packaging_returns` (append-only ไม่เขียนทับเอกสารเก่า), อัปเดต `lots`/`samples` โดยไม่แก้ไขฟิลด์ `createdByUid` ที่ถูกล็อก, และเปลี่ยนสถานะแจ้งเตือนเป็น `cleared: true` เท่านั้น
+     - `quota_telemetry/{YYYY-MM-DD}` เขียนแยกใน `try/catch` แบบ Monotonic (ตัวเลขไม่ลดลง) เพื่อไม่ให้ Telemetry ขัดขวางการบันทึกงานหน้างาน
+  5. `deleteBlend(blendId)` ลบเอกสารบน Firestore ทันทีเมื่อผู้ใช้กดคืนสต๊อก (Undo) และ `clearAllCollections()` ลบเอกสารสาธิตทั้งหมดเมื่อ Admin กดเริ่มงานจริง
+  6. `sw.js` (v2.0.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
+
+---
+
+## 4. โครงสร้างข้อมูล Firestore & มาตรการความปลอดภัย (`firestore.rules`)
+
+### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'`)
+ไฟล์กฎความปลอดภัยอยู่ที่ `firestore.rules` (803 บรรทัด, Zero open `if true`, Default Deny ท้ายไฟล์) พร้อม Composite Indexes 15 ชุดใน `firestore.indexes.json`:
+
+| Collection | Document ID | Read | Create | Update | Delete | ข้อกำหนด Schema & Security สำคัญ |
+|---|---|---|---|---|---|---|
+| `users` | `{uid}` | Owner / Admin | Admin | Owner (เฉพาะ `theme`, `sound`, `displayName`, `updatedAt`) / Admin | Admin (ห้ามลบตัวเอง) | ป้องกัน Self-escalation (`role` ล็อกแก้ได้เฉพาะ Admin) |
+| `config/recipes` | `recipes` | Staff / Admin | Admin | Admin | Admin | บังคับ Map ครบ 4 SKU (`ratesA`, `ratesB`, optional `lotOrderKg`), ค่า > 0 และอยู่ในช่วงปลอดภัย |
+| `config/system` | `system` | Staff / Admin | Admin | Admin หรือ Staff **เฉพาะฟิลด์ `emptySetBReady`, `updatedAt`, `updatedBy`** | Admin | ป้องกัน Staff แก้ `isDemo`, `maintenanceMode`, หรือ Quota limits |
+| `lots` | `{lotId}` | Staff / Admin | Staff / Admin | Staff (`stage` คงเดิมหรือ +1 เท่านั้น) / Admin | Admin | ตรวจ `expDate > mfgDate`, รูปแบบ `YYYY-MM-DD`, `items` 1–10 รายการ, ล็อก `createdByUid` |
+| `blends` | `{blendId}` | Staff / Admin | Staff / Admin | Admin | Staff / Admin (รองรับ Undo) | `setA + setB > 0`, ตรวจ Map `used`, `allocations` (<=20), `deductionDetails` (<=20) |
+| `packaging_returns` | `{pkgId}` | Staff / Admin | Staff / Admin | Admin | Admin | `sets` 1..10,000, Append-only สำหรับ Staff |
+| `samples` | `{sampleId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | ตรวจ SKU 4 ชนิด, วันที่ ISO, ล็อก `createdByUid` |
+| `notifications` | `{notifId}` | Staff / Admin | Staff / Admin | Staff (เปลี่ยนเป็น `cleared: true` เท่านั้น) / Admin | Admin | ป้องกัน Staff แก้ข้อความแจ้งเตือนหรือปลดเคลียร์ย้อนกลับ |
+| `quota_telemetry` | `{YYYY-MM-DD}` | Staff / Admin | Staff / Admin | Staff (ตัวเลขเพิ่มขึ้นเท่านั้น / Monotonic) / Admin | Admin | ป้องกันลดตัวนับ Quota ปลอม |
+| `/{document=**}` | ทั้งหมด | **Deny** | **Deny** | **Deny** | **Deny** | Explicit Default Deny Fallback |
+
+### 4.2 การป้องกัน API Key รั่วไหลและลดการแจ้งเตือนความปลอดภัยจาก Google
+รายละเอียดเต็มและขั้นตอนตั้งค่าอยู่ใน `docs/SECURITY_AND_DEPLOY.md`:
+1. **Zero Secrets in Git**: ไฟล์ `.gitignore` บล็อก `firebase-config.js`, `.env*`, `*serviceAccount*.json` ไม่ให้ถูก Commit ขึ้น GitHub เด็ดขาด มีเฉพาะ `firebase-config.example.js` เป็นแม่แบบ
+2. **GitHub Secrets Runtime Injection**: เวิร์กโฟลว์ `.github/workflows/deploy.yml` ดึงค่า `FIREBASE_WEB_CONFIG_JSON` จาก GitHub Repository Secrets มาสร้างไฟล์ `firebase-config.js` เฉพาะตอน Build ขึ้น GitHub Pages
+3. **Browser API Key Restriction (Google Cloud Console)**:
+   - จำกัด **HTTP Referrers** เฉพาะ `https://okinojung.github.io/*`, `https://<projectId>.web.app/*`, `https://<projectId>.firebaseapp.com/*`, `http://localhost:*/*`
+   - จำกัด **API Restrictions** เฉพาะ `Identity Toolkit API`, `Cloud Firestore API`, `Firebase Installations API`
+4. **Firebase Authorized Domains & Budget Guard**: เพิ่ม `okinojung.github.io` ใน Authorized Domains, ปิด Anonymous Auth / Public Sign-up (มีเฉพาะบัญชีที่ Admin สร้าง), และติดตามโควตา Spark Plan ฟรีรายวัน/รายเดือนจากหน้า Admin เพื่อป้องกันการหยุดชะงักหรือแจ้งเตือนผิดปกติทางอีเมล
+
+---
+
+## 5. ตัวติดตามโควตาฐานข้อมูล Firebase Spark Plan ฟรี (Admin Quota Monitor)
+
+หน้า **ตั้งค่า & Admin** แสดงการ์ดวิเคราะห์โควตา 8 มิติแบบเรียลไทม์ (พร้อมแถบสีและสถานะปกติ / ใกล้เต็ม >70% / วิกฤต >90%):
+
+| ทรัพยากร Spark Plan (ฟรี) | เพดานฟรีรายวัน / รายเดือน | หน่วยที่ระบบติดตาม |
+|---|---|---|
+| Firestore Reads (รายวัน) | **50,000 reads / วัน** | นับจำนวน Reads จริงวันนี้ + คงเหลือวันนี้ + ประมาณการรายเดือน |
+| Firestore Writes (รายวัน) | **20,000 writes / วัน** | นับจำนวน Writes จริงวันนี้ + คงเหลือวันนี้ + ประมาณการรายเดือน |
+| Firestore Deletes (รายวัน) | **20,000 deletes / วัน** | นับจำนวน Deletes จริงวันนี้ + คงเหลือวันนี้ |
+| Firestore Storage | **1 GiB (1,024 MiB)** | คำนวณขนาด Payload จริงของฐานข้อมูลและสัดส่วนคงเหลือ |
+| Network Egress (รายเดือน) | **10 GiB / เดือน** | สะสมขนาดข้อมูลรับ-ส่งรายเดือน + คงเหลือในรอบเดือน |
+| Firebase Auth MAU | **50,000 MAU / เดือน** | แสดงจำนวนบัญชีปฏิบัติการที่ใช้งาน (2 บัญชี: `staff`, `admin`) |
+| Daily Peak & Forecast | วิเคราะห์อัตราใช้/วัน | ประเมินความเสี่ยงใกล้เต็มเพดาน Spark Plan ฟรีล่วงหน้า |
+
+---
+
+## 6. ระบบ UI/UX, สีเขียว/ฟ้า 60-30-10 และ Mobile Design
+
+### 6.1 ทฤษฎีสี 60-30-10 โทนเขียว/ฟ้า (Green / Sky Blue Liquid Glass)
+- **60% Dominant Surface**: พื้นหลัง Liquid Glass โทนเขียว-ฟ้าสว่างสบายตา (`#ECF6F8` → `#E0F1F6` ใน Light Mode / `#08151D` ใน Dark Mode) พร้อม Ambient Aurora Mesh ที่รันบน GPU
+- **30% Frosted Liquid Glass Surfaces**: แผงกระจกฝ้า (`rgba(255,255,255,0.78)` + `backdrop-filter: blur(20px) saturate(165%)` + specular border ด้านบน) และแถบนำทางด้านซ้าย `#E8F7F9`
+- **10% Primary Green/Blue Brand Gradient & WCAG AA SKU Accents**:
+  - Primary Brand: Teal-to-Cerulean Gradient (`#0B7A75` → `#0369A1`), Primary Text Accent `#036094` (Contrast >= 5.3:1)
+  - Analogous & Complementary SKUs: `GR-635743` (`#065F46` Emerald), `RI-369456` (`#0369A1` Cerulean), `HO-819319` (`#3730A3` Ocean Indigo), `MA-329592` (`#92400E` Copper Amber)
+
+### 6.2 การออกแบบ Mobile Device (อ้างอิงภาพแนบที่ 1 และที่ 2)
+- **Mobile Home (`<= 768px`)**:
+  - การ์ดทักทายผู้ใช้ + ปุ่มกระดิ่งแจ้งเตือนด้านบน
+  - **Green/Blue Gradient Hero Card**: แสดงกำลังผลิตคงเหลือ (คู่/ลิตร), ถังชุด B พร้อมผสม และสถานะสต๊อก
+  - **ตารางเมนูลัด 4×2 (8 Tiles)**: เข้าถึงทุกหน้าหลัก (รับเข้า Lot, ปรุงหัวเชื้อ, บรรจุภัณฑ์, เก็บตัวอย่าง, ปฏิทิน, รายงาน PDF, ตั้งค่า Admin, แจ้งเตือน) ได้ใน 1 แตะ
+  - **Mobile Bottom Glass Dock 5 ช่อง** พร้อมปุ่ม **`+` FAB ทรงกลมยกนูนตรงกลาง**
+  - **หน้าโปรไฟล์ (`#view-profile`)**: แสดงบทบาท, โหมดซิงก์, สลับธีม/เสียง, สำรองข้อมูล และปุ่มออกจากระบบ (เว้น `padding-bottom: 118px` ไม่ให้ FAB บัง)
+- **Radial Arc Speed-Dial Overlay (อ้างอิงภาพแนบที่ 2)**:
+  - รองรับทั้ง **กดค้างที่ปุ่ม `+` แล้วลากนิ้วไปที่ปุ่มทางลัด 4 ปุ่มแบบโค้ง (Press-Drag-Release)** และ **แตะเปิดแล้วแตะเลือก** ได้แก่: *รับเข้า Lot*, *ปรุงหัวเชื้อ*, *คืนบรรจุภัณฑ์*, และ *เก็บตัวอย่าง* พร้อมข้อความแนะนำ *"ลากนิ้วไปที่ปุ่มแล้วปล่อย"* และ Haptic feedback
+
+### 6.3 การนำ Component Pattern มาใช้งานจริง
+| Component / Library | ตำแหน่งใช้งานจริงใน Flavour Logs |
+|---|---|
+| **React Bits** | พื้นหลัง Aurora Liquid Glass, การ์ด Spotlight สะท้อนแสงตามเมาส์ (RAF-throttled บน Desktop) |
+| **affectUI** | การ์ด Trace & Approval ในลิ้นชักแจ้งเตือน, แผงพรีวิว FEFO Batch Provenance, แผงเหตุการณ์รายวัน |
+| **BoardUI** | แถบกำลังผลิตคอขวด, การ์ด Interlinked Insights, ตารางตัวเลข `tabular-nums`, แถบ Quota Monitor |
+| **beUI** | Spring Toast Stack (มุมขวาล่าง ไม่บังลิ้นชักแจ้งเตือน), Active Navigation Pill, Mobile Dock & Radial Arc |
+| **Bencho** | Dynamic Island Status Pill + Web Audio API Sound Synth & Vibration Haptics |
+| **SweetAlert2 (v11)** | หน้าต่างยืนยันรายการสำคัญสไตล์ Liquid Glass (ความทึบ 96% อ่านชัดไม่ทะลุพื้นหลัง) |
+
+---
+
+## 7. สรุปผลการตรวจสอบ Codebase Audit & การแก้ไขก่อนส่งมอบ (v2.0)
+
+| รายการที่ตรวจพบในการ Audit | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
+|---|---|---|
+| `FirebaseCloudAdapter.syncSnapshot()` เขียนทับเอกสารเดิมทุก Collection ทำให้ `staff` ติด `PERMISSION_DENIED` บน `blends`/`packaging_returns`/`notifications` | **Critical** | เปลี่ยนเป็น RBAC-aware Delta Sync (`knownIds`), Staff สร้างเฉพาะเอกสารใหม่ใน `blends`/`packaging_returns`, อัปเดต `lots`/`samples` โดยไม่แตะ `createdByUid`, เคลียร์แจ้งเตือนเฉพาะ `cleared: true`, และอัปเดต `config/system` เฉพาะ `emptySetBReady` |
+| การกดคืนสต๊อก (Undo Blend) และการล้างข้อมูลเพื่อเริ่มงานจริงยังไม่ลบเอกสารบน Firestore | **High** | เพิ่มเมธอด `deleteBlend(blendId)` และ `clearAllCollections()` ให้ซิงก์การลบขึ้น Firestore ตรงกัน |
+| `quota_telemetry` อาจปฏิเสธการอัปเดตของ Staff หากขนาด `bytesApprox` ลดลงหลังลบรายการ | **High** | เก็บค่า `quotaHighWater` แบบ Monotonic และแยกเขียน Telemetry ใน `try/catch` เพื่อไม่ให้บล็อกการบันทึกงานจริง |
+| Service Worker Cache อาจดักจับทราฟฟิก Firebase Auth / Firestore / `firebase-config.js` | **High** | อัปเกรด `sw.js` เป็น `v2.0.0` พร้อม Network-only Bypass list สำหรับโดเมน Google/Firebase และ `firebase-config.js` |
+| `firestore.rules` ขาดฟิลด์ `lotOrderKg` ใน `config/recipes` และสิทธิ์ Staff อัปเดต `emptySetBReady` | **High** | อัปเดตผ่าน `firestore-rules-author` พร้อม Validation 4-SKU Map และ Field-level allowlist สำหรับ Staff |
+| สูตรคำนวณบางจุด (จำนวนถัง/กล่อง/ลิตร) ยังเรียกค่าคงที่เดิมหลัง Admin แก้สูตร | **Medium** | เปลี่ยนทุกจุดเป็น Wrapper `calcDrums`, `calcBoxes`, `calcLiters`, `getLotOrderKg` + อัปเดตป้ายสูตร Dashboard อัตโนมัติ |
+| รีโหลดหน้าเมื่อเปิด Session ค้างไว้ยังไม่ดึงข้อมูลล่าสุดจาก Firestore | **Medium** | รอ `authStateReady()` ใน `connect()` และเรียก `pullFromCloud()` อัตโนมัติหลังรีโหลด |
+| เงา CSS มีโทนสีเจือปน (ตรวจพบ 1 warning จาก `impeccable detect`) และปุ่ม Logout มือถือใกล้ FAB | **Low** | ปรับเงาเป็น Neutral `rgba(0,0,0,...)`, เปลี่ยน `.status-dot` ใช้ `outline`, และเพิ่ม `padding-bottom: 118px` บน Mobile |
