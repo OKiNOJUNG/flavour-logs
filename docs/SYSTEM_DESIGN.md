@@ -1,6 +1,6 @@
 # เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
 
-**เวอร์ชัน:** 2.5.0  
+**เวอร์ชัน:** 2.6.0  
 **ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
 **สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Dynamic Flavour Catalog Engine + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
 **URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
@@ -14,7 +14,7 @@
 - **จัดการ Flavour อิสระ (v2.5)**: Admin สามารถ **เพิ่ม, แก้ไข (รวมถึงเปลี่ยนรหัส SKU พร้อม Migrate ประวัติอัตโนมัติ) และลบ** รายการ Flavour ได้ในหน้า **ตั้งค่า & Admin** (รองรับสูงสุด 30 ชนิด พร้อมชุดสี 8 โทน WCAG AA Light/Dark) โดยเชื่อมโยงทุกหน้าจอ สูตรผสม ฟอร์มรับเข้า ใบขอซื้อ PO การปรุง FEFO ตัวอย่าง และรายงาน PDF A4 อัตโนมัติ
 - น้ำหนักบรรจุมาตรฐาน: **25 kg / ถัง** *(ปรับแก้ได้จากหน้า Admin และมีผลอัตโนมัติทั้งระบบ)*
 - ระยะเวลาจัดส่ง (Lead Time): **ประมาณ 3 เดือน (90 วัน)**
-- รูปแบบวันที่มาตรฐานทุกตาราง (v2.5): **`DD/เดือนย่อ/พ.ศ.`** เช่น **`28/มิ.ย./2569`** เพื่อความอ่านง่ายและจัดแนวคอลัมน์ตรงกัน (`tabular-nums`)
+- รูปแบบวันที่มาตรฐานทุกตาราง (v2.6): **`DD เดือนย่อ พ.ศ. 2 หลัก`** เช่น **`28 มิ.ย. 69`** เพื่อความกระชับ อ่านง่าย และจัดแนวหัวคอลัมน์ตรงกับข้อมูลทุกแถว (`table.data-table th.td-num` + `tabular-nums`)
 - กฎการแจ้งเตือนสั่งซื้อ (Trigger-on-Delivery): เมื่อ Lot ล่าสุดที่สั่งซื้อไว้เข้าส่งถึงโรงงานสุรากระทิงแดง (ขั้นที่ 5) ระบบจะขึ้นตัวเลข Badge บนไอคอนกระดิ่งทันทีเพื่อแจ้งให้เริ่มทำหนังสือสั่งซื้อ (PO) ของ Lot ถัดไป โดยตัวเลข Badge **จะคงค้างตลอดจนกว่าผู้ใช้จะกดเคลียร์ด้วยตนเอง**
 
 | รหัส Flavour | ปริมาณสั่งต่อ 1 Lot | จำนวนถัง (25 kg) | สูตรชุดใหญ่ (ชุด A) | สูตรชุดเล็ก (ชุด B) | รวมต่อ 1 คู่ (A+B) | จำนวนคู่สูงสุด/Lot |
@@ -29,7 +29,9 @@
 - **1 คู่มาตรฐาน (ชุดใหญ่ 1 ชุด + ชุดเล็ก 1 ชุด)** = ปรุงสุราได้ **30,000 ลิตร** *(Admin ปรับปริมาตรลิตรต่อคู่ได้ทันที)*
   - **ชุดใหญ่ (ชุด A)**: เติมที่ **โรงงานสุรากระทิงแดง**
   - **ชุดเล็ก (ชุด B)**: บรรจุใส่กล่อง **20 ชุด / กล่อง** ส่งไปเติมที่ **โรงงานสุรากาญจนสิงขร**
-- **การปรุงแบบแยกจำนวนชุด (Decoupled Blending)**:
+- **การปรุงแบบแยกจำนวนชุดและเลือก Flavour อิสระต่อรอบ (Decoupled & Dynamic Blending — v2.6)**:
+  - **เลือก Flavour ที่ผสมจริงในรอบนั้น**: ผู้ใช้สามารถกด **`×`** เพื่อนำ Flavour ที่ไม่ได้นำมาผสมในรอบนั้นออก หรือกด **`+ เพิ่ม Flavour`** เลือกตัวอื่นที่ตั้งค่าในศูนย์ควบคุม Admin (หรือกด **"คืนค่าครบทุกตัว"**) โดยระบบคำนวณคอขวดชุด A Max เฉพาะรายการที่เลือกใช้จริง
+  - **เติมค่าตามสูตรอัตโนมัติแบบแก้ไขได้ 2 ทาง**: ระบบเติมทั้งช่อง **`ปริมาณใช้จริง (kg)`** (ตามสูตร) และ **`คงเหลือจริงหลังปรุง (kg)`** (`ก่อนปรุง - สูตร`) ให้อัตโนมัติ แต่ผู้ใช้สามารถแก้ไขตัวเลขช่องใดก็ได้ตามหน้างานจริง ระบบจะเชื่อมคำนวณอีกช่องและ `% สูญเสีย` ทันที
   - **ชุดเล็ก (ชุด B)** ทำเท่ากับจำนวนถัง/บรรจุภัณฑ์เปล่าที่โรงงานสุรากาญจนสิงขรส่งกลับมาและอยู่ในสภาพพร้อมใช้งาน (`emptySetBReady`)
   - **ชุดใหญ่ (ชุด A)** คำนวณจำนวนสูงสุดที่ผลิตได้ (`calc_max_set_a_after_b` ใน Rust/WASM) หลังจากหัก Flavour สำหรับชุด B รอบนั้นแล้ว โดยรองรับทั้งโหมด **เต็มสต๊อกทั้งหมด** และโหมด **เคลียร์ Batch FEFO ใกล้หมดอายุ**
   - เมื่อบันทึกปรุง ระบบจะตัดสต๊อก Flavour แบบ FEFO และลดยอด `emptySetBReady` อัตโนมัติ และหากกด **"คืนสต๊อก (Undo)"** ระบบจะคืนทั้งน้ำหนัก Flavour กลับเข้า Lot เดิมตาม `deductionDetails` คืนยอดถังเปล่าชุด B และลบเอกสาร `blends/{blendId}` บน Firestore ควบคู่กัน
@@ -39,13 +41,13 @@
 
 ---
 
-## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.5)
+## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.6)
 
 ```mermaid
 flowchart TD
     USER["ผู้ใช้งาน (Desktop & Mobile PWA)<br/>Login Gate (staff / admin)"]
     UI["PWA Shell (index.html)<br/>Green/Blue Liquid Glass 60-30-10<br/>Mobile Home + Radial Arc FAB"]
-    SW["Service Worker (sw.js v2.5.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
+    SW["Service Worker (sw.js v2.6.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
     WASM["Compute Core (Rust -> WebAssembly)<br/>490B Inline .wasm + JS Parity Fallback"]
     DASH["Interlinked Insights Dashboard<br/>FEFO · PO ETA · Set B Pool · Expiry · QC"]
     ARCH["ผัง Flow Path PO-to-Delivery Pipeline<br/>6-Stage Typed JSON IR + archify-diagram.html"]
@@ -92,7 +94,7 @@ flowchart TD
 
 **Process Tracking Timeline Modal (`#trackModalBackdrop`, v2.5)**:
 - เมื่อคลิกที่แถวรายการใดก็ได้ในตาราง Lot/PO หรือกดปุ่ม **"ติดตามสถานะ"** / **"ดูไทม์ไลน์ติดตามสถานะ"** ระบบจะเปิดหน้าต่างติดตามสถานะแบบ 2 คอลัมน์ (Responsive 1 คอลัมน์บนมือถือ)
-- **คอลัมน์ซ้าย**: สรุป Lot, เลขที่ PO (พร้อมปุ่ม `+ ใส่เลข PO`), วันที่สั่งซื้อ/กำหนดส่ง, รายการ Flavour/Batch/MFG/EXP/คงเหลือรายตัว, ปุ่มเลื่อนขั้นทันที (และปุ่มย้อนขั้น/ลบ Lot เฉพาะ Admin)
+- **คอลัมน์ซ้าย**: สรุป Lot, เลขที่ PO (พร้อมปุ่ม `+ ใส่เลข PO`), วันที่สั่งซื้อ/กำหนดส่ง, รายการ Flavour/Batch/MFG/EXP/คงเหลือรายตัว, ปุ่มเลื่อนขั้นทันที, ปุ่มแก้ไขและลบ Lot (ใช้ได้ทั้ง `staff` และ `admin` · ปุ่มย้อนขั้นเฉพาะ `admin`)
 - **คอลัมน์ขวา**: ไทม์ไลน์แนวตั้งไล่ตั้งแต่ขั้นที่ 1 จนถึงขั้นที่ 6 แสดงวันเวลาจริงจาก `statusHistory`, ไอคอนวงกลมสถานะ (`ผ่านแล้ว` / `สถานะปัจจุบัน` / `ขั้นถัดไป`), รายละเอียดตามกระบวนการจริงของแต่ละขั้น และความคืบหน้า % รวม
 
 ---
@@ -104,7 +106,7 @@ flowchart TD
 
 | บทบาท (Role) | รหัสเข้าใช้ในแอป (ID) | Firebase Auth Email | สิทธิ์การใช้งานในแอปและ Firestore |
 |---|---|---|---|
-| **Staff** (ฝ่ายปฏิบัติการ) | `staff` | `staff@flavourlogs.local` | ดู Dashboard, รับเข้า Lot & เลื่อนขั้นทีละขั้น (+1), ปรุงหัวเชื้อตัดสต๊อก FEFO / Undo, บันทึกรับคืนบรรจุภัณฑ์ & อัปเดต `emptySetBReady`, เก็บตัวอย่าง & พิมพ์ Label, ปฏิทิน, Export PDF A4, เคลียร์แจ้งเตือน (`cleared: true`). **ไม่เห็นและไม่สามารถเข้าหน้าตั้งค่าสูตร/Admin หรือลบ Lot ได้** |
+| **Staff** (ฝ่ายปฏิบัติการ) | `staff` | `staff@flavourlogs.local` | ดู Dashboard, รับเข้า/แก้ไข/ลบ Lot & เลื่อนขั้นทีละขั้น (+1), ปรุงหัวเชื้อตัดสต๊อก FEFO / Undo, บันทึก/แก้ไข/ลบรับคืนบรรจุภัณฑ์ & อัปเดต `emptySetBReady`, เก็บตัวอย่าง & พิมพ์ Label, ปฏิทิน, Export PDF A4, เคลียร์แจ้งเตือน (`cleared: true`). **ไม่เห็นและไม่สามารถเข้าหน้าตั้งค่าสูตร/Admin หรือย้อนสถานะ PO ได้** |
 | **Admin** (ผู้ดูแลระบบ) | `admin` | `admin@flavourlogs.local` | สิทธิ์ครบทุกโมดูล + หน้า **ตั้งค่า & Admin**: แก้ไขสูตรชุด A/B, ปริมาณสั่งต่อ 1 Lot, น้ำหนักต่อถัง, ชุดต่อกล่อง, ลิตรสุราต่อคู่, Lead Time, ดูสถิติ **Firebase Spark Plan Quota Monitor**, ตั้งค่า/ซิงก์ Firebase Cloud, สำรอง/นำเข้า JSON, และล้างข้อมูลทั้งหมดเพื่อเริ่มงานจริง |
 
 ### 3.2 สถาปัตยกรรม Bidirectional Sync & RBAC-Safe Delta Write (`FirebaseCloudAdapter`)
@@ -114,16 +116,16 @@ flowchart TD
   3. `pullFromCloud()` ดึง `config/recipes`, `config/system`, `lots`, `blends`, `packaging_returns`, `samples`, `notifications` และ `quota_telemetry/{YYYY-MM-DD}` พร้อมเก็บรายการ `knownIds` และ `quotaHighWater`
   4. `syncSnapshot()` ทำ **RBAC-aware Write**:
      - `admin`: อัปเดต `config/recipes` + `config/system` + ทุก Collection ได้ครบถ้วน
-     - `staff`: อัปเดตเฉพาะ `emptySetBReady` บน `config/system` (`batch.update` เฉพาะ 3 ฟิลด์ที่กฎอนุญาต), สร้างเฉพาะเอกสารใหม่ใน `blends` / `packaging_returns` (append-only ไม่เขียนทับเอกสารเก่า), อัปเดต `lots`/`samples` โดยไม่แก้ไขฟิลด์ `createdByUid` ที่ถูกล็อก, และเปลี่ยนสถานะแจ้งเตือนเป็น `cleared: true` เท่านั้น
+     - `staff`: อัปเดตเฉพาะ `emptySetBReady` บน `config/system` (`batch.update` เฉพาะ 3 ฟิลด์ที่กฎอนุญาต), สร้างเฉพาะเอกสารใหม่ใน `blends` (append-only; ลบได้เมื่อ Undo), สร้าง/แก้ไข/ลบ `lots` และ `packaging_returns` รวมถึงอัปเดต `samples` โดยไม่แก้ไขฟิลด์ `createdByUid` ที่ถูกล็อก, และเปลี่ยนสถานะแจ้งเตือนเป็น `cleared: true` เท่านั้น
      - `quota_telemetry/{YYYY-MM-DD}` เขียนแยกใน `try/catch` แบบ Monotonic (ตัวเลขไม่ลดลง) เพื่อไม่ให้ Telemetry ขัดขวางการบันทึกงานหน้างาน
-  5. `deleteBlend(blendId)` ลบเอกสารบน Firestore ทันทีเมื่อผู้ใช้กดคืนสต๊อก (Undo) และ `clearAllCollections()` ลบเอกสารสาธิตทั้งหมดเมื่อ Admin กดเริ่มงานจริง
-  6. `sw.js` (v2.5.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
+  5. `deleteBlend(blendId)`, `deleteLot(lotId)`, `deletePackagingReturn(pkgId)` ลบเอกสารบน Firestore ทันทีเมื่อผู้ใช้ (`staff`/`admin`) ลบหรือคืนสต๊อก และ `clearAllCollections()` ลบเอกสารทั้งหมดเมื่อ Admin กดเริ่มงานจริง
+  6. `sw.js` (v2.6.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
 
 ---
 
 ## 4. โครงสร้างข้อมูล Firestore & มาตรการความปลอดภัย (`firestore.rules`)
 
-### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'` · v2.5.0)
+### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'` · v2.6.0)
 ไฟล์กฎความปลอดภัยอยู่ที่ `firestore.rules` (Zero open `if true`, Default Deny ท้ายไฟล์, ใช้ 5-element chunked short-circuiting ลด expression depth เหลือ max 8/20) พร้อม Composite Indexes 15 ชุดใน `firestore.indexes.json`:
 
 | Collection | Document ID | Read | Create | Update | Delete | ข้อกำหนด Schema & Security สำคัญ |
@@ -131,9 +133,9 @@ flowchart TD
 | `users` | `{uid}` | Owner / Admin | Admin | Owner (เฉพาะ `theme`, `sound`, `displayName`, `updatedAt`) / Admin | Admin (ห้ามลบตัวเอง) | ป้องกัน Self-escalation (`role` ล็อกแก้ได้เฉพาะ Admin) |
 | `config/recipes` | `recipes` | Staff / Admin | Admin | Admin | Admin | รองรับ `flavours` catalog (1–30 ชนิด, exact 7 ฟิลด์) + Dynamic SKU maps (`ratesA`, `ratesB`, `lotOrderKg` ขนาด 1–30 keys) |
 | `config/system` | `system` | Staff / Admin | Admin | Admin หรือ Staff **เฉพาะฟิลด์ `emptySetBReady`, `updatedAt`, `updatedBy`** | Admin | ป้องกัน Staff แก้ `isDemo`, `maintenanceMode`, หรือ Quota limits |
-| `lots` | `{lotId}` | Staff / Admin | Staff / Admin | Staff (`stage` คงเดิมหรือ +1 เท่านั้น) / Admin | Admin | `poNo` optional (0..80), `orderNo` deprecated/legacy-only, `items` 1–20 รายการพร้อม `mfgDate`/`expDate` แยกรายตัว (`expDate > mfgDate`), และ `statusHistory` (0–20 รายการ), ล็อก `createdByUid` |
+| `lots` | `{lotId}` | Staff / Admin | Staff / Admin | Staff (`stage` คงเดิมหรือ +1 เท่านั้น) / Admin | Staff / Admin | `poNo` optional (0..80), `orderNo` deprecated/legacy-only, `items` 1–20 รายการพร้อม `mfgDate`/`expDate` แยกรายตัว (`expDate > mfgDate`), และ `statusHistory` (0–20 รายการ), ล็อก `createdByUid` |
 | `blends` | `{blendId}` | Staff / Admin | Staff / Admin | Admin | Staff / Admin (รองรับ Undo) | `setA + setB > 0`, รองรับ Dynamic SKU maps (<=30 keys) สำหรับ `stockBeforeKg`, `measuredRemKg`, `used`, `stdUsed`, `varianceKg`, `variancePct`, `allocations` (<=20), `deductionDetails` (<=20) |
-| `packaging_returns` | `{pkgId}` | Staff / Admin | Staff / Admin | Admin | Admin | `sets` 1..10,000, Append-only สำหรับ Staff |
+| `packaging_returns` | `{pkgId}` | Staff / Admin | Staff / Admin | Staff / Admin | Staff / Admin | `sets` 1..10,000, ล็อก `id`/`createdAt`/`createdBy`/`createdByUid`, คำนวณ `emptySetBReady` ใหม่อัตโนมัติเมื่อแก้หรือลบ |
 | `samples` | `{sampleId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | รองรับ Dynamic `isValidSku` (1..60 chars, ป้องกัน control chars/whitespace-only), วันที่ ISO รายตัว, ล็อก `createdByUid` |
 | `notifications` | `{notifId}` | Staff / Admin | Staff / Admin | Staff (เปลี่ยนเป็น `cleared: true` เท่านั้น) / Admin | Admin | ป้องกัน Staff แก้ข้อความแจ้งเตือนหรือปลดเคลียร์ย้อนกลับ |
 | `quota_telemetry` | `{YYYY-MM-DD}` | Staff / Admin | Staff / Admin | Staff (ตัวเลขเพิ่มขึ้นเท่านั้น / Monotonic) / Admin | Admin | ป้องกันลดตัวนับ Quota ปลอม |
@@ -199,11 +201,12 @@ flowchart TD
 
 ---
 
-## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1 – v2.5
+## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1 – v2.6
 
 | รายการที่ตรวจพบ / ปรับปรุง | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
 |---|---|---|
-| **v2.5.0**: รูปแบบวันที่มาตรฐานทุกตาราง `28/มิ.ย./2569`, Dynamic Flavour Catalog (Admin เพิ่ม/แก้/ลบเชื่อมทั้งระบบ), Process Tracking Timeline Modal, Mobile PO Memo เลื่อนซ้าย-ขวาได้ + Dropdown Admin & อื่นๆ, ลบ `Order No.` ทุกจุด, `PO No.` ใส่ภายหลังได้, `+ เพิ่ม Flavour` แยก MFG/EXP รายตัว และปุ่มเลื่อนขั้น 1 คลิกในตาราง | **Feature v2.5** | ปรับ `index.html`, `archify-diagram.html`, `candidate.json`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` (v2.5.0) และ `package.json` ครบทุกจุด พร้อมแก้บั๊ก `dark-glow`, `.fit-mobile` ช่วง Export PDF, `#a4PrintContainer` scroll บนมือถือ, `undoBlendRecord` หลาย Batch SKU เดียวกัน, `toast-stack` z-index, `statusHistory.slice(-20)`, และสิทธิ์ลบ Lot สำหรับ Admin |
+| **v2.6.0**: เพิ่มสิทธิ์แก้ไข/ลบรายการประวัติรับคืนบรรจุภัณฑ์และตาราง Lot/PO ให้ทั้ง `admin` และ `staff`, แก้หัวคอลัมน์ตาราง `th.td-num` ตรงกับข้อมูลทุกแถว, หน้าปรุงหัวเชื้อเลือกนำ Flavour ออก/เพิ่มจาก Admin พร้อมเติมค่าตามสูตรที่แก้ไขได้ 2 ทาง, และปรับวันที่ทุกตารางเป็น `28 มิ.ย. 69` | **Feature v2.6** | อัปเดต `index.html`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` (`v2.6.0`), `package.json` และเอกสารทั้งหมดครบชุด |
+| **v2.5.0**: รูปแบบวันที่มาตรฐานทุกตาราง, Dynamic Flavour Catalog (Admin เพิ่ม/แก้/ลบเชื่อมทั้งระบบ), Process Tracking Timeline Modal, Mobile PO Memo เลื่อนซ้าย-ขวาได้ + Dropdown Admin & อื่นๆ, ลบ `Order No.` ทุกจุด, `PO No.` ใส่ภายหลังได้, `+ เพิ่ม Flavour` แยก MFG/EXP รายตัว และปุ่มเลื่อนขั้น 1 คลิกในตาราง | **Feature v2.5** | ปรับ `index.html`, `archify-diagram.html`, `candidate.json`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` และ `package.json` ครบทุกจุด พร้อมแก้บั๊ก `dark-glow`, `.fit-mobile` ช่วง Export PDF, `#a4PrintContainer` scroll บนมือถือ, `undoBlendRecord` หลาย Batch SKU เดียวกัน, `toast-stack` z-index และ `statusHistory.slice(-20)` |
 | บันทึกข้อความขอซื้อ PO ตามแบบฟอร์มทางการของโรงงาน (แก้ไขได้ทุกส่วน + บันทึก + พิมพ์/PDF A4) | **Feature v2.1** | เพิ่ม Modal บันทึกข้อความ (`#poMemoModalBackdrop`) ฟอนต์ Sarabun ขนาด A4 ตรงแบบฟอร์มแนบ แก้ไขได้ทุกฟิลด์ + เชื่อม `po_memos` ใน Firestore + ปุ่มเปิดจากแจ้งเตือนกระดิ่ง, Dashboard และหน้า Lots |
 | ระบบสรุปยอดสูญเสียจากการชั่งวัดคงเหลือหลังปรุง & Dashboard ประวัติการสูญเสียรายตัว (Interactive) + Admin Offline Backup/Import + เปลี่ยนชื่อเป็น ผัง Flow Path | **Feature v2.3** | ชั่งวัดคงเหลือหลังปรุง (`measuredRemKg`) เทียบก่อนปรุง (`stockBeforeKg`) คำนวณ `ใช้จริง = ก่อนปรุง - คงเหลือจริง` และ `% สูญเสียเทียบสูตร` อัตโนมัติ, แสดง Interactive Loss History Dashboard รายตัว (แท็บ 4 SKU, Sparkline, กราฟแท่ง +/- รายรอบ, Round Inspector, กรองตาม Lot), เพิ่มปุ่ม Backup/Import Offline (.json แบบไม่ติด API Key) ในศูนย์ควบคุม Admin, และเปลี่ยนคำว่า Archify ทุกจุดเป็น "ผัง Flow Path" |
 | ปุ่ม "ข้ามไปยังเนื้อหาหลัก" (`.skip-link`) โผล่ในหน้าพิมพ์ Label และ Report + ฉลากเรียงไม่ครบ 6 ใบ/A4 | **High** | ซ่อน `.skip-link` ใน `@media print` ทุกโหมด, แบ่งฉลากขวดเป็นหน้า `.label-a4-page` แบบ 2 คอลัมน์ สูงสุด 6 ใบ/หน้า A4 (ทั้งสติกเกอร์และขวดใหญ่) + ปุ่มบันทึก PDF Label โดยตรง |

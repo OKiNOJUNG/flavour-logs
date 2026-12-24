@@ -909,7 +909,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 3. Flavour Inventory Lots & PO Pipeline
+    // 3. Flavour Inventory Lots & PO Pipeline (Staff & Admin may create, update, and delete; stage rollback is admin-only)
     match /lots/{lotId} {
       allow read: if isStaffOrAdmin();
       allow create: if isStaffOrAdmin() &&
@@ -924,7 +924,7 @@ service cloud.firestore {
           request.resource.data.stage == resource.data.stage ||
           request.resource.data.stage == resource.data.stage + 1
         );
-      allow delete: if isAdmin();
+      allow delete: if isStaffOrAdmin();
     }
 
     // 4. Blending / Production Deduction Ledger (Append-only for staff; undo via delete)
@@ -940,17 +940,17 @@ service cloud.firestore {
       allow delete: if isStaffOrAdmin();
     }
 
-    // 5. Kanchanasingkorn Packaging Returns
+    // 5. Kanchanasingkorn Packaging Returns (Staff & Admin may create, update, and delete)
     match /packaging_returns/{pkgId} {
       allow read: if isStaffOrAdmin();
       allow create: if isStaffOrAdmin() &&
         uidUnchanged() &&
         isValidPackagingReturn(request.resource.data);
-      allow update: if isAdmin() &&
+      allow update: if isStaffOrAdmin() &&
         uidNotModified() &&
         areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
         isValidPackagingReturn(request.resource.data);
-      allow delete: if isAdmin();
+      allow delete: if isStaffOrAdmin();
     }
 
     // 6. Retention Samples & QC Records

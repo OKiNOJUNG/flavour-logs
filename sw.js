@@ -1,5 +1,5 @@
-// Flavour Logs PWA Service Worker v2.5.0 — Offline-first App Shell (Strict Firebase API Bypass)
-const CACHE_NAME = 'flavour-logs-pwa-v2.5.0';
+// Flavour Logs PWA Service Worker v2.6.0 — Offline-first App Shell (Strict Firebase API Bypass)
+const CACHE_NAME = 'flavour-logs-pwa-v2.6.0';
 const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',

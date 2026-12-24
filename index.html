@@ -1127,7 +1127,7 @@
     }
     table.data-table th {
       text-align: left;
-      padding: 11px 13px;
+      padding: 11px 14px;
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--ink-muted);
@@ -1150,7 +1150,58 @@
     table.data-table tbody tr:hover {
       background: var(--accent-soft);
     }
+    table.data-table th.td-num,
+    .a4-table th.td-num { text-align: right; }
     .td-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .blend-sku-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .blend-sku-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .blend-rem-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .blend-sku-remove-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--surface-well);
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+    }
+    .blend-sku-remove-btn:hover:not(:disabled) {
+      background: var(--sem-danger-bg);
+      color: var(--sem-danger);
+      border-color: rgba(185, 28, 28, 0.3);
+    }
+    .blend-sku-remove-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .blend-card-input-lbl {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 5px 0 2px;
+    }
 
     /* AnimatedList staggered entry (React Bits inspired, fast Operate timing) */
     .anim-item {
@@ -3827,9 +3878,17 @@
                     <span id="blendSetAHint" class="field-hint tabular">21.45 kg / ชุด</span>
                   </div>
                   <div class="field full" style="margin-top:4px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                      <label style="margin:0;">ชั่งวัดยอดคงเหลือหลังปรุงจริง (kg) — ระบบคำนวณยอดใช้จริง &amp; % สูญเสียเทียบสูตรให้อัตโนมัติ</label>
-                      <button type="button" id="btnSyncRemToStd" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.78rem;">ตั้งคงเหลือจริง = ตามสูตร (สูญเสีย 0%)</button>
+                    <div class="blend-sku-toolbar">
+                      <div>
+                        <label style="margin:0;">รายการ Flavour ในรอบปรุงนี้ — เติมค่าตามสูตรอัตโนมัติ แก้ไขได้ตามจริง (ลบตัวที่ไม่ผสม หรือเพิ่มจากศูนย์ควบคุม Admin ได้)</label>
+                        <div class="field-hint" id="blendSkuSelectionHint">เลือกใช้ครบทุก Flavour ในระบบ</div>
+                      </div>
+                      <div class="blend-sku-actions">
+                        <select id="blendAddSkuSelect" class="input" style="min-height:32px;padding:3px 10px;width:auto;max-width:210px;font-size:0.79rem;" aria-label="เลือก Flavour เพิ่มเข้ารอบปรุง"></select>
+                        <button type="button" id="btnBlendAddSku" class="btn btn-primary btn-sm" style="min-height:32px;padding:0 11px;font-size:0.78rem;">+ เพิ่ม Flavour</button>
+                        <button type="button" id="btnBlendResetSkus" class="btn btn-glass btn-sm" style="min-height:32px;padding:0 10px;font-size:0.78rem;display:none;">คืนค่าครบทุกตัว</button>
+                        <button type="button" id="btnSyncRemToStd" class="btn btn-glass btn-sm" style="min-height:32px;padding:0 10px;font-size:0.78rem;">ตั้งค่าตามสูตร (0%)</button>
+                      </div>
                     </div>
                     <div id="blendRemGrid" class="form-grid-4"></div>
                   </div>
@@ -4027,7 +4086,7 @@
             <div class="panel-head">
               <div>
                 <h2>ประวัติการรับคืนบรรจุภัณฑ์จาก รง.สุรากาญจนสิงขร</h2>
-                <p>แสดงในปฏิทินรายวันและรายงาน PDF อัตโนมัติ</p>
+                <p>แสดงในปฏิทินรายวันและรายงาน PDF อัตโนมัติ · แก้ไขหรือลบรายการได้ทั้ง Admin และ Staff</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -4040,6 +4099,7 @@
                     <th class="td-num">เทียบเท่ากล่อง</th>
                     <th>สภาพบรรจุภัณฑ์</th>
                     <th>หมายเหตุ</th>
+                    <th class="td-num">การจัดการ</th>
                   </tr>
                 </thead>
                 <tbody id="pkgTableBody"></tbody>
@@ -5126,7 +5186,7 @@
           }
         }
         async deleteLot(lotId) {
-          if (!this.connected || !this.db || !this.auth?.currentUser || currentUser?.role !== 'admin' || !lotId) return false;
+          if (!this.connected || !this.db || !this.auth?.currentUser || !lotId) return false;
           try {
             const { doc, deleteDoc } = this.fsMod;
             await deleteDoc(doc(this.db, 'lots', lotId));
@@ -5134,6 +5194,18 @@
             return true;
           } catch (err) {
             console.warn('Cloud lot delete deferred:', err);
+            return false;
+          }
+        }
+        async deletePackagingReturn(pkgId) {
+          if (!this.connected || !this.db || !this.auth?.currentUser || !pkgId) return false;
+          try {
+            const { doc, deleteDoc } = this.fsMod;
+            await deleteDoc(doc(this.db, 'packaging_returns', pkgId));
+            this.knownIds.packaging_returns.delete(pkgId);
+            return true;
+          } catch (err) {
+            console.warn('Cloud packaging_return delete deferred:', err);
             return false;
           }
         }
@@ -5190,7 +5262,7 @@
               batch.set(doc(this.db, 'config', 'system'), {
                 isDemo: Boolean(currentState.isDemo),
                 emptySetBReady: Math.max(0, Math.round(Number(currentState.emptySetBReady || 0))),
-                appVersion: '2.5.0',
+                appVersion: '2.6.0',
                 updatedAt: nowIso,
                 updatedBy: actor
               }, { merge: true });
@@ -5283,10 +5355,9 @@
               opWrites++;
             });
 
-            // Packaging Returns: append-only for staff; admin may upsert all
+            // Packaging Returns: staff & admin can create or update cleanly
             (currentState.packagingReturns || []).forEach((r) => {
               const exists = this.knownIds.packaging_returns.has(r.id);
-              if (exists && !isAdmin) return;
               const payload = {
                 date: r.date, docNo: r.docNo || '',
                 sets: Math.round(Number(r.sets)), condition: r.condition, note: r.note || '',
@@ -5681,7 +5752,8 @@
         if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return raw;
         const mName = THAI_MONTHS_SHORT[parts[1] - 1];
         if (!mName) return raw;
-        return `${String(parts[2]).padStart(2, '0')}/${mName}/${parts[0] + 543}`;
+        const be2 = String((parts[0] + 543) % 100).padStart(2, '0');
+        return `${parts[2]} ${mName} ${be2}`;
       }
 
       function formatThaiDayMonth(iso) {
@@ -5690,7 +5762,7 @@
         const parts = datePart.split('-').map(Number);
         if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return datePart;
         const mName = THAI_MONTHS_SHORT[parts[1] - 1];
-        return mName ? `${String(parts[2]).padStart(2, '0')}/${mName}` : datePart;
+        return mName ? `${parts[2]} ${mName}` : datePart;
       }
 
       function formatThaiDateTime(isoOrTs) {
@@ -6085,9 +6157,23 @@
       let activeLabelSamples = [];
       let activeTrackLotId = '';
       let lotFormItems = [];
+      let blendSelectedSkus = null;
       let openPoMemoModal = () => {};
       let closePoMemoModal = () => {};
       const manualRemFlags = {};
+
+      function getBlendSelectedFlavours() {
+        const all = getFlavours();
+        if (!Array.isArray(blendSelectedSkus) || !blendSelectedSkus.length) {
+          blendSelectedSkus = all.map((f) => f.code);
+        }
+        const validSet = new Set(all.map((f) => f.code));
+        blendSelectedSkus = blendSelectedSkus.filter((code) => validSet.has(code));
+        if (!blendSelectedSkus.length && all.length) {
+          blendSelectedSkus = [all[0].code];
+        }
+        return blendSelectedSkus.map((code) => getFlavourByCode(code));
+      }
       let lossDashSku = 'ALL';
       let lossDashLot = 'ALL';
       let lossDashMetric = 'pct';
@@ -6309,8 +6395,8 @@
         };
       }
 
-      function calcMaxSetAAfterB(setB) {
-        const flavours = getFlavours();
+      function calcMaxSetAAfterB(setB, flavourList = null) {
+        const flavours = Array.isArray(flavourList) && flavourList.length ? flavourList : getFlavours();
         const { totals } = getStockBySku();
         const b = Math.max(0, Number(setB || 0));
         let maxA = Infinity;
@@ -6327,8 +6413,8 @@
         return { maxA: Number.isFinite(maxA) ? maxA : 0, bottleneckSku };
       }
 
-      function calcMaxSetAFromFefoLot(setB) {
-        const flavours = getFlavours();
+      function calcMaxSetAFromFefoLot(setB, flavourList = null) {
+        const flavours = Array.isArray(flavourList) && flavourList.length ? flavourList : getFlavours();
         const b = Math.max(0, Number(setB || 0));
         const activeLots = state.lots
           .filter((l) => l.stage >= 5 && (l.items || []).some((x) => Number(x.remainingKg) > 0.001))
@@ -7060,7 +7146,8 @@
         const sb = selEntry.blend;
         const svAll = selEntry.v;
         const selMeta = formatVarianceLabel(svAll.totalVarKg, svAll.totalVarPct);
-        const skuDetailRows = getAllBlendSkuCodes(sb).map((code) => {
+        const sbCodes = getAllBlendSkuCodes(sb).filter((c) => Number(sb.used?.[c] || 0) > 0 || Number(sb.stdUsed?.[c] || 0) > 0);
+        const skuDetailRows = (sbCodes.length ? sbCodes : flavours.map((f) => f.code)).map((code) => {
           const s = getFlavourByCode(code);
           const sv = svAll.perSku[code] || { stdKg: 0, actKg: 0, varKg: 0, varPct: 0 };
           const vm = formatVarianceLabel(sv.varKg, sv.varPct);
@@ -7460,7 +7547,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-glass btn-sm" id="btnTrackEditLot">แก้ไขข้อมูล / Batch</button>
                 <button type="button" class="btn btn-glass btn-sm" id="btnTrackGoSample">เก็บตัวอย่าง Lot นี้</button>
-                ${isAdmin ? `<button type="button" class="btn btn-glass btn-sm" id="btnTrackDeleteLot" style="color:var(--sem-danger);">ลบ Lot</button>` : ''}
+                <button type="button" class="btn btn-glass btn-sm" id="btnTrackDeleteLot" style="color:var(--sem-danger);">ลบ Lot</button>
               </div>
               <div class="track-brand-row">
                 <div class="track-brand-badge" aria-hidden="true">
@@ -7607,6 +7694,7 @@
                     <button type="button" class="btn btn-glass btn-sm" data-track-lot="${lot.id}">ติดตามสถานะ</button>
                     <button type="button" class="btn btn-glass btn-sm" data-edit-lot="${lot.id}">แก้ไข</button>
                     <button type="button" class="btn btn-glass btn-sm" data-sample-lot="${lot.id}">เก็บตัวอย่าง</button>
+                    <button type="button" class="btn btn-glass btn-sm" data-del-lot="${lot.id}" style="color:var(--sem-danger);">ลบ</button>
                   </div>
                 </td>
               </tr>
@@ -7631,6 +7719,9 @@
         });
         tbody.querySelectorAll('[data-edit-lot]').forEach((btn) => {
           btn.addEventListener('click', (e) => { e.stopPropagation(); editLotMetadata(btn.dataset.editLot); });
+        });
+        tbody.querySelectorAll('[data-del-lot]').forEach((btn) => {
+          btn.addEventListener('click', (e) => { e.stopPropagation(); deleteLotById(btn.dataset.delLot); });
         });
         tbody.querySelectorAll('[data-sample-lot]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
@@ -7683,9 +7774,11 @@
           html: `
             <div style="text-align:left;font-size:0.84rem;max-height:64vh;overflow-y:auto;padding-right:4px;">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-                <label>เลขที่ PO (ใส่ภายหลังได้)<input id="swPo" class="input mono" value="${escapeHtml(lot.poNo || '')}" placeholder="เว้นว่างได้"/></label>
-                <label>วันที่จัดส่ง / กำหนดส่ง<input id="swDeliv" type="date" class="input" value="${escapeHtml(lot.deliveryDate || '')}"/></label>
-                <label style="grid-column:1/-1;">หมายเหตุ<input id="swNote" class="input" value="${escapeHtml(lot.note || '')}"/></label>
+                <label>เลขที่ Lot *<input id="swLotNo" class="input mono" value="${escapeHtml(lot.lotNo || '')}" maxlength="80"/></label>
+                <label>เลขที่ PO (ใส่ภายหลังได้)<input id="swPo" class="input mono" value="${escapeHtml(lot.poNo || '')}" placeholder="เว้นว่างได้" maxlength="80"/></label>
+                <label>วันที่เปิดใบสั่งซื้อ<input id="swOrder" type="date" class="input tabular" value="${escapeHtml(lot.orderDate || '')}"/></label>
+                <label>วันที่จัดส่ง / กำหนดส่ง<input id="swDeliv" type="date" class="input tabular" value="${escapeHtml(lot.deliveryDate || '')}"/></label>
+                <label style="grid-column:1/-1;">หมายเหตุ<input id="swNote" class="input" value="${escapeHtml(lot.note || '')}" maxlength="500"/></label>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;">
                 <strong>รายการ Flavour &amp; วัน MFG / EXP แยกตามตัว</strong>
@@ -7724,6 +7817,10 @@
             };
             document.getElementById('swAddItemBtn')?.addEventListener('click', () => {
               readDomIntoDraft();
+              if (draftItems.length >= 20) {
+                window.Swal.showValidationMessage('เพิ่มได้สูงสุด 20 รายการต่อ 1 Lot');
+                return;
+              }
               const defFlv = flavours[0] || DEFAULT_FLAVOURS[0];
               draftItems.push({
                 sku: defFlv.code,
@@ -7738,17 +7835,24 @@
             rerender();
           },
           preConfirm: () => {
+            const lotNo = document.getElementById('swLotNo').value.trim();
+            if (!lotNo) {
+              window.Swal.showValidationMessage('กรุณาระบุเลขที่ Lot');
+              return false;
+            }
+            const orderDate = document.getElementById('swOrder').value || lot.orderDate;
+            const deliveryDate = document.getElementById('swDeliv').value || lot.deliveryDate;
             const rows = Array.from(document.querySelectorAll('#swItemsWrap .sw-lot-item'));
-            if (!rows.length) {
-              window.Swal.showValidationMessage('ต้องมีรายการ Flavour อย่างน้อย 1 รายการ');
+            if (!rows.length || rows.length > 20) {
+              window.Swal.showValidationMessage('ต้องมีรายการ Flavour 1–20 รายการ');
               return false;
             }
             const parsedItems = [];
             for (const r of rows) {
               const sku = r.querySelector('.sw-sku').value;
-              const batchNo = r.querySelector('.sw-batch').value.trim() || `${lot.lotNo}-${sku.slice(0, 2)}`;
-              const initialKg = Math.max(0, Number(r.querySelector('.sw-init').value || 0));
-              const remainingKg = Math.max(0, Number(r.querySelector('.sw-rem').value || 0));
+              const batchNo = r.querySelector('.sw-batch').value.trim() || `${lotNo}-${sku.slice(0, 2)}`;
+              const initialKg = Math.max(0, Math.min(100000, Number(r.querySelector('.sw-init').value || 0)));
+              const remainingKg = Math.max(0, Math.min(100000, Number(r.querySelector('.sw-rem').value || 0)));
               const mfgDate = r.querySelector('.sw-mfg').value;
               const expDate = r.querySelector('.sw-exp').value;
               if (!mfgDate || !expDate || expDate <= mfgDate) {
@@ -7758,15 +7862,19 @@
               parsedItems.push({ sku, batchNo, initialKg, remainingKg, mfgDate, expDate });
             }
             return {
+              lotNo,
               poNo: document.getElementById('swPo').value.trim(),
-              deliveryDate: document.getElementById('swDeliv').value || lot.deliveryDate,
+              orderDate,
+              deliveryDate,
               note: document.getElementById('swNote').value.trim(),
               items: parsedItems
             };
           }
         });
         if (!value) return;
+        lot.lotNo = value.lotNo;
         lot.poNo = value.poNo;
+        lot.orderDate = value.orderDate;
         lot.deliveryDate = value.deliveryDate;
         lot.note = value.note;
         lot.items = value.items;
@@ -7832,7 +7940,6 @@
       }
 
       async function deleteLotById(lotId) {
-        if (currentUser?.role !== 'admin') return;
         const idx = state.lots.findIndex((l) => l.id === lotId);
         if (idx < 0) return;
         const lot = state.lots[idx];
@@ -7842,7 +7949,7 @@
         );
         const ok = await confirmDialog({
           title: `ลบรายการ ${lot.lotNo}?`,
-          html: `${usedInBlend ? '<b style="color:#B91C1C;">คำเตือน:</b> Lot นี้เคยถูกนำไปตัดสต๊อกปรุงหัวเชื้อแล้ว การลบอาจทำให้ยอดคงเหลือไม่ตรงกับประวัติเดิม<br/><br/>' : ''}รายการ Lot นี้จะถูกลบออกจากระบบถาวร (เฉพาะสิทธิ์ Admin)`,
+          html: `${usedInBlend ? '<b style="color:#B91C1C;">คำเตือน:</b> Lot นี้เคยถูกนำไปตัดสต๊อกปรุงหัวเชื้อแล้ว การลบอาจทำให้ยอดคงเหลือไม่ตรงกับประวัติเดิม<br/><br/>' : ''}รายการ Lot นี้จะถูกลบออกจากระบบถาวร`,
           confirmText: 'ยืนยันลบ Lot',
           icon: 'warning'
         });
@@ -7875,41 +7982,99 @@
       }
 
       let lastRenderedBlendRemKey = '';
+      function renderBlendSkuSelectorControls() {
+        const allFlavours = getFlavours();
+        const selected = getBlendSelectedFlavours();
+        const selectedSet = new Set(selected.map((f) => f.code));
+        const available = allFlavours.filter((f) => !selectedSet.has(f.code));
+
+        const hintEl = document.getElementById('blendSkuSelectionHint');
+        if (hintEl) {
+          hintEl.textContent = available.length === 0
+            ? `เลือกใช้ครบทั้ง ${selected.length} Flavour ในระบบ`
+            : `เลือกใช้ ${selected.length} จาก ${allFlavours.length} ชนิด (นำออก ${available.length} ตัว — กดเพิ่มกลับได้ตลอด)`;
+        }
+        const addSel = document.getElementById('blendAddSkuSelect');
+        const addBtn = document.getElementById('btnBlendAddSku');
+        const resetBtn = document.getElementById('btnBlendResetSkus');
+        if (addSel) {
+          if (available.length) {
+            addSel.innerHTML = available.map((f) => `<option value="${escapeHtml(f.code)}">${escapeHtml(f.code)} · ${escapeHtml(f.name)}</option>`).join('');
+            addSel.disabled = false;
+            addSel.style.display = '';
+          } else {
+            addSel.innerHTML = '<option value="">เลือกครบทุกตัวแล้ว</option>';
+            addSel.disabled = true;
+            addSel.style.display = 'none';
+          }
+        }
+        if (addBtn) {
+          addBtn.disabled = available.length === 0;
+          addBtn.style.display = available.length ? '' : 'none';
+        }
+        if (resetBtn) {
+          resetBtn.style.display = available.length ? '' : 'none';
+        }
+      }
+
       function renderBlendRemGrid(force = false) {
         const grid = document.getElementById('blendRemGrid');
         if (!grid) return;
-        const flavours = getFlavours();
-        const key = flavours.map((f) => `${f.code}|${f.colorKey}`).join(',');
-        if (!force && key === lastRenderedBlendRemKey && grid.children.length === flavours.length) return;
+        const selected = getBlendSelectedFlavours();
+        renderBlendSkuSelectorControls();
+        const key = selected.map((f) => `${f.code}|${f.colorKey}`).join(',');
+        if (!force && key === lastRenderedBlendRemKey && grid.children.length === selected.length) return;
         lastRenderedBlendRemKey = key;
 
-        grid.innerHTML = flavours.map((f) => `
+        grid.innerHTML = selected.map((f) => `
           <div class="mini-well" data-rem-card="${escapeHtml(f.code)}">
-            <div class="badge ${f.badgeClass}" style="margin-bottom:5px;">${escapeHtml(f.code)}</div>
-            <div class="field-hint tabular">ก่อนปรุง: <strong data-rem-before="${escapeHtml(f.code)}">0.00</strong> kg</div>
-            <div class="field-hint tabular" style="margin-bottom:5px;">ควรเหลือตามสูตร: <strong data-rem-exp="${escapeHtml(f.code)}">0.00</strong> kg <span style="opacity:0.8;">(สูตร <span data-rem-std="${escapeHtml(f.code)}">0.00</span>)</span></div>
+            <div class="blend-rem-card-head">
+              <span class="badge ${f.badgeClass}">${escapeHtml(f.code)}</span>
+              <button type="button" class="blend-sku-remove-btn" data-blend-remove-sku="${escapeHtml(f.code)}" title="นำ ${escapeHtml(f.code)} ออกจากรอบปรุงนี้" aria-label="นำ ${escapeHtml(f.code)} ออกจากรอบปรุงนี้" ${selected.length <= 1 ? 'disabled' : ''}>×</button>
+            </div>
+            <div class="field-hint tabular">ก่อนปรุง: <strong data-rem-before="${escapeHtml(f.code)}">0.00</strong> kg · สูตร: <strong data-rem-std="${escapeHtml(f.code)}">0.00</strong> kg</div>
+            <label class="blend-card-input-lbl">ปริมาณใช้จริง (kg)</label>
+            <input type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" data-use-input="${escapeHtml(f.code)}" aria-label="ปริมาณใช้จริง ${escapeHtml(f.code)} กิโลกรัม" />
+            <label class="blend-card-input-lbl">คงเหลือจริงหลังปรุง (kg) · ควรเหลือ <span data-rem-exp="${escapeHtml(f.code)}">0.00</span></label>
             <input type="number" step="0.01" min="0" value="0" class="input tabular" style="min-height:36px;" data-rem-input="${escapeHtml(f.code)}" aria-label="ยอดคงเหลือจริงหลังปรุง ${escapeHtml(f.code)} กิโลกรัม" />
-            <div class="field-hint tabular" style="margin-top:4px;">ใช้จริงรอบนี้: <strong data-rem-act="${escapeHtml(f.code)}">0.00</strong> kg</div>
-            <div data-rem-pill="${escapeHtml(f.code)}" class="field-hint tabular" style="margin-top:2px;font-weight:700;">ตรงสูตร (0.00%)</div>
+            <div data-rem-pill="${escapeHtml(f.code)}" class="field-hint tabular" style="margin-top:4px;font-weight:700;">ตรงสูตร (0.00%)</div>
           </div>
         `).join('');
 
+        grid.querySelectorAll('[data-use-input]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            manualRemFlags[inp.dataset.useInput] = 'use';
+            renderBlendPreview();
+          });
+        });
         grid.querySelectorAll('[data-rem-input]').forEach((inp) => {
           inp.addEventListener('input', () => {
-            manualRemFlags[inp.dataset.remInput] = true;
+            manualRemFlags[inp.dataset.remInput] = 'rem';
             renderBlendPreview();
+          });
+        });
+        grid.querySelectorAll('[data-blend-remove-sku]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.dataset.blendRemoveSku;
+            if (!Array.isArray(blendSelectedSkus) || blendSelectedSkus.length <= 1) return;
+            blendSelectedSkus = blendSelectedSkus.filter((c) => c !== code);
+            delete manualRemFlags[code];
+            renderBlendRemGrid(true);
+            renderBlendPreview();
+            playFeedback('tap');
+            showToast('นำ Flavour ออกจากรอบปรุงนี้แล้ว', `ไม่ตัดสต๊อก ${code} ในรอบนี้ (กด "+ เพิ่ม Flavour" เพื่อนำกลับได้)`, 'info');
           });
         });
       }
 
       function renderBlendPreview() {
         renderBlendRemGrid();
-        const flavours = getFlavours();
+        const flavours = getBlendSelectedFlavours();
         const setA = Math.max(0, Math.floor(Number(document.getElementById('blendSetA')?.value || 0)));
         const setB = Math.max(0, Math.floor(Number(document.getElementById('blendSetB')?.value || 0)));
         const readyB = Math.max(0, Number(state.emptySetBReady || 0));
-        const { maxA, bottleneckSku } = calcMaxSetAAfterB(setB);
-        const fefoInfo = calcMaxSetAFromFefoLot(setB);
+        const { maxA, bottleneckSku } = calcMaxSetAAfterB(setB, flavours);
+        const fefoInfo = calcMaxSetAFromFefoLot(setB, flavours);
 
         const sumAkg = flavours.reduce((acc, f) => acc + Number(f.rateA || 0), 0);
         const sumBkg = flavours.reduce((acc, f) => acc + Number(f.rateB || 0), 0);
@@ -7957,30 +8122,51 @@
           const beforeEl = grid?.querySelector(`[data-rem-before="${escCode}"]`);
           const expRemEl = grid?.querySelector(`[data-rem-exp="${escCode}"]`);
           const stdHintEl = grid?.querySelector(`[data-rem-std="${escCode}"]`);
+          const useInp = grid?.querySelector(`[data-use-input="${escCode}"]`);
           const remInp = grid?.querySelector(`[data-rem-input="${escCode}"]`);
-          const calcActEl = grid?.querySelector(`[data-rem-act="${escCode}"]`);
           const varPill = grid?.querySelector(`[data-rem-pill="${escCode}"]`);
 
           if (beforeEl) beforeEl.textContent = fmtNum(beforeKg, 2);
           if (expRemEl) expRemEl.textContent = fmtNum(expectedRemKg, 2);
           if (stdHintEl) stdHintEl.textContent = fmtNum(stdKg, 2);
-          if (remInp && !manualRemFlags[s.code]) {
-            remInp.value = expectedRemKg.toFixed(2);
+
+          const editMode = manualRemFlags[s.code];
+          let actKg = stdKg;
+          let measuredRemKg = expectedRemKg;
+          let isBadInput = false;
+
+          if (editMode === 'use' && useInp) {
+            const rawUse = Number(useInp.value);
+            const parsedUse = Math.round(rawUse * 1000) / 1000;
+            isBadInput = Number.isNaN(rawUse) || parsedUse < -0.0005 || parsedUse > beforeKg + 0.0005;
+            actKg = isBadInput ? stdKg : Math.max(0, parsedUse);
+            measuredRemKg = Math.max(0, Math.round((beforeKg - actKg) * 1000) / 1000);
+            if (remInp && !isBadInput && document.activeElement !== remInp) {
+              remInp.value = measuredRemKg.toFixed(2);
+            }
+          } else if (editMode === 'rem' && remInp) {
+            const rawRem = Number(remInp.value);
+            const parsedRem = Math.round(rawRem * 1000) / 1000;
+            isBadInput = Number.isNaN(rawRem) || parsedRem < -0.0005 || parsedRem > beforeKg + 0.0005;
+            measuredRemKg = isBadInput ? expectedRemKg : Math.max(0, parsedRem);
+            actKg = isBadInput ? stdKg : Math.max(0, Math.round((beforeKg - measuredRemKg) * 1000) / 1000);
+            if (useInp && !isBadInput && document.activeElement !== useInp) {
+              useInp.value = actKg.toFixed(2);
+            }
+          } else {
+            if (useInp && document.activeElement !== useInp) useInp.value = stdKg.toFixed(2);
+            if (remInp && document.activeElement !== remInp) remInp.value = expectedRemKg.toFixed(2);
           }
-          const rawRem = Number(remInp ? remInp.value : expectedRemKg);
-          const measuredRemKg = Math.round(rawRem * 1000) / 1000;
-          const isBadRem = Number.isNaN(rawRem) || measuredRemKg < -0.0005 || measuredRemKg > beforeKg + 0.0005;
-          const actKg = isBadRem ? stdKg : Math.max(0, Math.round((beforeKg - measuredRemKg) * 1000) / 1000);
+
           const varKg = Math.round((actKg - stdKg) * 1000) / 1000;
           const varPct = stdKg > 0 ? Math.round(((actKg - stdKg) / stdKg) * 10000) / 100 : (actKg > 0 ? 100 : 0);
           const vMeta = formatVarianceLabel(varKg, varPct);
 
-          if (calcActEl) calcActEl.textContent = isBadRem ? '—' : fmtNum(actKg, 2);
           if (varPill) {
-            if (isBadRem) {
+            if (isBadInput) {
               varPill.textContent = `ต้องอยู่ระหว่าง 0 – ${fmtNum(beforeKg, 2)} kg`;
               varPill.style.color = '#B91C1C';
-              if (!remInvalidMsg) remInvalidMsg = `ยอดชั่งวัดคงเหลือของ ${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`;
+              if (!remInvalidMsg) remInvalidMsg = `ค่าน้ำหนักของ ${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`;
             } else {
               varPill.textContent = vMeta.text;
               varPill.style.color = vMeta.color;
@@ -7989,7 +8175,7 @@
 
           totalKgA += kgA; totalKgB += kgB; totalStdKg += stdKg; totalActKg += actKg;
           const plan = planFefoAllocation(s.code, actKg);
-          if (!plan.ok || isBadRem || beforeKg + 0.0005 < stdKg) allOk = false;
+          if (!plan.ok || isBadInput) allOk = false;
           const batchStr = plan.allocations.length
             ? plan.allocations.map((a) => `${a.lotNo}/${a.batchNo} (-${fmtNum(a.takeKg, 2)} kg · EXP ${formatThaiDate(a.expDate)})`).join(', ')
             : 'ไม่ต้องตัดสต๊อก';
@@ -8000,8 +8186,8 @@
                 <strong class="tabular">ใช้จริง ${fmtNum(actKg, 2)} kg <span style="font-size:0.78rem;color:${vMeta.color};">(${vMeta.short})</span></strong>
               </div>
               <div class="trace-body">
-                <span class="tabular" style="color:var(--ink-muted);">ก่อนปรุง ${fmtNum(beforeKg, 2)} → วัดคงเหลือ ${fmtNum(measuredRemKg, 2)} kg · ตามสูตร ${fmtNum(stdKg, 2)} kg</span> ·
-                ${plan.ok && !isBadRem ? `ตัด FEFO: ${escapeHtml(batchStr)}` : `<span style="color:var(--sem-danger);font-weight:600;">${isBadRem ? 'ยอดคงเหลือที่กรอกเกินสต๊อกก่อนปรุง' : `สต๊อกไม่พอ ขาดอีก ${fmtNum(plan.shortKg, 2)} kg`}</span>`}
+                <span class="tabular" style="color:var(--ink-muted);">ก่อนปรุง ${fmtNum(beforeKg, 2)} → คงเหลือ ${fmtNum(measuredRemKg, 2)} kg · ตามสูตร ${fmtNum(stdKg, 2)} kg</span> ·
+                ${plan.ok && !isBadInput ? `ตัด FEFO: ${escapeHtml(batchStr)}` : `<span style="color:var(--sem-danger);font-weight:600;">${isBadInput ? 'น้ำหนักที่กรอกอยู่นอกช่วงสต๊อกคงเหลือ' : `สต๊อกไม่พอ ขาดอีก ${fmtNum(plan.shortKg, 2)} kg`}</span>`}
               </div>
             </div>
           `;
@@ -8189,21 +8375,105 @@
         const tbody = document.getElementById('pkgTableBody');
         const list = [...state.packagingReturns].sort((a, b) => b.date.localeCompare(a.date));
         if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><h3>ยังไม่มีรายการรับคืนบรรจุภัณฑ์</h3><p>บันทึกรอบที่โรงงานสุรากาญจนสิงขรส่งบรรจุภัณฑ์กลับมาด้านบน</p></div></td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><h3>ยังไม่มีรายการรับคืนบรรจุภัณฑ์</h3><p>บันทึกรอบที่โรงงานสุรากาญจนสิงขรส่งบรรจุภัณฑ์กลับมาด้านบน</p></div></td></tr>';
           return;
         }
         tbody.innerHTML = list
           .map((r) => `
             <tr>
-              <td class="tabular">${formatThaiDate(r.date)}</td>
-              <td class="mono">${escapeHtml(r.docNo || '—')}</td>
+              <td class="tabular" style="white-space:nowrap;">${formatThaiDate(r.date)}</td>
+              <td class="mono" style="white-space:nowrap;">${escapeHtml(r.docNo || '—')}</td>
               <td class="td-num"><strong>${fmtNum(r.sets)} ชุด</strong></td>
               <td class="td-num">${fmtNum(calcBoxes(r.sets))} กล่อง</td>
-              <td><span class="badge ${r.condition.includes('พร้อม') ? 'badge-success' : 'badge-warn'}">${escapeHtml(r.condition)}</span></td>
+              <td><span class="badge ${String(r.condition || '').includes('พร้อม') ? 'badge-success' : 'badge-warn'}">${escapeHtml(r.condition)}</span></td>
               <td>${escapeHtml(r.note || '—')}</td>
+              <td class="td-num">
+                <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap;">
+                  <button type="button" class="btn btn-glass btn-sm" data-edit-pkg="${escapeHtml(r.id)}">แก้ไข</button>
+                  <button type="button" class="btn btn-glass btn-sm" data-del-pkg="${escapeHtml(r.id)}" style="color:var(--sem-danger);">ลบ</button>
+                </div>
+              </td>
             </tr>
           `)
           .join('');
+
+        tbody.querySelectorAll('[data-edit-pkg]').forEach((btn) => {
+          btn.addEventListener('click', () => editPackagingReturn(btn.dataset.editPkg));
+        });
+        tbody.querySelectorAll('[data-del-pkg]').forEach((btn) => {
+          btn.addEventListener('click', () => deletePackagingReturn(btn.dataset.delPkg));
+        });
+      }
+
+      async function editPackagingReturn(pkgId) {
+        const rec = state.packagingReturns.find((r) => r.id === pkgId);
+        if (!rec || !window.Swal) return;
+        const condOpts = [
+          { val: 'พร้อมผสมส่งต่อ', lbl: 'สะอาดสมบูรณ์ — พร้อมผสมส่งต่อ' },
+          { val: 'รอล้างทำความสะอาด', lbl: 'ต้องล้าง/อบแห้งก่อนใช้งาน' },
+          { val: 'ชำรุดบางส่วน', lbl: 'พบชำรุดบางส่วน (ระบุในหมายเหตุ)' }
+        ];
+        const { value } = await window.Swal.fire({
+          title: `แก้ไขรายการรับคืนบรรจุภัณฑ์`,
+          width: 520,
+          html: `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;font-size:0.84rem;">
+              <label>วันที่รับคืน *<input id="swPkgDate" type="date" class="input tabular" value="${escapeHtml(rec.date || '')}"/></label>
+              <label>จำนวนชุด *<input id="swPkgSets" type="number" min="1" step="1" class="input tabular" value="${Number(rec.sets || 1)}"/></label>
+              <label>เลขใบส่งคืน<input id="swPkgDoc" class="input mono" value="${escapeHtml(rec.docNo || '')}"/></label>
+              <label>สภาพบรรจุภัณฑ์<select id="swPkgCond" class="input">${condOpts.map((o) => `<option value="${escapeHtml(o.val)}" ${rec.condition === o.val ? 'selected' : ''}>${escapeHtml(o.lbl)}</option>`).join('')}</select></label>
+              <label style="grid-column:1/-1;">หมายเหตุ<input id="swPkgNote" class="input" value="${escapeHtml(rec.note || '')}"/></label>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'บันทึกการแก้ไข',
+          cancelButtonText: 'ยกเลิก',
+          customClass: { popup: 'liquid-swal' },
+          preConfirm: () => {
+            const date = document.getElementById('swPkgDate').value;
+            const sets = Math.floor(Number(document.getElementById('swPkgSets').value || 0));
+            if (!date) { window.Swal.showValidationMessage('กรุณาเลือกวันที่รับคืน'); return false; }
+            if (!sets || sets < 1 || sets > 10000) { window.Swal.showValidationMessage('จำนวนชุดต้องอยู่ระหว่าง 1–10,000'); return false; }
+            return {
+              date,
+              sets,
+              docNo: document.getElementById('swPkgDoc').value.trim(),
+              condition: document.getElementById('swPkgCond').value,
+              note: document.getElementById('swPkgNote').value.trim()
+            };
+          }
+        });
+        if (!value) return;
+
+        const oldUsable = !String(rec.condition || '').includes('ชำรุด') ? Number(rec.sets || 0) : 0;
+        const newUsable = !String(value.condition || '').includes('ชำรุด') ? Number(value.sets || 0) : 0;
+        rec.date = value.date;
+        rec.sets = value.sets;
+        rec.docNo = value.docNo;
+        rec.condition = value.condition;
+        rec.note = value.note;
+        state.emptySetBReady = Math.max(0, Number(state.emptySetBReady || 0) + (newUsable - oldUsable));
+        persist('write', 1); playFeedback('success'); renderAll();
+        showToast('แก้ไขรายการรับคืนแล้ว', `อัปเดต ${value.sets} ชุด · ถังชุดเล็กพร้อมผสม ${state.emptySetBReady} ชุด`, 'success');
+      }
+
+      async function deletePackagingReturn(pkgId) {
+        const idx = state.packagingReturns.findIndex((r) => r.id === pkgId);
+        if (idx < 0) return;
+        const rec = state.packagingReturns[idx];
+        const ok = await confirmDialog({
+          title: `ลบรายการรับคืน ${rec.docNo || formatThaiDate(rec.date)}?`,
+          html: `ลบยอดรับคืน <b>${fmtNum(rec.sets)} ชุด</b> (${formatThaiDate(rec.date)}) และปรับลดยอดถังชุดเล็กพร้อมผสมตามจริง`,
+          confirmText: 'ยืนยันลบรายการ',
+          icon: 'warning'
+        });
+        if (!ok) return;
+        const usable = !String(rec.condition || '').includes('ชำรุด') ? Number(rec.sets || 0) : 0;
+        state.emptySetBReady = Math.max(0, Number(state.emptySetBReady || 0) - usable);
+        state.packagingReturns.splice(idx, 1);
+        if (Cloud.connected) Cloud.deletePackagingReturn(pkgId);
+        persist('delete', 1); playFeedback('success'); renderAll();
+        showToast('ลบรายการรับคืนแล้ว', `คงเหลือถังชุดเล็กพร้อมผสม ${state.emptySetBReady} ชุด`, 'info');
       }
 
       function resolveSampleFullDetails(sm) {
@@ -9149,6 +9419,9 @@
           if (sm.sku === oldCode) sm.sku = newCode;
         });
         lotFormItems.forEach((it) => { if (it.sku === oldCode) it.sku = newCode; });
+        if (Array.isArray(blendSelectedSkus)) {
+          blendSelectedSkus = blendSelectedSkus.map((c) => (c === oldCode ? newCode : c));
+        }
         if (lossDashSku === oldCode) lossDashSku = newCode;
       }
 
@@ -9230,6 +9503,9 @@
           if (idx >= 0) state.config.flavours[idx] = value;
         } else {
           state.config.flavours.push(value);
+          if (Array.isArray(blendSelectedSkus) && !blendSelectedSkus.includes(value.code)) {
+            blendSelectedSkus.push(value.code);
+          }
         }
         syncConfigMapsFromFlavours();
         renderBlendRemGrid(true);
@@ -9736,13 +10012,35 @@
           });
         });
 
-        // Blending Smart Floor Controls (Dynamic Flavours)
+        // Blending Smart Floor Controls (Dynamic Selected Flavours + Auto-Fill Editable Formula)
         const resetManualRems = () => {
-          Object.keys(manualRemFlags).forEach((k) => { manualRemFlags[k] = false; });
+          Object.keys(manualRemFlags).forEach((k) => { delete manualRemFlags[k]; });
         };
+        document.getElementById('btnBlendAddSku')?.addEventListener('click', () => {
+          const sel = document.getElementById('blendAddSkuSelect');
+          const code = sel?.value;
+          if (!code) return;
+          getBlendSelectedFlavours();
+          if (!blendSelectedSkus.includes(code)) {
+            blendSelectedSkus.push(code);
+            delete manualRemFlags[code];
+            renderBlendRemGrid(true);
+            renderBlendPreview();
+            playFeedback('tap');
+            showToast('เพิ่ม Flavour เข้ารอบปรุงแล้ว', `เติมค่า ${code} ตามสูตรอัตโนมัติ (แก้ไขได้ตามจริง)`, 'info');
+          }
+        });
+        document.getElementById('btnBlendResetSkus')?.addEventListener('click', () => {
+          blendSelectedSkus = getFlavours().map((f) => f.code);
+          resetManualRems();
+          renderBlendRemGrid(true);
+          renderBlendPreview();
+          playFeedback('tap');
+          showToast('คืนค่าครบทุก Flavour แล้ว', `เลือกใช้ครบทั้ง ${blendSelectedSkus.length} ชนิดตามศูนย์ควบคุม Admin`, 'info');
+        });
         document.getElementById('btnPresetRealFloor').addEventListener('click', () => {
           const b = Math.max(0, Number(state.emptySetBReady || 0));
-          const { maxA } = calcMaxSetAAfterB(b);
+          const { maxA } = calcMaxSetAAfterB(b, getBlendSelectedFlavours());
           document.getElementById('blendSetB').value = String(b);
           document.getElementById('blendSetA').value = String(maxA);
           resetManualRems(); renderBlendPreview(); playFeedback('tap');
@@ -9750,7 +10048,7 @@
         });
         document.getElementById('btnPresetFefoClear').addEventListener('click', () => {
           const b = Math.max(0, Number(state.emptySetBReady || 0));
-          const { maxA, lotNo } = calcMaxSetAFromFefoLot(b);
+          const { maxA, lotNo } = calcMaxSetAFromFefoLot(b, getBlendSelectedFlavours());
           document.getElementById('blendSetB').value = String(b);
           document.getElementById('blendSetA').value = String(maxA);
           resetManualRems(); renderBlendPreview(); playFeedback('tap');
@@ -9763,13 +10061,13 @@
         });
         document.getElementById('btnPresetMaxA').addEventListener('click', () => {
           const b = Math.max(0, Math.floor(Number(document.getElementById('blendSetB').value || 0)));
-          const { maxA } = calcMaxSetAAfterB(b);
+          const { maxA } = calcMaxSetAAfterB(b, getBlendSelectedFlavours());
           document.getElementById('blendSetA').value = String(maxA);
           resetManualRems(); renderBlendPreview(); playFeedback('tap');
         });
         document.getElementById('btnPresetOnlyA').addEventListener('click', () => {
           document.getElementById('blendSetB').value = '0';
-          const { maxA } = calcMaxSetAAfterB(0);
+          const { maxA } = calcMaxSetAAfterB(0, getBlendSelectedFlavours());
           document.getElementById('blendSetA').value = String(Math.min(maxA, Math.max(1, Number(document.getElementById('blendSetA').value || 10))));
           resetManualRems(); renderBlendPreview(); playFeedback('tap');
         });
@@ -9777,7 +10075,7 @@
           resetManualRems();
           renderBlendPreview();
           playFeedback('tap');
-          showToast('ตั้งยอดคงเหลือจริงตรงตามสูตรแล้ว', 'ส่วนต่างและยอดสูญเสียรีเซ็ตเป็น 0.00%', 'info');
+          showToast('ตั้งค่าน้ำหนักตรงตามสูตรแล้ว', 'ปริมาณใช้จริงและคงเหลือรีเซ็ตตามสูตร (0.00%)', 'info');
         });
 
         document.getElementById('blendSetA').addEventListener('input', () => { resetManualRems(); renderBlendPreview(); });
@@ -9785,7 +10083,7 @@
 
         document.getElementById('blendForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const flavours = getFlavours();
+          const flavours = getBlendSelectedFlavours();
           const date = document.getElementById('blendDate').value;
           const refNo = document.getElementById('blendRef').value.trim();
           const setA = Math.max(0, Math.floor(Number(document.getElementById('blendSetA').value || 0)));
@@ -9794,7 +10092,7 @@
           let valid = true;
           setFieldError('blendDate', date ? '' : 'กรุณาเลือกวันที่ปรุง'); if (!date) valid = false;
           setFieldError('blendRef', refNo ? '' : 'กรุณาระบุเลขใบสั่งผลิต'); if (!refNo) valid = false;
-          if (!valid || (setA === 0 && setB === 0)) { playFeedback('error'); return; }
+          if (!valid || (setA === 0 && setB === 0) || !flavours.length) { playFeedback('error'); return; }
 
           const { totals: stockBefore } = getStockBySku();
           const grid = document.getElementById('blendRemGrid');
@@ -9809,15 +10107,32 @@
           for (const s of flavours) {
             const beforeKg = Math.round(Number(stockBefore[s.code] || 0) * 1000) / 1000;
             const stdKg = Math.round(Engine.calc_needed_kg(setA, setB, s.rateA, s.rateB) * 1000) / 1000;
-            const remInp = grid?.querySelector(`[data-rem-input="${CSS.escape(s.code)}"]`);
-            const rawRem = Number(remInp ? remInp.value : Math.max(0, beforeKg - stdKg));
-            const remKg = Math.round(rawRem * 1000) / 1000;
-            if (Number.isNaN(rawRem) || remKg < -0.0005 || remKg > beforeKg + 0.0005) {
-              playFeedback('error');
-              showToast('ยอดคงเหลือไม่ถูกต้อง', `${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`, 'error');
-              return;
+            const escCode = CSS.escape(s.code);
+            const useInp = grid?.querySelector(`[data-use-input="${escCode}"]`);
+            const remInp = grid?.querySelector(`[data-rem-input="${escCode}"]`);
+            let actKg = stdKg;
+            let remKg = Math.max(0, Math.round((beforeKg - stdKg) * 1000) / 1000);
+            if (manualRemFlags[s.code] === 'use' && useInp) {
+              const rawUse = Number(useInp.value);
+              actKg = Math.round(rawUse * 1000) / 1000;
+              if (Number.isNaN(rawUse) || actKg < -0.0005 || actKg > beforeKg + 0.0005) {
+                playFeedback('error');
+                showToast('ปริมาณใช้จริงไม่ถูกต้อง', `${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`, 'error');
+                return;
+              }
+              actKg = Math.max(0, actKg);
+              remKg = Math.max(0, Math.round((beforeKg - actKg) * 1000) / 1000);
+            } else if (remInp) {
+              const rawRem = Number(remInp.value);
+              remKg = Math.round(rawRem * 1000) / 1000;
+              if (Number.isNaN(rawRem) || remKg < -0.0005 || remKg > beforeKg + 0.0005) {
+                playFeedback('error');
+                showToast('ยอดคงเหลือไม่ถูกต้อง', `${s.code} ต้องอยู่ระหว่าง 0 ถึง ${fmtNum(beforeKg, 2)} kg`, 'error');
+                return;
+              }
+              remKg = Math.max(0, remKg);
+              actKg = Math.max(0, Math.round((beforeKg - remKg) * 1000) / 1000);
             }
-            const actKg = Math.max(0, Math.round((beforeKg - remKg) * 1000) / 1000);
             const plan = planFefoAllocation(s.code, actKg);
             if (!plan.ok) {
               playFeedback('error');
@@ -9826,7 +10141,7 @@
             }
             plans[s.code] = plan;
             stockBeforeKg[s.code] = beforeKg;
-            measuredRemKg[s.code] = Math.max(0, remKg);
+            measuredRemKg[s.code] = remKg;
             stdUsed[s.code] = stdKg;
             used[s.code] = actKg;
             const vKg = Math.round((actKg - stdKg) * 1000) / 1000;
@@ -10544,6 +10859,7 @@
           const def = defaultConfig();
           state.config = { ...def, firebase: state.config.firebase };
           syncConfigMapsFromFlavours();
+          blendSelectedSkus = getFlavours().map((f) => f.code);
           renderBlendRemGrid(true);
           persist('write', 1); playFeedback('success'); renderAll();
           showToast('คืนค่าสูตรมาตรฐานโรงงานแล้ว', 'คืนรายการ 4 Flavour มาตรฐาน · 25 kg/ถัง · 30,000 ลิตร/คู่', 'info');
@@ -10613,7 +10929,7 @@
           delete safeConfig.firebase; // Never export Firebase credentials into offline files
           const backupPayload = {
             schema: 'flavour-logs-offline-backup',
-            appVersion: '2.5.0',
+            appVersion: '2.6.0',
             exportedAt: new Date().toISOString(),
             exportedBy: currentUser.username,
             emptySetBReady: Number(state.emptySetBReady || 0),
@@ -10673,6 +10989,8 @@
                 poMemos: parsed.poMemos || []
               };
               normalizeStateInPlace();
+              blendSelectedSkus = null;
+              resetManualRems();
               renderBlendRemGrid(true);
               persist('write', 1); applyPrefs(); renderAll(); playFeedback('success');
               showToast('Import ข้อมูล Backup สำเร็จ', `กู้คืน ${state.lots.length} Lot และ ${state.blends.length} รอบปรุงเรียบร้อย`, 'success');
@@ -10695,6 +11013,8 @@
           if (!ok) return;
           state = createSeedState();
           normalizeStateInPlace();
+          blendSelectedSkus = null;
+          resetManualRems();
           renderBlendRemGrid(true);
           persist(); applyPrefs(); renderAll(); playFeedback('success');
           showToast('รีเซ็ตข้อมูลสาธิตแล้ว', 'พร้อมทดสอบทุกฟีเจอร์อีกครั้ง', 'info');
