@@ -1,6 +1,6 @@
 # เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
 
-**เวอร์ชัน:** 2.0.0  
+**เวอร์ชัน:** 2.1.0  
 **ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
 **สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
 **URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
@@ -130,6 +130,7 @@ flowchart TD
 | `samples` | `{sampleId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | ตรวจ SKU 4 ชนิด, วันที่ ISO, ล็อก `createdByUid` |
 | `notifications` | `{notifId}` | Staff / Admin | Staff / Admin | Staff (เปลี่ยนเป็น `cleared: true` เท่านั้น) / Admin | Admin | ป้องกัน Staff แก้ข้อความแจ้งเตือนหรือปลดเคลียร์ย้อนกลับ |
 | `quota_telemetry` | `{YYYY-MM-DD}` | Staff / Admin | Staff / Admin | Staff (ตัวเลขเพิ่มขึ้นเท่านั้น / Monotonic) / Admin | Admin | ป้องกันลดตัวนับ Quota ปลอม |
+| `po_memos` | `{memoId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | บันทึกข้อความขอซื้อ PO (ขนาด A4) ตรวจสอบฟิลด์ข้อความและรายการ `items` 1–10 แถว, ล็อก `createdByUid` |
 | `/{document=**}` | ทั้งหมด | **Deny** | **Deny** | **Deny** | **Deny** | Explicit Default Deny Fallback |
 
 ### 4.2 การป้องกัน API Key รั่วไหลและลดการแจ้งเตือนความปลอดภัยจาก Google
@@ -190,9 +191,14 @@ flowchart TD
 
 ---
 
-## 7. สรุปผลการตรวจสอบ Codebase Audit & การแก้ไขก่อนส่งมอบ (v2.0)
+## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1
 
-| รายการที่ตรวจพบในการ Audit | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
+| รายการที่ตรวจพบ / ปรับปรุง | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
+|---|---|---|
+| บันทึกข้อความขอซื้อ PO ตามแบบฟอร์มทางการของโรงงาน (แก้ไขได้ทุกส่วน + บันทึก + พิมพ์/PDF A4) | **Feature v2.1** | เพิ่ม Modal บันทึกข้อความ (`#poMemoModalBackdrop`) ฟอนต์ Sarabun ขนาด A4 ตรงแบบฟอร์มแนบ แก้ไขได้ทุกฟิลด์ + เชื่อม `po_memos` ใน Firestore + ปุ่มเปิดจากแจ้งเตือนกระดิ่ง, Dashboard และหน้า Lots |
+| ปุ่ม "ข้ามไปยังเนื้อหาหลัก" (`.skip-link`) โผล่ในหน้าพิมพ์ Label และ Report + ฉลากเรียงไม่ครบ 6 ใบ/A4 | **High** | ซ่อน `.skip-link` ใน `@media print` ทุกโหมด, แบ่งฉลากขวดเป็นหน้า `.label-a4-page` แบบ 2 คอลัมน์ สูงสุด 6 ใบ/หน้า A4 (ทั้งสติกเกอร์และขวดใหญ่) + ปุ่มบันทึก PDF Label โดยตรง |
+| การ์ดสรุป 4 ใบในรายงาน A4 ซ้อนแถวในบางความกว้าง + ปฏิทิน Desktop เล็กเกินไป | **Medium** | ล็อก `.a4-summary-strip` เป็น `repeat(4, minmax(0, 1fr))` แถวเดียวเสมอ, ขยายช่องปฏิทิน Desktop (`min-height: 124px`, แสดงได้ 4 ชิป/วัน) + ปุ่มขยายปฏิทิน และเพิ่มปุ่มขยายเต็มหน้าจอ (Fullscreen) ที่ Topbar |
+| ข้อมูลสาธิตติดมากับค่าเริ่มต้น & กล่องสถานะ WASM Core/DB ทำให้ Staff สับสน | **Medium** | เปลี่ยนค่าเริ่มต้นเป็นฐานข้อมูลว่างพร้อมใช้งานจริง (`createEmptyState()`), ล้าง Demo เก่าอัตโนมัติ, ซ่อนกล่อง `WASM Core / Local PWA` ด้วย `data-admin-only="true"` เฉพาะ Admin |
 |---|---|---|
 | `FirebaseCloudAdapter.syncSnapshot()` เขียนทับเอกสารเดิมทุก Collection ทำให้ `staff` ติด `PERMISSION_DENIED` บน `blends`/`packaging_returns`/`notifications` | **Critical** | เปลี่ยนเป็น RBAC-aware Delta Sync (`knownIds`), Staff สร้างเฉพาะเอกสารใหม่ใน `blends`/`packaging_returns`, อัปเดต `lots`/`samples` โดยไม่แตะ `createdByUid`, เคลียร์แจ้งเตือนเฉพาะ `cleared: true`, และอัปเดต `config/system` เฉพาะ `emptySetBReady` |
 | การกดคืนสต๊อก (Undo Blend) และการล้างข้อมูลเพื่อเริ่มงานจริงยังไม่ลบเอกสารบน Firestore | **High** | เพิ่มเมธอด `deleteBlend(blendId)` และ `clearAllCollections()` ให้ซิงก์การลบขึ้น Firestore ตรงกัน |
