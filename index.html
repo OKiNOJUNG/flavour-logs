@@ -14,10 +14,10 @@
 
   <!-- Optional runtime Firebase config loaded dynamically on HTTPS deployments (zero 404 noise locally) -->
 
-  <!-- Thai + System iOS Typography -->
+  <!-- Thai + System iOS Typography (+ Sarabun for Official Thai PO Memo A4) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <!-- SweetAlert2 >= 2.0 (v11) & html2pdf.js (with clean offline fallbacks) -->
   <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1135,43 +1135,50 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Calendar Grid */
+    /* Calendar Grid (Expanded Spacious Desktop Layout) */
     .calendar-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 2.35fr) minmax(300px, 0.85fr);
       gap: 20px;
       align-items: start;
+    }
+    .calendar-layout.cal-expanded {
+      grid-template-columns: minmax(0, 1fr);
     }
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 10px;
       text-align: center;
-      font-size: 0.79rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--ink-muted);
     }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
+      gap: 8px;
     }
     .cal-cell {
-      min-height: 82px;
-      padding: 8px;
-      border-radius: 13px;
+      min-height: 124px;
+      padding: 10px 9px;
+      border-radius: 14px;
       border: 1px solid var(--glass-stroke);
       background: var(--surface-glass-strong);
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
       font-family: inherit;
       color: var(--ink-primary);
       text-align: left;
       transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast), background var(--dur-fast);
+    }
+    .calendar-layout.cal-expanded .cal-cell {
+      min-height: 146px;
+      padding: 12px 11px;
     }
     .cal-cell:hover {
       border-color: var(--accent-ring);
@@ -1188,20 +1195,20 @@
       background: var(--surface-hover);
     }
     .cal-day-num {
-      font-size: 0.84rem;
+      font-size: 0.96rem;
       font-weight: 700;
       line-height: 1.2;
     }
     .cal-dots {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 4px;
       width: 100%;
     }
     .cal-chip {
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 3px 7px;
       border-radius: 7px;
       max-width: 100%;
       overflow: hidden;
@@ -1957,19 +1964,20 @@
     .a4-header h3 { margin: 0; font-size: 18px; color: #0F172A; }
     .a4-meta { text-align: right; font-size: 12px; color: #334155; }
     .a4-summary-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .a4-kpi {
       border: 1px solid #CBD5E1;
       border-radius: 8px;
-      padding: 9px 11px;
+      padding: 8px 9px;
       background: #F8FAFC;
+      min-width: 0;
     }
-    .a4-kpi-lbl { font-size: 11px; color: #475569; }
-    .a4-kpi-val { font-size: 15px; font-weight: 700; color: #0F172A; }
+    .a4-kpi-lbl { font-size: 10.5px; color: #475569; line-height: 1.3; margin-bottom: 2px; }
+    .a4-kpi-val { font-size: 13px; font-weight: 700; color: #0F172A; line-height: 1.3; word-break: break-word; }
     .a4-table {
       width: 100%;
       border-collapse: collapse;
@@ -2049,32 +2057,195 @@
       background: #E2E8F0;
     }
     #sampleLabelSheet {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+    .label-a4-page {
+      width: 100%;
+      max-width: 194mm;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      justify-items: center;
+      gap: 5mm;
+      align-content: start;
+      background: #FFFFFF;
+      padding: 6mm;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+      break-after: page;
+      page-break-after: always;
     }
-    #sampleLabelSheet.size-lg { grid-template-columns: 1fr; }
+    .label-a4-page:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
     .bottle-label {
-      width: 90mm;
-      min-height: 55mm;
+      width: 100%;
+      min-height: 64mm;
+      max-height: 86mm;
       max-width: 100%;
       background: #FFFFFF;
       color: #0F172A;
       border: 1.5px dashed #64748B;
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-size: 11px;
-      line-height: 1.38;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+      gap: 4px;
+      font-size: 10px;
+      line-height: 1.32;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
       break-inside: avoid;
       page-break-inside: avoid;
+      overflow: hidden;
     }
-    #sampleLabelSheet.size-md .bottle-label { width: 105mm; min-height: 68mm; font-size: 11.5px; padding: 10px 12px; }
-    #sampleLabelSheet.size-lg .bottle-label { width: 145mm; min-height: 92mm; font-size: 13px; padding: 14px 16px; }
+    #sampleLabelSheet.size-md .bottle-label { min-height: 78mm; max-height: 87mm; font-size: 10.5px; padding: 8px 10px; }
+
+    /* Official Thai Purchase Memo ("บันทึกข้อความ") Modal & Exact A4 Preview */
+    .po-memo-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 115;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .po-memo-backdrop.open { display: flex; }
+    .po-memo-modal {
+      width: min(1280px, 100%);
+      max-height: calc(100dvh - 28px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-popover), var(--specular-top);
+      overflow: hidden;
+    }
+    .po-memo-workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.95fr) minmax(0, 1.15fr);
+      gap: 0;
+      overflow: hidden;
+      flex: 1;
+      min-height: 0;
+    }
+    .po-memo-editor {
+      padding: 16px 18px;
+      overflow-y: auto;
+      border-right: 1px solid var(--glass-stroke);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .po-memo-preview-pane {
+      padding: 18px;
+      overflow-y: auto;
+      background: #DCE5EE;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .po-memo-a4 {
+      width: 210mm;
+      min-height: 296mm;
+      max-width: 100%;
+      background: #FFFFFF;
+      color: #000000;
+      padding: 20mm 22mm 18mm 22mm;
+      font-family: "TH Sarabun New", "Sarabun", "Noto Sans Thai", sans-serif;
+      font-size: 16px;
+      line-height: 1.56;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+      box-sizing: border-box;
+    }
+    .pm-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: #000000;
+    }
+    .pm-row-split {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 4px;
+    }
+    .pm-subject {
+      display: flex;
+      gap: 14px;
+      margin: 4px 0 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #000000;
+    }
+    .pm-to {
+      display: flex;
+      gap: 14px;
+      margin: 12px 0 10px;
+    }
+    .pm-para {
+      text-indent: 2.1cm;
+      margin: 8px 0;
+      text-align: justify;
+      white-space: pre-wrap;
+    }
+    .pm-items-table {
+      width: calc(100% - 2.1cm);
+      margin: 10px 0 12px 2.1cm;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+    .pm-items-table td {
+      padding: 2px 6px 2px 0;
+      vertical-align: top;
+      color: #000000;
+    }
+    .pm-items-table td:last-child {
+      white-space: nowrap;
+      padding-left: 18px;
+    }
+    .pm-sig-right {
+      margin: 34px 0 24px 48%;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .pm-bottom-route {
+      margin-top: 14px;
+      line-height: 1.55;
+    }
+    .pm-bottom-route-row {
+      display: flex;
+      gap: 18px;
+    }
+    .pm-bottom-note {
+      margin-left: 44px;
+    }
+    .pm-sig-approver {
+      margin: 42px 0 0 16%;
+      width: 56%;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .memo-item-edit-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1.3fr) minmax(0, 0.9fr) 34px;
+      gap: 6px;
+      align-items: center;
+    }
+    @media (max-width: 1020px) {
+      .po-memo-workspace { grid-template-columns: 1fr; overflow-y: auto; }
+      .po-memo-editor { border-right: none; border-bottom: 1px solid var(--glass-stroke); overflow-y: visible; }
+      .po-memo-preview-pane { overflow-y: visible; padding: 10px; }
+      .po-memo-a4 { padding: 14mm 12mm; min-height: auto; font-size: 14.5px; }
+    }
     .bl-head {
       display: flex;
       align-items: center;
@@ -2152,27 +2323,33 @@
       border-color: var(--accent-ring);
     }
 
-    /* Full-Page A4 Report + Dedicated Bottle Sample Label Print Stylesheet */
-    @page { size: A4 portrait; margin: 10mm; }
+    /* Full-Page A4 Report + Dedicated 2-Col 6-Up Bottle Label + Official PO Memo Print Stylesheet */
+    @page { size: A4 portrait; margin: 8mm; }
     @media print {
-      body { background: #FFFFFF !important; color: #0F172A !important; }
-      .aurora-backdrop, .sidebar, .topbar, .mobile-dock, .more-sheet, .demo-strip, .no-print,
-      .notif-backdrop, .notif-drawer, .toast-stack, .login-gate, .radial-overlay { display: none !important; }
+      body { background: #FFFFFF !important; color: #0F172A !important; margin: 0 !important; }
+      .skip-link, .aurora-backdrop, .sidebar, .topbar, .mobile-dock, .more-sheet, .demo-strip, .no-print,
+      .notif-backdrop, .notif-drawer, .toast-stack, .login-gate, .radial-overlay {
+        display: none !important;
+        visibility: hidden !important;
+      }
 
-      /* Default Print Mode: A4 Executive Report */
-      body:not(.print-mode-labels) .label-modal-backdrop { display: none !important; }
-      body:not(.print-mode-labels) .app-shell { display: block !important; }
-      body:not(.print-mode-labels) .workspace,
-      body:not(.print-mode-labels) .content { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-      body:not(.print-mode-labels) .view-section { display: none !important; }
-      body:not(.print-mode-labels) #view-reports { display: block !important; }
-      body:not(.print-mode-labels) #view-reports > *:not(#a4PrintContainer) { display: none !important; }
-      body:not(.print-mode-labels) #a4PrintContainer { border: none !important; box-shadow: none !important; padding: 0 !important; background: #FFF !important; }
-      body:not(.print-mode-labels) #a4PrintSheet { border: none !important; padding: 0 !important; border-radius: 0 !important; }
+      /* Mode 1 (Default): A4 Executive Report */
+      body:not(.print-mode-labels):not(.print-mode-memo) .label-modal-backdrop,
+      body:not(.print-mode-labels):not(.print-mode-memo) .po-memo-backdrop { display: none !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) .app-shell { display: block !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) .workspace,
+      body:not(.print-mode-labels):not(.print-mode-memo) .content { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) .view-section { display: none !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) #view-reports { display: block !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) #view-reports > *:not(#a4PrintContainer) { display: none !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) #a4PrintContainer { border: none !important; box-shadow: none !important; padding: 0 !important; background: #FFF !important; }
+      body:not(.print-mode-labels):not(.print-mode-memo) #a4PrintSheet { border: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .a4-summary-strip { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; }
       .a4-table tr { break-inside: avoid; }
 
-      /* Sample Bottle Label Print Mode */
-      body.print-mode-labels .app-shell { display: none !important; }
+      /* Mode 2: Sample Bottle Label Print (Strictly 2 Cols x Max 3 Rows = 6 Labels / A4 Page, Zero UI Chrome) */
+      body.print-mode-labels .app-shell,
+      body.print-mode-labels .po-memo-backdrop { display: none !important; }
       body.print-mode-labels .label-modal-backdrop {
         display: block !important;
         position: static !important;
@@ -2196,13 +2373,58 @@
         overflow: visible !important;
       }
       body.print-mode-labels #sampleLabelSheet {
-        gap: 6mm !important;
-        justify-items: start !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      body.print-mode-labels .label-a4-page {
+        width: 194mm !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 4.5mm !important;
       }
       body.print-mode-labels .bottle-label {
         box-shadow: none !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+      }
+
+      /* Mode 3: Official PO Purchase Memo ("บันทึกข้อความ") Full A4 */
+      body.print-mode-memo .app-shell,
+      body.print-mode-memo .label-modal-backdrop { display: none !important; }
+      body.print-mode-memo .po-memo-backdrop {
+        display: block !important;
+        position: static !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      body.print-mode-memo .po-memo-modal {
+        width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      body.print-mode-memo .label-modal-head,
+      body.print-mode-memo .label-modal-toolbar,
+      body.print-mode-memo .po-memo-editor { display: none !important; }
+      body.print-mode-memo .po-memo-workspace { display: block !important; overflow: visible !important; }
+      body.print-mode-memo .po-memo-preview-pane {
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      body.print-mode-memo .po-memo-a4 {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 12mm 14mm !important;
+        box-shadow: none !important;
       }
     }
 
@@ -2236,7 +2458,7 @@
       .capacity-hero { grid-template-columns: minmax(0, 1fr); padding: 14px; }
       .sku-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .sku-right { text-align: left; display: flex; justify-content: space-between; align-items: center; }
-      .split-grid-2, .form-grid, .form-grid-4, .pair-split, .a4-summary-strip, .blend-status-strip, #sampleLabelSheet, .quota-grid, .linked-grid { grid-template-columns: minmax(0, 1fr); }
+      .split-grid-2, .form-grid, .form-grid-4, .pair-split, .blend-status-strip, .quota-grid, .linked-grid { grid-template-columns: minmax(0, 1fr); }
       .archify-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .stage-node { padding: 10px; min-width: 0; }
       .stage-label { font-size: 0.8rem; overflow-wrap: anywhere; }
@@ -2403,7 +2625,7 @@
           </span>
           <button type="button" id="btnSidebarLogout" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.76rem;">ออก</button>
         </div>
-        <div class="engine-chip" title="โหมดประมวลผล WebAssembly และแหล่งเก็บข้อมูล">
+        <div class="engine-chip" id="wasmStatusCard" data-admin-only="true" title="โหมดประมวลผล WebAssembly และแหล่งเก็บข้อมูล (แสดงเฉพาะ Admin)">
           <span style="display:flex;align-items:center;gap:7px;">
             <span class="status-dot" id="wasmDot"></span>
             <span id="wasmStatusLabel" class="mono">WASM Ready</span>
@@ -2439,6 +2661,11 @@
           <button type="button" id="btnQuickBlend" class="btn btn-primary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             <span class="btn-label-hide-sm">ปรุงหัวเชื้อ</span>
+          </button>
+
+          <button type="button" id="btnFullscreenToggle" class="icon-btn" aria-label="ขยายเต็มหน้าจอ" title="ขยายเต็มหน้าจอ / ออกจากเต็มหน้าจอ">
+            <svg id="iconFsEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <svg id="iconFsExit" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
 
           <button type="button" id="btnSoundToggle" class="icon-btn" aria-label="เปิดหรือปิดเสียงและแรงสั่นสะเทือน" title="เสียง &amp; Haptic Feedback">
@@ -2554,6 +2781,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <select id="dashPoSelect" class="input" style="min-height:38px;padding:6px 12px;width:auto;font-size:0.84rem;" aria-label="เลือก PO เพื่อดูสถานะ"></select>
+                <button type="button" class="btn btn-primary btn-sm" id="btnOpenPoMemoDash">บันทึกข้อความขอซื้อ (A4)</button>
                 <a class="btn btn-glass btn-sm" href="./archify-diagram.html" target="_blank" rel="noopener">แผนผัง Archify</a>
                 <button type="button" class="btn btn-glass btn-sm" data-goto="lots">จัดการ PO &amp; รับเข้า</button>
               </div>
@@ -2571,7 +2799,7 @@
               <div class="panel-head">
                 <div>
                   <h2>ระดับสต๊อก Flavour คงเหลือ (4 ชนิด)</h2>
-                  <p id="dashFormulaSub">คำนวณด้วย WASM Core แบบ FEFO · น้ำหนัก 25 kg/ถัง · 1 คู่ = 30,000 ลิตรสุรา</p>
+                  <p id="dashFormulaSub">คำนวณสต๊อกอัตโนมัติแบบ FEFO · น้ำหนัก 25 kg/ถัง · 1 คู่ = 30,000 ลิตรสุรา</p>
                 </div>
                 <span id="bottleneckBadge" class="badge badge-accent tabular">กำลังคำนวณ...</span>
               </div>
@@ -2697,6 +2925,7 @@
                 <button type="button" class="preset-pill" id="presetFullLot">เติมค่า 1 Lot มาตรฐาน (2000/2000/2000/1000 kg)</button>
                 <button type="button" class="preset-pill" id="presetDeliveredNow">ตั้งเป็นรับของวันนี้ + แจ้งเตือนสั่ง Lot ใหม่</button>
                 <button type="button" class="preset-pill" id="presetNewPO">สร้างร่าง PO Lot ถัดไป (Lead Time +90 วัน)</button>
+                <button type="button" class="preset-pill" id="btnOpenPoMemoLots" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring);font-weight:700;">จัดทำบันทึกข้อความขอซื้อ PO (ฟอร์ม A4)</button>
               </div>
 
               <form id="lotForm" novalidate>
@@ -2938,12 +3167,12 @@
               </form>
             </article>
 
-            <!-- Live WASM Calculation & FEFO Preview (Specimen + affectUI Trace) -->
+            <!-- Live FEFO Calculation Preview (Specimen + affectUI Trace) -->
             <article class="glass-panel">
               <div class="panel-head">
                 <div>
-                  <h2>พรีวิวการตัดสต๊อก (Live WASM Readout)</h2>
-                  <p>แยกคำนวณชุด B (ตามถังคืน) และชุด A (เต็มกำลัง) พร้อมคิวตัด Batch FEFO</p>
+                  <h2>พรีวิวการตัดสต๊อกอัตโนมัติ (FEFO Real-time)</h2>
+                  <p>แยกคำนวณชุด B (ตามถังคืน) และชุด A (เต็มกำลัง) พร้อมคิวตัด Batch หมดอายุก่อนออกก่อน</p>
                 </div>
                 <span id="blendAlcoholBadge" class="badge badge-accent tabular">0 ลิตร</span>
               </div>
@@ -3228,14 +3457,14 @@
 
         <!-- ==================== VIEW 6: ACTIVITY CALENDAR ==================== -->
         <section id="view-calendar" class="view-section" aria-label="ปฏิทินเหตุการณ์รายวัน">
-          <div class="calendar-layout">
+          <div class="calendar-layout" id="calendarLayout">
             <article class="glass-panel">
               <div class="panel-head">
                 <div>
                   <h2 id="calMonthTitle">ธันวาคม 2569</h2>
                   <p>คลิกเลือกวันที่เพื่อดูรายละเอียดรับเข้า Flavour, จ่ายปรุงสุรา, คืนบรรจุภัณฑ์ และเก็บตัวอย่าง</p>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                   <button type="button" id="calPrevBtn" class="icon-btn" style="width:38px;height:38px;" aria-label="เดือนก่อนหน้า">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
                   </button>
@@ -3243,6 +3472,7 @@
                   <button type="button" id="calNextBtn" class="icon-btn" style="width:38px;height:38px;" aria-label="เดือนถัดไป">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
                   </button>
+                  <button type="button" id="btnExpandCal" class="btn btn-glass btn-sm" title="ขยายตารางปฏิทินกว้างเต็มหน้าจอ">ขยายปฏิทิน</button>
                 </div>
               </div>
 
@@ -3571,11 +3801,10 @@
       <div class="label-modal-toolbar">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <label style="font-size:0.82rem;font-weight:600;display:flex;align-items:center;gap:6px;">
-            ขนาดฉลาก:
+            รูปแบบฉลาก (2 คอลัมน์ · สูงสุด 6 ใบ/A4):
             <select id="labelSizeSelect" class="input" style="min-height:36px;padding:4px 10px;width:auto;font-size:0.82rem;">
-              <option value="size-sm">สติกเกอร์ขวด 90 × 55 mm</option>
-              <option value="size-md" selected>ขวดตัวอย่างใหญ่ 105 × 68 mm</option>
-              <option value="size-lg">ฉลากใหญ่พิเศษ 145 × 92 mm</option>
+              <option value="size-sm">สติกเกอร์ขวดตัวอย่าง (2×3 · สูงสุด 6 ใบ/A4)</option>
+              <option value="size-md" selected>ขวดตัวอย่างใหญ่ (2×3 · สูงสุด 6 ใบ/A4)</option>
             </select>
           </label>
           <label style="font-size:0.82rem;font-weight:600;display:flex;align-items:center;gap:6px;">
@@ -3584,10 +3813,15 @@
               <option value="1" selected>1 ดวง / ขวด</option>
               <option value="2">2 ดวง / ขวด</option>
               <option value="4">4 ดวง / ขวด</option>
+              <option value="6">6 ดวง / ขวด (เต็ม 1 หน้า A4)</option>
             </select>
           </label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnExportLabelPdf" class="btn btn-glass btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>บันทึกเป็น PDF (A4)</span>
+          </button>
           <button type="button" id="btnConfirmPrintLabels" class="btn btn-primary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             <span>สั่งปริ๊น Label ทันที</span>
@@ -3596,6 +3830,117 @@
       </div>
       <div class="label-modal-body">
         <div id="sampleLabelSheet" class="size-md"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Editable PO Purchase Memo ("บันทึกข้อความ") A4 Modal -->
+  <div id="poMemoModalBackdrop" class="po-memo-backdrop" role="dialog" aria-modal="true" aria-labelledby="poMemoModalTitle">
+    <div class="po-memo-modal">
+      <div class="label-modal-head">
+        <div>
+          <h2 id="poMemoModalTitle" style="margin:0;font-size:1.06rem;">จัดทำบันทึกข้อความขอซื้อ Flavour / Enzyme (ใบสั่งซื้อ PO · ขนาด A4)</h2>
+          <div style="font-size:0.8rem;color:var(--ink-muted);">แก้ไขได้ทุกส่วน กดบันทึกเก็บประวัติ และพิมพ์หรือส่งออก PDF ขนาด A4 เต็มหน้าได้ทันที</div>
+        </div>
+        <button type="button" id="btnClosePoMemo" class="icon-btn" style="width:38px;height:38px;" aria-label="ปิดหน้าต่างบันทึกข้อความขอซื้อ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="label-modal-toolbar">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="poMemoHistorySelect" class="input" style="min-height:36px;padding:4px 10px;width:auto;max-width:280px;font-size:0.82rem;" aria-label="เลือกบันทึกข้อความที่บันทึกไว้"></select>
+          <button type="button" id="btnNewPoMemo" class="btn btn-glass btn-sm">+ สร้างฉบับใหม่</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnSavePoMemo" class="btn btn-primary btn-sm">บันทึกข้อมูล</button>
+          <button type="button" id="btnExportPoMemoPdf" class="btn btn-glass btn-sm">ดาวน์โหลด PDF (A4)</button>
+          <button type="button" id="btnPrintPoMemo" class="btn btn-glass btn-sm">พิมพ์ A4</button>
+        </div>
+      </div>
+
+      <div class="po-memo-workspace">
+        <div class="po-memo-editor">
+          <div class="form-grid">
+            <div class="field">
+              <label for="memoHeaderTitle">หัวเอกสาร</label>
+              <input id="memoHeaderTitle" class="input" value="บันทึกข้อความ" />
+            </div>
+            <div class="field">
+              <label for="memoDocNo">เลขที่หนังสือ</label>
+              <input id="memoDocNo" class="input" value="ที่ 0403/039/2569" />
+            </div>
+            <div class="field">
+              <label for="memoOrgLeft">หน่วยงาน (ซ้าย)</label>
+              <input id="memoOrgLeft" class="input" value="งานควบคุมการปรุงสุรา" />
+            </div>
+            <div class="field">
+              <label for="memoOrgRight">สำนัก / ฝ่าย (ขวา)</label>
+              <input id="memoOrgRight" class="input" value="สำนักเทคนิคการสุรา" />
+            </div>
+            <div class="field">
+              <label for="memoDocDate">วันที่หนังสือ (พ.ศ.)</label>
+              <input id="memoDocDate" class="input" value="7 กันยายน 2569" />
+            </div>
+            <div class="field">
+              <label for="memoTo">เรียน (ผู้รับหลัก)</label>
+              <input id="memoTo" class="input" value="ผู้อำนวยการสำนักเทคนิคงานสุรา" />
+            </div>
+            <div class="field full">
+              <label for="memoSubject">เรื่อง</label>
+              <input id="memoSubject" class="input" value="การใช้ Enzyme ในการปรุงสุราข้าวหอม" />
+            </div>
+            <div class="field full">
+              <label for="memoIntro">ย่อหน้าเกริ่นนำ (ข้อความก่อนรายการ)</label>
+              <textarea id="memoIntro" class="input" rows="3" style="min-height:74px;padding:8px 10px;"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:0.84rem;color:var(--ink-secondary);">รายการ Flavour / Enzyme ที่สั่งซื้อ</strong>
+            <button type="button" id="btnAddMemoItem" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.78rem;">+ เพิ่มรายการ</button>
+          </div>
+          <div id="memoItemsEditor" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="memoBody">ย่อหน้าสรุประยะเวลาจัดส่งและการแจ้งโรงงาน</label>
+              <textarea id="memoBody" class="input" rows="3" style="min-height:78px;padding:8px 10px;"></textarea>
+            </div>
+            <div class="field full">
+              <label for="memoClosing">ข้อความลงท้าย</label>
+              <input id="memoClosing" class="input" value="จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป" />
+            </div>
+            <div class="field">
+              <label for="memoSigner1Name">ชื่อผู้เสนอลงนาม (ขวา)</label>
+              <input id="memoSigner1Name" class="input" value="( นางสาวพัชรี นิปัทธหัตถพงศ์ )" />
+            </div>
+            <div class="field">
+              <label for="memoSigner1Title">ตำแหน่งผู้เสนอ</label>
+              <input id="memoSigner1Title" class="input" value="เจ้าหน้าที่ชำนาญการอาวุโสเทคนิค" />
+            </div>
+            <div class="field full">
+              <label for="memoBottomTo">เรียน (ส่วนส่งต่อด้านล่าง)</label>
+              <input id="memoBottomTo" class="input" value="กก.ผจก.กลุ่มบริษัทสุรากระทิงแดง" />
+            </div>
+            <div class="field full">
+              <label for="memoBottomNote">ข้อความเสนออนุมัติด้านล่าง</label>
+              <input id="memoBottomNote" class="input" value="เพื่อดำเนินการซื้อ Enzyme สำหรับผลิตสุรา “ข้าวหอม” นิยมไทย" />
+            </div>
+            <div class="field">
+              <label for="memoSigner2Name">ชื่อผู้อนุมัติ / ผู้อำนวยการ</label>
+              <input id="memoSigner2Name" class="input" value="(นายวิสิต บรรณเภสัช)" />
+            </div>
+            <div class="field">
+              <label for="memoSigner2Title">ตำแหน่งผู้อนุมัติ</label>
+              <input id="memoSigner2Title" class="input" value="ผู้อำนวยการสำนักเทคนิคการสุรา" />
+            </div>
+          </div>
+        </div>
+
+        <div class="po-memo-preview-pane">
+          <div id="poMemoA4Preview" class="po-memo-a4"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3864,7 +4209,8 @@
             blends: new Set(),
             packaging_returns: new Set(),
             samples: new Set(),
-            notifications: new Set()
+            notifications: new Set(),
+            po_memos: new Set()
           };
           this.knownClearedNotifs = new Set();
           this.quotaHighWater = { date: '', reads: 0, writes: 0, deletes: 0, bytesApprox: 0 };
@@ -3916,7 +4262,7 @@
           try {
             const { doc, getDoc, collection, getDocs } = this.fsMod;
             const dayKey = todayISO();
-            const [recSnap, sysSnap, lotsSnap, blendsSnap, pkgSnap, sampSnap, notifSnap, qSnap] = await Promise.all([
+            const [recSnap, sysSnap, lotsSnap, blendsSnap, pkgSnap, sampSnap, notifSnap, memoSnap, qSnap] = await Promise.all([
               getDoc(doc(this.db, 'config', 'recipes')),
               getDoc(doc(this.db, 'config', 'system')),
               getDocs(collection(this.db, 'lots')),
@@ -3924,10 +4270,11 @@
               getDocs(collection(this.db, 'packaging_returns')),
               getDocs(collection(this.db, 'samples')),
               getDocs(collection(this.db, 'notifications')),
+              getDocs(collection(this.db, 'po_memos')).catch(() => ({ size: 0, docs: [] })),
               getDoc(doc(this.db, 'quota_telemetry', dayKey)).catch(() => null)
             ]);
-            const readCount = 3 + lotsSnap.size + blendsSnap.size + pkgSnap.size + sampSnap.size + notifSnap.size;
-            trackQuota('read', Math.max(8, readCount), 640);
+            const readCount = 3 + lotsSnap.size + blendsSnap.size + pkgSnap.size + sampSnap.size + notifSnap.size + memoSnap.size;
+            trackQuota('read', Math.max(9, readCount), 640);
 
             this.systemDocExists = sysSnap.exists();
             this.knownIds.lots = new Set(lotsSnap.docs.map((d) => d.id));
@@ -3935,6 +4282,7 @@
             this.knownIds.packaging_returns = new Set(pkgSnap.docs.map((d) => d.id));
             this.knownIds.samples = new Set(sampSnap.docs.map((d) => d.id));
             this.knownIds.notifications = new Set(notifSnap.docs.map((d) => d.id));
+            this.knownIds.po_memos = new Set(memoSnap.docs.map((d) => d.id));
             this.knownClearedNotifs = new Set(
               notifSnap.docs.filter((d) => Boolean(d.data()?.cleared)).map((d) => d.id)
             );
@@ -3966,13 +4314,14 @@
               if (typeof s.isDemo === 'boolean') state.isDemo = s.isDemo;
             }
             // Hydrate collections when Cloud already contains data
-            const hasCloudData = lotsSnap.size > 0 || blendsSnap.size > 0 || pkgSnap.size > 0 || sampSnap.size > 0;
+            const hasCloudData = lotsSnap.size > 0 || blendsSnap.size > 0 || pkgSnap.size > 0 || sampSnap.size > 0 || memoSnap.size > 0;
             if (hasCloudData) {
               state.lots = lotsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
               state.blends = blendsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
               state.packagingReturns = pkgSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
               state.samples = sampSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
               state.notifications = notifSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              state.poMemos = memoSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
               state.isDemo = false;
             }
             Storage.save(state);
@@ -3998,7 +4347,7 @@
           if (!this.connected || !this.db || !this.auth?.currentUser || currentUser?.role !== 'admin') return false;
           try {
             const { collection, getDocs, writeBatch } = this.fsMod;
-            const cols = ['lots', 'blends', 'packaging_returns', 'samples', 'notifications'];
+            const cols = ['lots', 'blends', 'packaging_returns', 'samples', 'notifications', 'po_memos'];
             const snaps = await Promise.all(cols.map((c) => getDocs(collection(this.db, c))));
             const batch = writeBatch(this.db);
             let delCount = 0;
@@ -4027,7 +4376,7 @@
             const actor = currentUser?.username || (isAdmin ? 'admin' : 'staff');
             const batch = writeBatch(this.db);
             let opWrites = 0;
-            const newLots = [], newBlends = [], newPkgs = [], newSamples = [], newNotifs = [], newCleared = [];
+            const newLots = [], newBlends = [], newPkgs = [], newSamples = [], newNotifs = [], newCleared = [], newMemos = [];
 
             if (isAdmin) {
               batch.set(doc(this.db, 'config', 'recipes'), {
@@ -4198,6 +4547,49 @@
               }
             });
 
+            // Official Purchase Memos (po_memos): staff & admin create/update cleanly
+            (currentState.poMemos || []).forEach((m) => {
+              const exists = this.knownIds.po_memos.has(m.id);
+              const safeItems = (m.items && m.items.length ? m.items : [{ lineNo: 1, label: '635743 EZ-GR (25 kg.)', qtyText: 'จำนวน 2,000 kg.' }])
+                .slice(0, 10)
+                .map((it, idx) => ({
+                  lineNo: Math.max(1, Math.min(20, Math.round(Number(it.lineNo || idx + 1)))),
+                  label: String(it.label || '-').slice(0, 160),
+                  qtyText: String(it.qtyText || '-').slice(0, 80)
+                }));
+              const payload = {
+                headerTitle: String(m.headerTitle || 'บันทึกข้อความ').slice(0, 120),
+                orgLeft: String(m.orgLeft || 'งานควบคุมการปรุงสุรา').slice(0, 160),
+                orgRight: String(m.orgRight || 'สำนักเทคนิคการสุรา').slice(0, 160),
+                docNo: String(m.docNo || 'ที่ -').slice(0, 80),
+                docDateText: String(m.docDateText || formatThaiDate(todayISO())).slice(0, 80),
+                subject: String(m.subject || 'ขอซื้อ Flavour').slice(0, 200),
+                toLine: String(m.toLine || 'ผู้อำนวยการสำนักเทคนิคงานสุรา').slice(0, 200),
+                introText: String(m.introText || '-').slice(0, 1500),
+                items: safeItems,
+                bodyText: String(m.bodyText || '-').slice(0, 1500),
+                closingText: String(m.closingText || 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป').slice(0, 400),
+                signer1Name: String(m.signer1Name || '-').slice(0, 160),
+                signer1Title: String(m.signer1Title || '-').slice(0, 160),
+                bottomToLine: String(m.bottomToLine || '').slice(0, 200),
+                bottomNote: String(m.bottomNote || '').slice(0, 400),
+                signer2Name: String(m.signer2Name || '').slice(0, 160),
+                signer2Title: String(m.signer2Title || '').slice(0, 160),
+                refLotId: String(m.refLotId || '').slice(0, 80),
+                updatedAt: nowIso, updatedBy: actor
+              };
+              if (!exists) {
+                payload.id = m.id;
+                payload.createdBy = actor;
+                payload.createdByUid = uid;
+                batch.set(doc(this.db, 'po_memos', m.id), payload);
+                newMemos.push(m.id);
+              } else {
+                batch.update(doc(this.db, 'po_memos', m.id), payload);
+              }
+              opWrites++;
+            });
+
             if (opWrites > 0) {
               await batch.commit();
               newLots.forEach((id) => this.knownIds.lots.add(id));
@@ -4206,6 +4598,7 @@
               newSamples.forEach((id) => this.knownIds.samples.add(id));
               newNotifs.forEach((id) => this.knownIds.notifications.add(id));
               newCleared.forEach((id) => this.knownClearedNotifs.add(id));
+              newMemos.forEach((id) => this.knownIds.po_memos.add(id));
               trackQuota('write', opWrites, 512);
             }
 
@@ -4615,6 +5008,7 @@
 
         return {
           isDemo: true,
+          explicitDemo: true,
           demoDismissed: false,
           emptySetBReady: 40,
           config: defaultConfig(),
@@ -4624,11 +5018,39 @@
           blends,
           packagingReturns,
           samples,
-          notifications
+          notifications,
+          poMemos: []
         };
       }
 
-      let state = Storage.load() || createSeedState();
+      function createEmptyState() {
+        return {
+          isDemo: false,
+          explicitDemo: false,
+          demoDismissed: true,
+          emptySetBReady: 0,
+          config: defaultConfig(),
+          quota: defaultQuota(),
+          prefs: { theme: 'light', sound: true },
+          lots: [],
+          blends: [],
+          packagingReturns: [],
+          samples: [],
+          notifications: [],
+          poMemos: []
+        };
+      }
+
+      let state = Storage.load() || createEmptyState();
+      // Auto-clear legacy synthetic demo seed data so real factory work starts 100% clean
+      if (state.isDemo && !state.explicitDemo) {
+        const keepPrefs = state.prefs || { theme: 'light', sound: true };
+        const keepFb = state.config?.firebase;
+        state = createEmptyState();
+        state.prefs = keepPrefs;
+        if (keepFb) state.config.firebase = keepFb;
+        Storage.save(state);
+      }
       if (!state.config) state.config = defaultConfig();
       if (!state.config.lotOrderKg) state.config.lotOrderKg = defaultConfig().lotOrderKg;
       if (!state.config.drumKg) state.config.drumKg = 25;
@@ -4636,7 +5058,8 @@
       if (!state.config.litersPerPair) state.config.litersPerPair = 30000;
       if (!state.prefs) state.prefs = { theme: 'light', sound: true };
       if (!state.quota) state.quota = defaultQuota();
-      if (typeof state.emptySetBReady !== 'number') state.emptySetBReady = state.isDemo ? 40 : 0;
+      if (!Array.isArray(state.poMemos)) state.poMemos = [];
+      if (typeof state.emptySetBReady !== 'number') state.emptySetBReady = 0;
 
       // Dynamic Config-Aware Wrappers (Auto-apply Admin edits everywhere while using WASM at standard values)
       function calcDrums(kg) {
@@ -4660,6 +5083,8 @@
       let selectedPoId = state.lots.find((l) => l.stage === 5)?.id || state.lots[0]?.id || '';
       let selectedStageNum = 5;
       let activeLabelSamples = [];
+      let openPoMemoModal = () => {};
+      let closePoMemoModal = () => {};
       const nowDate = new Date();
       let calYear = nowDate.getFullYear();
       let calMonth = nowDate.getMonth();
@@ -5286,7 +5711,7 @@
 
         // Side A / Side B balance & dynamic formula subtitles
         const subEl = document.getElementById('dashFormulaSub');
-        if (subEl) subEl.textContent = `คำนวณด้วย WASM Core แบบ FEFO · น้ำหนัก ${state.config.drumKg || 25} kg/ถัง · 1 คู่ = ${fmtNum(state.config.litersPerPair || 30000)} ลิตรสุรา`;
+        if (subEl) subEl.textContent = `คำนวณสต๊อกอัตโนมัติแบบ FEFO · น้ำหนัก ${state.config.drumKg || 25} kg/ถัง · 1 คู่ = ${fmtNum(state.config.litersPerPair || 30000)} ลิตรสุรา`;
         const sumAkg = SKUS.reduce((acc, s) => acc + Number(state.config.ratesA[s.code] || 0), 0);
         const sumBkg = SKUS.reduce((acc, s) => acc + Number(state.config.ratesB[s.code] || 0), 0);
         const bA = document.getElementById('badgeSetAKg'); if (bA) bA.textContent = `${sumAkg.toFixed(2)} kg`;
@@ -5752,11 +6177,11 @@
           for (let c = 0; c < copies; c++) expanded.push(full);
         });
 
+        const pagesCount = Math.max(1, Math.ceil(expanded.length / 6));
         document.getElementById('labelModalSub').textContent =
-          `จำนวนทั้งหมด ${expanded.length} ดวง (จาก ${activeLabelSamples.length} ขวด × ${copies} สำเนา) · รายละเอียดครบทุกช่องพร้อมตัดแปะขวด`;
+          `จำนวนทั้งหมด ${expanded.length} ดวง (${pagesCount} หน้า A4 · 2 คอลัมน์ สูงสุด 6 ใบ/หน้า) · แสดงเฉพาะฉลาก ไม่มีปุ่มส่วนเกิน`;
 
-        sheet.innerHTML = expanded
-          .map((d) => `
+        const renderCard = (d) => `
             <div class="bottle-label">
               <div class="bl-head">
                 <div class="bl-sku">
@@ -5789,9 +6214,15 @@
                   <div style="font-weight:500;color:#475569;">รง.สุรากระทิงแดง · Flavour Logs</div>
                 </div>
               </div>
-            </div>
-          `)
-          .join('');
+            </div>`;
+
+        // Chunk strictly 6 labels per A4 page (2 columns x max 3 rows)
+        const pagesHtml = [];
+        for (let i = 0; i < expanded.length; i += 6) {
+          const chunk = expanded.slice(i, i + 6);
+          pagesHtml.push(`<div class="label-a4-page">${chunk.map(renderCard).join('')}</div>`);
+        }
+        sheet.innerHTML = pagesHtml.join('');
       }
 
       function openSampleLabelModal(samplesList) {
@@ -5954,12 +6385,20 @@
         }
 
         const grid = document.getElementById('calGrid');
+        const chipSummary = (e) => {
+          if (e.calClass === 'blend' && e.raw) return `ปรุง A:${e.raw.setA}/B:${e.raw.setB}`;
+          if (e.calClass === 'in') return `รับ ${e.ref || 'Lot'}`;
+          if (e.calClass === 'pkg') return `คืนบรรจุภัณฑ์`;
+          if (e.calClass === 'sample') return `ตัวอย่าง ${e.skus?.[0]?.slice(0, 2) || ''}`;
+          if (e.calClass === 'po') return `PO ${e.ref || ''}`;
+          return e.typeLabel;
+        };
         grid.innerHTML = cells
           .map((c) => {
             const evs = byDate[c.iso] || [];
-            const chips = evs.slice(0, 2).map((e) => `<span class="cal-chip ${e.calClass}">${escapeHtml(e.typeLabel)}</span>`).join('');
+            const chips = evs.slice(0, 4).map((e) => `<span class="cal-chip ${e.calClass}" title="${escapeHtml(e.title)}">${escapeHtml(chipSummary(e))}</span>`).join('');
             const dots = evs.slice(0, 4).map((e) => `<span class="cal-dot-mini ${e.calClass}" aria-hidden="true"></span>`).join('');
-            const more = evs.length > 2 ? `<span class="cal-chip" style="background:var(--surface-well);color:var(--ink-muted);">+${evs.length - 2}</span>` : '';
+            const more = evs.length > 4 ? `<span class="cal-chip" style="background:var(--surface-well);color:var(--ink-muted);">+${evs.length - 4} รายการ</span>` : '';
             const cls = [
               'cal-cell',
               c.other ? 'other-month' : '',
@@ -6124,7 +6563,7 @@
             </div>
           </div>
 
-          <h4 style="margin:10px 0 6px;font-size:13px;color:#0F172A;">1. ยอดสต๊อก Flavour คงเหลือ ณ ปัจจุบัน (25 kg/ถัง)</h4>
+          <h4 style="margin:10px 0 6px;font-size:13px;color:#0F172A;">1. ยอดสต๊อก Flavour คงเหลือ ณ ปัจจุบัน (${state.config.drumKg || 25} kg/ถัง)</h4>
           <table class="a4-table">
             <thead>
               <tr>
@@ -6187,7 +6626,8 @@
               </div>
               <div style="font-size:0.84rem;color:var(--ink-secondary);line-height:1.55;">${escapeHtml(n.detail)}</div>
               <div class="notif-actions">
-                ${n.type === 'reorder' ? `<button type="button" class="btn btn-primary btn-sm" data-notif-po="${n.id}">เปิดฟอร์มสั่งซื้อ PO Lot ถัดไป</button>` : ''}
+                ${n.type === 'reorder' ? `<button type="button" class="btn btn-primary btn-sm" data-notif-memo="${n.id}">จัดทำบันทึกข้อความขอซื้อ (PO A4)</button>` : ''}
+                ${n.type === 'reorder' ? `<button type="button" class="btn btn-glass btn-sm" data-notif-po="${n.id}">เปิดฟอร์มบันทึก PO Lot ถัดไป</button>` : ''}
                 <button type="button" class="btn btn-glass btn-sm" data-clear-notif="${n.id}">เคลียร์แจ้งเตือนนี้</button>
               </div>
             </div>
@@ -6212,6 +6652,14 @@
             playFeedback('success');
             renderAll();
             showToast('เคลียร์แจ้งเตือนแล้ว', 'อัปเดตตัวเลข Badge บนกระดิ่งเรียบร้อย', 'success');
+          });
+        });
+
+        listEl.querySelectorAll('[data-notif-memo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const notif = state.notifications.find((x) => x.id === btn.dataset.notifMemo);
+            closeNotifDrawer();
+            openPoMemoModal(null, notif?.refLotId || '');
           });
         });
 
@@ -6638,7 +7086,7 @@
         document.getElementById('btnBell').addEventListener('click', openNotifDrawer);
         document.getElementById('btnCloseNotifs').addEventListener('click', closeNotifDrawer);
         document.getElementById('notifBackdrop').addEventListener('click', closeNotifDrawer);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeNotifDrawer(); closeRadialMenu(); closeSampleLabelModal(); } });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeNotifDrawer(); closeRadialMenu(); closeSampleLabelModal(); closePoMemoModal(); } });
 
         document.getElementById('btnClearAllNotifs').addEventListener('click', async () => {
           const count = state.notifications.filter((n) => !n.cleared).length;
@@ -7005,6 +7453,32 @@
         });
         document.getElementById('labelSizeSelect').addEventListener('change', () => { playFeedback('tap'); renderSampleLabels(); });
         document.getElementById('labelCopiesSelect').addEventListener('change', () => { playFeedback('tap'); renderSampleLabels(); });
+        document.getElementById('btnExportLabelPdf')?.addEventListener('click', async () => {
+          renderSampleLabels();
+          const filename = `Flavour-Sample-Labels-${todayISO()}.pdf`;
+          if (window.html2pdf) {
+            showToast('กำลังสร้างไฟล์ PDF ฉลากขวด (A4)', 'จัดเรียง 2 คอลัมน์ สูงสุด 6 ใบ/หน้า...', 'info');
+            try {
+              const sheet = document.getElementById('sampleLabelSheet');
+              await window.html2pdf().set({
+                margin: [8, 8, 8, 8],
+                filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+              }).from(sheet).save();
+              playFeedback('success');
+              showToast('ส่งออก PDF Label สำเร็จ', `บันทึกไฟล์ ${filename} เรียบร้อย`, 'success');
+            } catch (err) {
+              console.warn('Label html2pdf fallback:', err);
+              document.getElementById('btnConfirmPrintLabels').click();
+            }
+          } else {
+            document.getElementById('btnConfirmPrintLabels').click();
+          }
+        });
+
         document.getElementById('btnConfirmPrintLabels').addEventListener('click', () => {
           renderSampleLabels();
           document.body.classList.add('print-mode-labels');
@@ -7014,9 +7488,301 @@
         });
         window.addEventListener('afterprint', () => {
           document.body.classList.remove('print-mode-labels');
+          document.body.classList.remove('print-mode-memo');
         });
 
-        // Calendar navigation
+        // Fullscreen Toggle Button (Global Topbar)
+        const syncFsIcons = () => {
+          const isFs = Boolean(document.fullscreenElement);
+          const enterIc = document.getElementById('iconFsEnter');
+          const exitIc = document.getElementById('iconFsExit');
+          if (enterIc) enterIc.style.display = isFs ? 'none' : 'block';
+          if (exitIc) exitIc.style.display = isFs ? 'block' : 'none';
+        };
+        document.getElementById('btnFullscreenToggle')?.addEventListener('click', async () => {
+          try {
+            if (!document.fullscreenElement) {
+              await document.documentElement.requestFullscreen();
+            } else {
+              await document.exitFullscreen();
+            }
+            playFeedback('tap');
+          } catch (_) {
+            showToast('เบราว์เซอร์ไม่รองรับโหมดเต็มหน้าจอ', 'สามารถกด F11 เพื่อขยายเต็มหน้าจอได้', 'info');
+          }
+        });
+        document.addEventListener('fullscreenchange', syncFsIcons);
+
+        // Calendar navigation & Desktop Expand Toggle
+        document.getElementById('btnExpandCal')?.addEventListener('click', () => {
+          const layout = document.getElementById('calendarLayout');
+          const btn = document.getElementById('btnExpandCal');
+          if (!layout) return;
+          const expanded = layout.classList.toggle('cal-expanded');
+          if (btn) btn.textContent = expanded ? 'ย่อปฏิทิน' : 'ขยายปฏิทิน';
+          playFeedback('tap');
+        });
+
+        // Official Editable PO Purchase Memo ("บันทึกข้อความ") Controller
+        let activeMemoId = null;
+        let activeMemoRefLotId = '';
+        let activeMemoItems = [];
+
+        function formatThaiFullDateBE(iso) {
+          const d = new Date((iso || todayISO()) + 'T00:00:00');
+          return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+        }
+
+        function createDefaultPoMemo(refLotId = '') {
+          const dKg = state.config.drumKg || 25;
+          const beYear = new Date().getFullYear() + 543;
+          const seq = String((state.poMemos?.length || 0) + 39).padStart(3, '0');
+          return {
+            id: uid('memo'),
+            headerTitle: 'บันทึกข้อความ',
+            orgLeft: 'งานควบคุมการปรุงสุรา',
+            orgRight: 'สำนักเทคนิคการสุรา',
+            docNo: `ที่ 0403/${seq}/${beYear}`,
+            docDateText: formatThaiFullDateBE(todayISO()),
+            subject: 'การใช้ Enzyme ในการปรุงสุราข้าวหอม',
+            toLine: 'ผู้อำนวยการสำนักเทคนิคงานสุรา',
+            introText: 'เนื่องด้วยสุราข้าวหอม “นิยมไทย” มียอดการบรรจุ ตามแผนการบรรจุของ Supply Chain ดังนั้นเพื่อให้ Enzyme เพียงพอต่อการใช้งาน จึงดำเนินการติดต่อประสานงานกับบริษัทผู้แทนจำหน่าย จำนวน 4 รายการ ดังนี้',
+            items: [
+              { lineNo: 1, label: `635743 EZ-GR (${dKg} kg.)`, qtyText: `จำนวน ${fmtNum(getLotOrderKg('GR-635743'))} kg.` },
+              { lineNo: 2, label: `369456 EZ -RI (${dKg} kg.)`, qtyText: `จำนวน ${fmtNum(getLotOrderKg('RI-369456'))} kg.` },
+              { lineNo: 3, label: `819319 EZ-HO (${dKg} kg.)`, qtyText: `จำนวน ${fmtNum(getLotOrderKg('HO-819319'))} kg.` },
+              { lineNo: 4, label: `329592 EZ-MA (${dKg} kg.)`, qtyText: `จำนวน ${fmtNum(getLotOrderKg('MA-329592'))} kg.` }
+            ],
+            bodyText: 'ทางบริษัทผู้แทนจำหน่ายให้รายละเอียดครบถ้วนแล้ว สามารถจัดส่ง Enzyme ได้ภายในระยะเวลา 6 weeks, 12 weeks เพื่อใช้ประกอบการพิจารณาเห็นชอบและแจ้งให้ทางโรงงานสุราบริษัท สุรากระทิงแดง (1988) จำกัด รับทราบ เพื่อพิจารณาสั่งซื้อตามความเหมาะสมต่อไป',
+            closingText: 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป',
+            signer1Name: '( นางสาวพัชรี นิปัทธหัตถพงศ์ )',
+            signer1Title: 'เจ้าหน้าที่ชำนาญการอาวุโสเทคนิค',
+            bottomToLine: 'กก.ผจก.กลุ่มบริษัทสุรากระทิงแดง',
+            bottomNote: 'เพื่อดำเนินการซื้อ Enzyme สำหรับผลิตสุรา “ข้าวหอม” นิยมไทย',
+            signer2Name: '(นายวิสิต บรรณเภสัช)',
+            signer2Title: 'ผู้อำนวยการสำนักเทคนิคการสุรา',
+            refLotId: refLotId || ''
+          };
+        }
+
+        function readPoMemoFromForm() {
+          return {
+            id: activeMemoId || uid('memo'),
+            headerTitle: document.getElementById('memoHeaderTitle').value.trim() || 'บันทึกข้อความ',
+            orgLeft: document.getElementById('memoOrgLeft').value.trim() || 'งานควบคุมการปรุงสุรา',
+            orgRight: document.getElementById('memoOrgRight').value.trim() || 'สำนักเทคนิคการสุรา',
+            docNo: document.getElementById('memoDocNo').value.trim() || 'ที่ -',
+            docDateText: document.getElementById('memoDocDate').value.trim() || formatThaiFullDateBE(todayISO()),
+            subject: document.getElementById('memoSubject').value.trim() || 'ขอซื้อ Flavour',
+            toLine: document.getElementById('memoTo').value.trim() || 'ผู้อำนวยการสำนักเทคนิคงานสุรา',
+            introText: document.getElementById('memoIntro').value,
+            items: activeMemoItems.map((it, idx) => ({ lineNo: idx + 1, label: it.label, qtyText: it.qtyText })),
+            bodyText: document.getElementById('memoBody').value,
+            closingText: document.getElementById('memoClosing').value,
+            signer1Name: document.getElementById('memoSigner1Name').value,
+            signer1Title: document.getElementById('memoSigner1Title').value,
+            bottomToLine: document.getElementById('memoBottomTo').value,
+            bottomNote: document.getElementById('memoBottomNote').value,
+            signer2Name: document.getElementById('memoSigner2Name').value,
+            signer2Title: document.getElementById('memoSigner2Title').value,
+            refLotId: activeMemoRefLotId || ''
+          };
+        }
+
+        function renderPoMemoPreview() {
+          const m = readPoMemoFromForm();
+          const rowsHtml = (m.items || []).map((it, idx) => `
+            <tr>
+              <td style="width:26px;">${idx + 1}.</td>
+              <td>${escapeHtml(it.label)}</td>
+              <td>${escapeHtml(it.qtyText)}</td>
+            </tr>
+          `).join('');
+          document.getElementById('poMemoA4Preview').innerHTML = `
+            <div class="pm-title">${escapeHtml(m.headerTitle)}</div>
+            <div class="pm-row-split">
+              <span>${escapeHtml(m.orgLeft)}</span>
+              <span>${escapeHtml(m.orgRight)}</span>
+            </div>
+            <div class="pm-row-split">
+              <span>${escapeHtml(m.docNo)}</span>
+              <span>${escapeHtml(m.docDateText)}</span>
+            </div>
+            <div class="pm-subject">
+              <span style="min-width:42px;">เรื่อง</span>
+              <span>${escapeHtml(m.subject)}</span>
+            </div>
+            <div class="pm-to">
+              <span style="min-width:42px;">เรียน</span>
+              <span>${escapeHtml(m.toLine)}</span>
+            </div>
+            <div class="pm-para">${escapeHtml(m.introText)}</div>
+            <table class="pm-items-table"><tbody>${rowsHtml}</tbody></table>
+            <div class="pm-para">${escapeHtml(m.bodyText)}</div>
+            <div class="pm-para">${escapeHtml(m.closingText)}</div>
+            <div class="pm-sig-right">
+              <div>${escapeHtml(m.signer1Name)}</div>
+              <div>${escapeHtml(m.signer1Title)}</div>
+            </div>
+            ${m.bottomToLine || m.bottomNote ? `
+              <div class="pm-bottom-route">
+                <div class="pm-bottom-route-row">
+                  <span style="min-width:42px;">เรียน</span>
+                  <span>${escapeHtml(m.bottomToLine)}</span>
+                </div>
+                ${m.bottomNote ? `<div class="pm-bottom-note">${escapeHtml(m.bottomNote)}</div>` : ''}
+              </div>
+            ` : ''}
+            ${m.signer2Name || m.signer2Title ? `
+              <div class="pm-sig-approver">
+                <div>${escapeHtml(m.signer2Name)}</div>
+                <div>${escapeHtml(m.signer2Title)}</div>
+              </div>
+            ` : ''}
+          `;
+        }
+
+        function renderPoMemoItemsEditor() {
+          const wrap = document.getElementById('memoItemsEditor');
+          wrap.innerHTML = activeMemoItems.map((it, idx) => `
+            <div class="memo-item-edit-row">
+              <span class="mono" style="text-align:center;font-weight:700;font-size:0.84rem;">${idx + 1}.</span>
+              <input class="input" style="min-height:36px;padding:4px 9px;font-size:0.84rem;" data-memo-item-label="${idx}" value="${escapeHtml(it.label)}" placeholder="รหัส / ชื่อรายการ" />
+              <input class="input" style="min-height:36px;padding:4px 9px;font-size:0.84rem;" data-memo-item-qty="${idx}" value="${escapeHtml(it.qtyText)}" placeholder="จำนวน ... kg." />
+              <button type="button" class="icon-btn" style="width:32px;height:32px;" data-memo-item-del="${idx}" aria-label="ลบรายการ" ${activeMemoItems.length <= 1 ? 'disabled' : ''}>×</button>
+            </div>
+          `).join('');
+          wrap.querySelectorAll('[data-memo-item-label]').forEach((inp) => {
+            inp.addEventListener('input', () => { activeMemoItems[Number(inp.dataset.memoItemLabel)].label = inp.value; renderPoMemoPreview(); });
+          });
+          wrap.querySelectorAll('[data-memo-item-qty]').forEach((inp) => {
+            inp.addEventListener('input', () => { activeMemoItems[Number(inp.dataset.memoItemQty)].qtyText = inp.value; renderPoMemoPreview(); });
+          });
+          wrap.querySelectorAll('[data-memo-item-del]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (activeMemoItems.length <= 1) return;
+              activeMemoItems.splice(Number(btn.dataset.memoItemDel), 1);
+              renderPoMemoItemsEditor();
+              renderPoMemoPreview();
+            });
+          });
+        }
+
+        function populatePoMemoForm(m) {
+          activeMemoId = m.id;
+          activeMemoRefLotId = m.refLotId || '';
+          activeMemoItems = (m.items || []).map((it, i) => ({ lineNo: i + 1, label: it.label || '', qtyText: it.qtyText || '' }));
+          if (!activeMemoItems.length) activeMemoItems = createDefaultPoMemo().items;
+          document.getElementById('memoHeaderTitle').value = m.headerTitle || 'บันทึกข้อความ';
+          document.getElementById('memoOrgLeft').value = m.orgLeft || '';
+          document.getElementById('memoOrgRight').value = m.orgRight || '';
+          document.getElementById('memoDocNo').value = m.docNo || '';
+          document.getElementById('memoDocDate').value = m.docDateText || '';
+          document.getElementById('memoSubject').value = m.subject || '';
+          document.getElementById('memoTo').value = m.toLine || '';
+          document.getElementById('memoIntro').value = m.introText || '';
+          document.getElementById('memoBody').value = m.bodyText || '';
+          document.getElementById('memoClosing').value = m.closingText || '';
+          document.getElementById('memoSigner1Name').value = m.signer1Name || '';
+          document.getElementById('memoSigner1Title').value = m.signer1Title || '';
+          document.getElementById('memoBottomTo').value = m.bottomToLine || '';
+          document.getElementById('memoBottomNote').value = m.bottomNote || '';
+          document.getElementById('memoSigner2Name').value = m.signer2Name || '';
+          document.getElementById('memoSigner2Title').value = m.signer2Title || '';
+          renderPoMemoItemsEditor();
+          renderPoMemoPreview();
+        }
+
+        function renderPoMemoHistorySelect() {
+          const sel = document.getElementById('poMemoHistorySelect');
+          if (!sel) return;
+          const list = state.poMemos || [];
+          sel.innerHTML = `<option value="">-- ฉบับใหม่ (ยังไม่บันทึก) --</option>` + list
+            .map((m) => `<option value="${escapeHtml(m.id)}" ${m.id === activeMemoId ? 'selected' : ''}>${escapeHtml(m.docNo)} · ${escapeHtml(m.docDateText)}</option>`)
+            .join('');
+        }
+
+        openPoMemoModal = function(memoObj = null, refLotId = '') {
+          const target = memoObj || createDefaultPoMemo(refLotId);
+          populatePoMemoForm(target);
+          renderPoMemoHistorySelect();
+          document.getElementById('poMemoModalBackdrop').classList.add('open');
+          playFeedback('tap');
+        };
+
+        closePoMemoModal = function() {
+          document.getElementById('poMemoModalBackdrop')?.classList.remove('open');
+          document.body.classList.remove('print-mode-memo');
+        };
+
+        ['memoHeaderTitle','memoOrgLeft','memoOrgRight','memoDocNo','memoDocDate','memoSubject','memoTo','memoIntro','memoBody','memoClosing','memoSigner1Name','memoSigner1Title','memoBottomTo','memoBottomNote','memoSigner2Name','memoSigner2Title'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', renderPoMemoPreview);
+        });
+        document.getElementById('btnOpenPoMemoDash')?.addEventListener('click', () => openPoMemoModal());
+        document.getElementById('btnOpenPoMemoLots')?.addEventListener('click', () => openPoMemoModal());
+        document.getElementById('btnClosePoMemo')?.addEventListener('click', closePoMemoModal);
+        document.getElementById('poMemoModalBackdrop')?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closePoMemoModal();
+        });
+        document.getElementById('btnNewPoMemo')?.addEventListener('click', () => {
+          populatePoMemoForm(createDefaultPoMemo());
+          renderPoMemoHistorySelect();
+          playFeedback('tap');
+        });
+        document.getElementById('btnAddMemoItem')?.addEventListener('click', () => {
+          if (activeMemoItems.length >= 10) return;
+          activeMemoItems.push({ lineNo: activeMemoItems.length + 1, label: '', qtyText: 'จำนวน 0 kg.' });
+          renderPoMemoItemsEditor();
+          renderPoMemoPreview();
+        });
+        document.getElementById('poMemoHistorySelect')?.addEventListener('change', (e) => {
+          const found = (state.poMemos || []).find((x) => x.id === e.target.value);
+          if (found) populatePoMemoForm(found);
+          else populatePoMemoForm(createDefaultPoMemo());
+        });
+        document.getElementById('btnSavePoMemo')?.addEventListener('click', () => {
+          const m = readPoMemoFromForm();
+          const idx = state.poMemos.findIndex((x) => x.id === m.id);
+          if (idx >= 0) state.poMemos[idx] = m;
+          else state.poMemos.unshift(m);
+          persist('write', 1);
+          renderPoMemoHistorySelect();
+          playFeedback('success');
+          showToast('บันทึกข้อความขอซื้อสำเร็จ', `${m.docNo} (${m.docDateText}) ถูกจัดเก็บแล้ว`, 'success');
+        });
+        document.getElementById('btnExportPoMemoPdf')?.addEventListener('click', async () => {
+          renderPoMemoPreview();
+          const m = readPoMemoFromForm();
+          const safeDoc = (m.docNo || todayISO()).replace(/[^0-9A-Za-zก-๙_-]+/g, '-');
+          const filename = `PO-Memo-${safeDoc}.pdf`;
+          if (window.html2pdf) {
+            showToast('กำลังสร้าง PDF บันทึกข้อความ (A4)', 'กรุณารอสักครู่...', 'info');
+            try {
+              const sheet = document.getElementById('poMemoA4Preview');
+              await window.html2pdf().set({
+                margin: [0, 0, 0, 0],
+                filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+              }).from(sheet).save();
+              playFeedback('success');
+              showToast('ส่งออก PDF บันทึกข้อความสำเร็จ', `บันทึกไฟล์ ${filename} เรียบร้อย`, 'success');
+            } catch (err) {
+              console.warn('PO Memo html2pdf fallback:', err);
+              document.getElementById('btnPrintPoMemo').click();
+            }
+          } else {
+            document.getElementById('btnPrintPoMemo').click();
+          }
+        });
+        document.getElementById('btnPrintPoMemo')?.addEventListener('click', () => {
+          renderPoMemoPreview();
+          document.body.classList.add('print-mode-memo');
+          playFeedback('tap');
+          window.print();
+          setTimeout(() => document.body.classList.remove('print-mode-memo'), 800);
+        });
         document.getElementById('calPrevBtn').addEventListener('click', () => {
           calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
           playFeedback('tap'); renderCalendar();
@@ -7209,12 +7975,14 @@
             await Cloud.clearAllCollections();
           }
           state.isDemo = false;
+          state.explicitDemo = false;
           state.emptySetBReady = 0;
           state.lots = [];
           state.blends = [];
           state.packagingReturns = [];
           state.samples = [];
           state.notifications = [];
+          state.poMemos = [];
           persist(); renderAll(); playFeedback('success');
           showToast('ล้างข้อมูลเรียบร้อย', 'ระบบพร้อมสำหรับการบันทึกข้อมูลโรงงานจริงแล้ว', 'success');
         });

@@ -164,6 +164,34 @@ rules_version = '2';
 //   - updatedAt: timestamp | ISO string (optional)
 //   - updatedBy: string (optional, 1..128 chars)
 //
+// Collection: po_memos
+// Document ID: {memoId}
+// Fields:
+//   - id: string (optional, immutable, 1..80 chars)
+//   - headerTitle: string (required, 1..120 chars)
+//   - orgLeft: string (required, 1..160 chars)
+//   - orgRight: string (required, 1..160 chars)
+//   - docNo: string (required, 1..80 chars)
+//   - docDateText: string (required, 1..80 chars)
+//   - subject: string (required, 1..200 chars)
+//   - toLine: string (required, 1..200 chars)
+//   - introText: string (required, 1..1500 chars)
+//   - items: list (required, 1..10 maps of { lineNo: int 1..20, label: string 1..160, qtyText: string 1..80 })
+//   - bodyText: string (required, 1..1500 chars)
+//   - closingText: string (required, 1..400 chars)
+//   - signer1Name: string (required, 1..160 chars)
+//   - signer1Title: string (required, 1..160 chars)
+//   - bottomToLine: string (optional, 0..200 chars)
+//   - bottomNote: string (optional, 0..400 chars)
+//   - signer2Name: string (optional, 0..160 chars)
+//   - signer2Title: string (optional, 0..160 chars)
+//   - refLotId: string (optional, 0..80 chars)
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - updatedAt: timestamp | ISO string (optional)
+//   - createdBy: string (optional, immutable, 1..120 chars)
+//   - createdByUid: string (optional, immutable, must equal request.auth.uid on create)
+//   - updatedBy: string (optional, 1..120 chars)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -662,6 +690,67 @@ service cloud.firestore {
                request.resource.data.bytesApprox >= resource.data.bytesApprox));
     }
 
+    // 9. Official Purchase Order Memos Validator (Deep inspection for all items up to max 10)
+    function isValidPoMemoItem(item) {
+      return item is map &&
+        item.keys().hasOnly(['lineNo', 'label', 'qtyText']) &&
+        item.keys().hasAll(['lineNo', 'label', 'qtyText']) &&
+        item.lineNo is int && item.lineNo >= 1 && item.lineNo <= 20 &&
+        isNonEmptyStr(item.label, 160) &&
+        isNonEmptyStr(item.qtyText, 80);
+    }
+
+    function isValidPoMemoItemsList(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 10 &&
+        (items.size() <= 0 || isValidPoMemoItem(items[0])) &&
+        (items.size() <= 1 || isValidPoMemoItem(items[1])) &&
+        (items.size() <= 2 || isValidPoMemoItem(items[2])) &&
+        (items.size() <= 3 || isValidPoMemoItem(items[3])) &&
+        (items.size() <= 4 || isValidPoMemoItem(items[4])) &&
+        (items.size() <= 5 || isValidPoMemoItem(items[5])) &&
+        (items.size() <= 6 || isValidPoMemoItem(items[6])) &&
+        (items.size() <= 7 || isValidPoMemoItem(items[7])) &&
+        (items.size() <= 8 || isValidPoMemoItem(items[8])) &&
+        (items.size() <= 9 || isValidPoMemoItem(items[9]));
+    }
+
+    function isValidPoMemo(data) {
+      return hasOnlyAllowedFields(data, [
+          'id', 'headerTitle', 'orgLeft', 'orgRight', 'docNo', 'docDateText',
+          'subject', 'toLine', 'introText', 'items', 'bodyText', 'closingText',
+          'signer1Name', 'signer1Title', 'bottomToLine', 'bottomNote',
+          'signer2Name', 'signer2Title', 'refLotId',
+          'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
+        ]) &&
+        hasRequiredFields(data, [
+          'headerTitle', 'orgLeft', 'orgRight', 'docNo', 'docDateText',
+          'subject', 'toLine', 'introText', 'items', 'bodyText', 'closingText',
+          'signer1Name', 'signer1Title'
+        ]) &&
+        isValidOptStr(data, 'id', 1, 80) &&
+        isNonEmptyStr(data.headerTitle, 120) &&
+        isNonEmptyStr(data.orgLeft, 160) &&
+        isNonEmptyStr(data.orgRight, 160) &&
+        isNonEmptyStr(data.docNo, 80) &&
+        isNonEmptyStr(data.docDateText, 80) &&
+        isNonEmptyStr(data.subject, 200) &&
+        isNonEmptyStr(data.toLine, 200) &&
+        isNonEmptyStr(data.introText, 1500) &&
+        isValidPoMemoItemsList(data.items) &&
+        isNonEmptyStr(data.bodyText, 1500) &&
+        isNonEmptyStr(data.closingText, 400) &&
+        isNonEmptyStr(data.signer1Name, 160) &&
+        isNonEmptyStr(data.signer1Title, 160) &&
+        isValidOptStr(data, 'bottomToLine', 0, 200) &&
+        isValidOptStr(data, 'bottomNote', 0, 400) &&
+        isValidOptStr(data, 'signer2Name', 0, 160) &&
+        isValidOptStr(data, 'signer2Title', 0, 160) &&
+        isValidOptStr(data, 'refLotId', 0, 80) &&
+        isValidAuditMetadata(data);
+    }
+
     // ===============================================================
     // Collection Match Rules
     // ===============================================================
@@ -795,7 +884,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 9. Explicit Default Deny Fallback (Blocks all unmatched paths & subcollections)
+    // 9. Official Editable Purchase Order Memos ("บันทึกข้อความขอซื้อ Enzyme / Flavour")
+    match /po_memos/{memoId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin() &&
+        uidUnchanged() &&
+        isValidPoMemo(request.resource.data);
+      allow update: if isStaffOrAdmin() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        isValidPoMemo(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 10. Explicit Default Deny Fallback (Blocks all unmatched paths & subcollections)
     match /{document=**} {
       allow read, write: if false;
     }
