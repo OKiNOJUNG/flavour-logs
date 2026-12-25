@@ -2508,9 +2508,181 @@
       align-items: end;
     }
     .lot-item-grid .field-span-2 { grid-column: span 2; }
+    .exp-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .exp-preset-group {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .exp-preset-btn {
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--surface-glass-strong);
+      color: var(--accent);
+      cursor: pointer;
+      line-height: 1.35;
+      transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+    .exp-preset-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    /* Cloud Sync Status Pill (Topbar, Sidebar, Mobile & Per-Row) */
+    .cloud-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--surface-glass-strong);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+    }
+    .cloud-sync-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .cloud-sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--ink-muted);
+    }
+    .cloud-sync-pill.is-synced { border-color: rgba(6, 95, 70, 0.28); color: var(--sem-success); background: var(--sem-success-bg); }
+    .cloud-sync-pill.is-synced .cloud-sync-dot { background: var(--sem-success); }
+    .cloud-sync-pill.is-syncing { border-color: rgba(3, 96, 148, 0.3); color: var(--accent); background: var(--sem-info-bg); }
+    .cloud-sync-pill.is-syncing .cloud-sync-dot { background: var(--accent); animation: syncPulse 1s ease-in-out infinite; }
+    .cloud-sync-pill.is-pending, .cloud-sync-pill.is-demo { border-color: rgba(180, 83, 9, 0.3); color: var(--sem-warn); background: var(--sem-warn-bg); }
+    .cloud-sync-pill.is-pending .cloud-sync-dot, .cloud-sync-pill.is-demo .cloud-sync-dot { background: var(--sem-warn); }
+    .cloud-sync-pill.is-error { border-color: rgba(185, 28, 28, 0.35); color: var(--sem-danger); background: var(--sem-danger-bg); }
+    .cloud-sync-pill.is-error .cloud-sync-dot { background: var(--sem-danger); }
+    .cloud-sync-pill.is-offline { color: var(--ink-secondary); }
+    .cloud-sync-pill.is-offline .cloud-sync-dot { background: var(--ink-muted); }
+    @keyframes syncPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+    @media (max-width: 560px) {
+      .cloud-sync-pill .cloud-sync-time { display: none; }
+      .cloud-sync-pill { padding: 4px 9px; font-size: 0.74rem; }
+    }
+    .sync-doc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .sync-doc-pill.is-ok { background: var(--sem-success-bg); color: var(--sem-success); }
+    .sync-doc-pill.is-wait { background: var(--sem-info-bg); color: var(--accent); }
+    .sync-doc-pill.is-local { background: var(--sem-warn-bg); color: var(--sem-warn); }
+    .sync-doc-pill.is-err { background: var(--sem-danger-bg); color: var(--sem-danger); cursor: pointer; }
+    .sync-doc-pill.is-demo { background: var(--surface-well); color: var(--ink-muted); }
     @media (max-width: 960px) {
       .lot-item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lot-item-grid .field-span-2 { grid-column: span 2; }
+    .exp-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .exp-preset-group {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .exp-preset-btn {
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--surface-glass-strong);
+      color: var(--accent);
+      cursor: pointer;
+      line-height: 1.35;
+      transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+    .exp-preset-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    /* Cloud Sync Status Pill (Topbar, Sidebar, Mobile & Per-Row) */
+    .cloud-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--surface-glass-strong);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+    }
+    .cloud-sync-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .cloud-sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--ink-muted);
+    }
+    .cloud-sync-pill.is-synced { border-color: rgba(6, 95, 70, 0.28); color: var(--sem-success); background: var(--sem-success-bg); }
+    .cloud-sync-pill.is-synced .cloud-sync-dot { background: var(--sem-success); }
+    .cloud-sync-pill.is-syncing { border-color: rgba(3, 96, 148, 0.3); color: var(--accent); background: var(--sem-info-bg); }
+    .cloud-sync-pill.is-syncing .cloud-sync-dot { background: var(--accent); animation: syncPulse 1s ease-in-out infinite; }
+    .cloud-sync-pill.is-pending, .cloud-sync-pill.is-demo { border-color: rgba(180, 83, 9, 0.3); color: var(--sem-warn); background: var(--sem-warn-bg); }
+    .cloud-sync-pill.is-pending .cloud-sync-dot, .cloud-sync-pill.is-demo .cloud-sync-dot { background: var(--sem-warn); }
+    .cloud-sync-pill.is-error { border-color: rgba(185, 28, 28, 0.35); color: var(--sem-danger); background: var(--sem-danger-bg); }
+    .cloud-sync-pill.is-error .cloud-sync-dot { background: var(--sem-danger); }
+    .cloud-sync-pill.is-offline { color: var(--ink-secondary); }
+    .cloud-sync-pill.is-offline .cloud-sync-dot { background: var(--ink-muted); }
+    @keyframes syncPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+    @media (max-width: 560px) {
+      .cloud-sync-pill .cloud-sync-time { display: none; }
+      .cloud-sync-pill { padding: 4px 9px; font-size: 0.74rem; }
+    }
+    .sync-doc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .sync-doc-pill.is-ok { background: var(--sem-success-bg); color: var(--sem-success); }
+    .sync-doc-pill.is-wait { background: var(--sem-info-bg); color: var(--accent); }
+    .sync-doc-pill.is-local { background: var(--sem-warn-bg); color: var(--sem-warn); }
+    .sync-doc-pill.is-err { background: var(--sem-danger-bg); color: var(--sem-danger); cursor: pointer; }
+    .sync-doc-pill.is-demo { background: var(--surface-well); color: var(--ink-muted); }
     }
     @media (max-width: 560px) {
       .lot-item-grid { grid-template-columns: minmax(0, 1fr); }
@@ -3376,6 +3548,13 @@
           </span>
           <button type="button" id="btnSidebarLogout" class="btn btn-glass btn-sm" style="min-height:30px;padding:0 10px;font-size:0.76rem;">ออก</button>
         </div>
+        <button type="button" class="engine-chip" id="sidebarCloudChip" style="width:100%;justify-content:space-between;cursor:pointer;font-family:inherit;text-align:left;" title="คลิกเพื่อตรวจสอบสถานะฐานข้อมูล Cloud หรือซิงก์ทันที">
+          <span style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span class="cloud-sync-dot" id="sidebarCloudDot"></span>
+            <span id="sidebarCloudText" style="font-size:0.77rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">กำลังตรวจสอบ Cloud...</span>
+          </span>
+          <span id="sidebarCloudBadge" class="badge badge-neutral" style="padding:1px 7px;font-size:0.7rem;">ซิงก์</span>
+        </button>
         <div class="engine-chip" id="wasmStatusCard" data-admin-only="true" title="โหมดประมวลผล WebAssembly และแหล่งเก็บข้อมูล (แสดงเฉพาะ Admin)">
           <span style="display:flex;align-items:center;gap:7px;">
             <span class="status-dot" id="wasmDot"></span>
@@ -3409,6 +3588,11 @@
         </button>
 
         <div class="topbar-actions">
+          <button type="button" id="btnCloudSyncPill" class="cloud-sync-pill is-offline" title="สถานะการบันทึกข้อมูลขึ้นฐานข้อมูล Firebase Cloud — คลิกเพื่อดูรายละเอียดหรือซิงก์ทันที" aria-live="polite">
+            <span class="cloud-sync-dot" id="topbarCloudDot"></span>
+            <span id="topbarCloudLabel">กำลังเชื่อมต่อ...</span>
+          </button>
+
           <button type="button" id="btnQuickBlend" class="btn btn-primary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             <span class="btn-label-hide-sm">ปรุงหัวเชื้อ</span>
@@ -3439,8 +3623,11 @@
       <main id="mainContent" class="content">
         <!-- Honest Synthetic Demo Banner -->
         <div id="demoBanner" class="demo-strip" role="note">
-          <span><strong>โหมดข้อมูลสาธิต (Synthetic Demo Data):</strong> แสดงข้อมูลจำลองรอบจัดซื้อและสต๊อกจริงเพื่อทดสอบระบบ คุณสามารถล้างข้อมูลเริ่มต้นได้ในเมนูตั้งค่า</span>
-          <button type="button" class="btn btn-glass btn-sm" id="btnDismissDemo">ซ่อนแถบนี้</button>
+          <span><strong>โหมดข้อมูลสาธิต (Local เท่านั้น — ไม่ทับข้อมูลจริงบน Cloud):</strong> กำลังแสดงข้อมูลจำลองเพื่อทดสอบฟังก์ชันต่างๆ</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExitDemoToCloud">กลับสู่ข้อมูลจริงบน Cloud</button>
+            <button type="button" class="btn btn-glass btn-sm" id="btnDismissDemo">ซ่อนแถบนี้</button>
+          </div>
         </div>
 
         <!-- ==================== VIEW 1: DASHBOARD ==================== -->
@@ -4494,6 +4681,10 @@
             </div>
 
             <div class="profile-menu-list">
+              <button type="button" class="profile-menu-item" id="btnProfileCloudSync">
+                <span>สถานะฐานข้อมูล Firebase Cloud (แตะเพื่อซิงก์/ตรวจสอบ)</span>
+                <span id="profileSyncVal" class="badge badge-neutral">กำลังตรวจสอบ...</span>
+              </button>
               <button type="button" class="profile-menu-item" id="btnProfileAdmin" data-goto="settings" data-admin-only="true">
                 <span>ศูนย์ควบคุม Admin (สูตรผสม &amp; โควตา Firebase)</span>
                 <span class="badge badge-warn">Admin</span>
@@ -5059,6 +5250,16 @@
           this.fsMod = null;
           this.authMod = null;
           this.systemDocExists = false;
+          this.syncStatus = 'offline'; // 'offline' | 'connecting' | 'syncing' | 'synced' | 'pending' | 'error' | 'demo'
+          this.lastSyncedAt = null;
+          this.lastError = '';
+          this.lastAuthError = '';
+          this.realtimeActive = false;
+          this._syncInFlight = false;
+          this._syncQueued = false;
+          this._applyingRemote = false;
+          this._unsubs = [];
+          this._remoteRenderTimer = null;
           this.knownIds = {
             lots: new Set(),
             blends: new Set(),
@@ -5067,6 +5268,17 @@
             notifications: new Set(),
             po_memos: new Set()
           };
+          this.syncedHashes = {
+            lots: new Map(),
+            blends: new Map(),
+            packaging_returns: new Map(),
+            samples: new Map(),
+            notifications: new Map(),
+            po_memos: new Map(),
+            recipes: '',
+            system: ''
+          };
+          this.failedDocs = new Map();
           this.knownClearedNotifs = new Set();
           this.quotaHighWater = { date: '', reads: 0, writes: 0, deletes: 0, bytesApprox: 0 };
         }
@@ -5077,10 +5289,36 @@
           if (!cfg || !cfg.apiKey || !cfg.projectId || String(cfg.apiKey).startsWith('REPLACE_')) return null;
           return cfg;
         }
+        isLiveAuthenticated() {
+          return Boolean(this.connected && this.db && this.auth?.currentUser);
+        }
+        clearTracking() {
+          Object.values(this.knownIds).forEach((s) => s.clear());
+          Object.keys(this.syncedHashes).forEach((k) => {
+            if (this.syncedHashes[k] instanceof Map) this.syncedHashes[k].clear();
+            else this.syncedHashes[k] = '';
+          });
+          this.failedDocs.clear();
+          this.knownClearedNotifs.clear();
+        }
+        stopRealtimeListeners() {
+          this._unsubs.forEach((u) => { try { u(); } catch (_) {} });
+          this._unsubs = [];
+          this.realtimeActive = false;
+        }
         async connect() {
           const cfg = this.getActiveConfig();
-          if (!cfg) { this.connected = false; return false; }
+          if (!cfg) {
+            this.connected = false;
+            this.syncStatus = 'offline';
+            this.lastError = 'ยังไม่ได้ตั้งค่า Firebase Config';
+            renderSyncStatusUI();
+            return false;
+          }
+          if (this.connected && this.db && this.auth) return true;
           try {
+            this.syncStatus = 'connecting';
+            renderSyncStatusUI();
             const [appMod, authMod, fsMod] = await Promise.all([
               import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
               import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js'),
@@ -5095,25 +5333,224 @@
               await this.auth.authStateReady();
             }
             this.connected = true;
+            if (!this.auth.currentUser) {
+              this.syncStatus = 'offline';
+            }
+            renderSyncStatusUI();
             return true;
           } catch (err) {
             console.warn('Firebase SDK offline fallback:', err);
             this.connected = false;
+            this.syncStatus = 'offline';
+            this.lastError = err?.message || 'เชื่อมต่อ Firebase SDK ไม่สำเร็จ';
+            renderSyncStatusUI();
             return false;
           }
         }
         async signIn(username, password) {
+          this.lastAuthError = '';
+          if (!this.getActiveConfig()) await loadRuntimeFirebaseConfig();
           if (!this.connected) await this.connect();
-          if (!this.connected || !this.authMod) return null;
+          if (!this.connected || !this.authMod) {
+            this.lastAuthError = this.lastError || 'ยังไม่มีการตั้งค่า Firebase Config';
+            return null;
+          }
           const email = username.includes('@') ? username : `${username}@flavourlogs.local`;
-          const cred = await this.authMod.signInWithEmailAndPassword(this.auth, email, password);
-          trackQuota('read', 1, 512);
-          const userSnap = await this.fsMod.getDoc(this.fsMod.doc(this.db, 'users', cred.user.uid));
-          const role = userSnap.exists() ? (userSnap.data().role || 'staff') : (username === 'admin' ? 'admin' : 'staff');
-          return { username, role, uid: cred.user.uid, mode: 'Firebase Auth' };
+          try {
+            const cred = await this.authMod.signInWithEmailAndPassword(this.auth, email, password);
+            trackQuota('read', 1, 512);
+            let role = username === 'admin' ? 'admin' : 'staff';
+            try {
+              const userSnap = await this.fsMod.getDoc(this.fsMod.doc(this.db, 'users', cred.user.uid));
+              if (userSnap.exists() && userSnap.data()?.role) role = userSnap.data().role;
+            } catch (roleErr) {
+              console.warn('User profile read fallback:', roleErr);
+            }
+            return { username, role, uid: cred.user.uid, email: cred.user.email || email, mode: 'Firebase Auth' };
+          } catch (err) {
+            this.lastAuthError = `${err?.code || 'auth-error'}: ${err?.message || 'เข้าสู่ระบบ Firebase ไม่สำเร็จ'}`;
+            throw err;
+          }
         }
-        async pullFromCloud() {
-          if (!this.connected || !this.db || !this.auth?.currentUser) return false;
+        buildLotPayload(l, actor) {
+          const dates = getLotSummaryDates(l);
+          return {
+            lotNo: String(l.lotNo || '').slice(0, 80),
+            poNo: String(l.poNo || '').slice(0, 80),
+            stage: Math.max(1, Math.min(6, Math.round(Number(l.stage || 1)))),
+            deliveryDate: String(dates.deliveryDate || '').slice(0, 10),
+            mfgDate: String(dates.mfgDate || '').slice(0, 10),
+            expDate: String(dates.expDate || '').slice(0, 10),
+            note: String(l.note || '').slice(0, 500),
+            items: (l.items || []).slice(0, 20).map((it) => ({
+              sku: String(it.sku || '').slice(0, 60),
+              matNo: String(it.matNo || '').slice(0, 80),
+              batchNo: String(it.batchNo || '').slice(0, 80),
+              initialKg: Math.max(0, Math.min(100000, Number(it.initialKg || 0))),
+              remainingKg: Math.max(0, Math.min(100000, Number(it.remainingKg || 0))),
+              deliveryDate: String(it.deliveryDate || '').slice(0, 10),
+              mfgDate: String(it.mfgDate || '').slice(0, 10),
+              expDate: String(it.expDate || '').slice(0, 10)
+            })),
+            statusHistory: ensureLotHistory(l).slice(-20).map((h) => ({
+              stage: Math.max(1, Math.min(6, Math.round(Number(h.stage || 1)))),
+              at: String(h.at || new Date().toISOString()).slice(0, 40),
+              by: String(h.by || actor).slice(0, 120),
+              note: String(h.note || '').slice(0, 300)
+            }))
+          };
+        }
+        buildBlendPayload(b) {
+          return {
+            date: b.date,
+            refNo: String(b.refNo || '').slice(0, 80),
+            setA: Math.max(0, Math.round(Number(b.setA || 0))),
+            setB: Math.max(0, Math.round(Number(b.setB || 0))),
+            usedEmptySetB: Math.max(0, Math.round(Number(b.usedEmptySetB || 0))),
+            operator: String(b.operator || '').slice(0, 120),
+            note: String(b.note || '').slice(0, 500),
+            used: b.used || {},
+            ...(b.stdUsed ? { stdUsed: b.stdUsed } : {}),
+            ...(b.stockBeforeKg ? { stockBeforeKg: b.stockBeforeKg } : {}),
+            ...(b.measuredRemKg ? { measuredRemKg: b.measuredRemKg } : {}),
+            ...(b.varianceKg ? { varianceKg: b.varianceKg } : {}),
+            ...(b.variancePct ? { variancePct: b.variancePct } : {}),
+            allocations: (b.allocations || []).slice(0, 20).map((x) => String(x).slice(0, 120)).filter(Boolean),
+            deductionDetails: (b.deductionDetails || []).slice(0, 20).map((d) => ({
+              lotId: String(d.lotId || '').slice(0, 80),
+              sku: String(d.sku || '').slice(0, 60),
+              takeKg: Math.max(0, Number(d.takeKg || 0))
+            }))
+          };
+        }
+        buildPkgPayload(r) {
+          return {
+            date: r.date,
+            docNo: String(r.docNo || '').slice(0, 80),
+            sets: Math.max(1, Math.min(10000, Math.round(Number(r.sets || 1)))),
+            condition: String(r.condition || 'พร้อมผสมส่งต่อ').slice(0, 80),
+            note: String(r.note || '').slice(0, 500)
+          };
+        }
+        buildSamplePayload(sm) {
+          return {
+            lotId: String(sm.lotId || '').slice(0, 80),
+            lotNo: String(sm.lotNo || '').slice(0, 80),
+            poNo: String(sm.poNo || '').slice(0, 80),
+            matNo: String(sm.matNo || '').slice(0, 80),
+            deliveryDate: String(sm.deliveryDate || '').slice(0, 10),
+            mfgDate: String(sm.mfgDate || '').slice(0, 10),
+            expDate: String(sm.expDate || '').slice(0, 10),
+            sku: String(sm.sku || '').slice(0, 60),
+            batchNo: String(sm.batchNo || '').slice(0, 80),
+            date: sm.date,
+            volume: String(sm.volume || '').slice(0, 120),
+            location: String(sm.location || '').slice(0, 160),
+            qc: String(sm.qc || 'ผ่านมาตรฐาน').slice(0, 80),
+            collector: String(sm.collector || '').slice(0, 120),
+            note: String(sm.note || '').slice(0, 500)
+          };
+        }
+        buildMemoPayload(m, currentState) {
+          const firstFlv = getFlavours()[0] || DEFAULT_FLAVOURS[0];
+          const safeItems = (m.items && m.items.length ? m.items : [{ lineNo: 1, label: `${firstFlv.name} (${currentState.config?.drumKg || 25} kg.)`, qtyText: `จำนวน ${fmtNum(firstFlv.lotKg)} kg.` }])
+            .slice(0, 20)
+            .map((it, idx) => ({
+              lineNo: Math.max(1, Math.min(20, Math.round(Number(it.lineNo || idx + 1)))),
+              label: String(it.label || '-').slice(0, 160),
+              qtyText: String(it.qtyText || '-').slice(0, 80)
+            }));
+          return {
+            headerTitle: String(m.headerTitle || 'บันทึกข้อความ').slice(0, 120),
+            orgLeft: String(m.orgLeft || 'งานควบคุมการปรุงสุรา').slice(0, 160),
+            orgRight: String(m.orgRight || 'สำนักเทคนิคการสุรา').slice(0, 160),
+            docNo: String(m.docNo || 'ที่ -').slice(0, 80),
+            docDateText: String(m.docDateText || formatThaiDate(todayISO())).slice(0, 80),
+            subject: String(m.subject || 'ขอซื้อ Flavour').slice(0, 200),
+            toLine: String(m.toLine || 'ผู้อำนวยการสำนักเทคนิคงานสุรา').slice(0, 200),
+            introText: String(m.introText || '-').slice(0, 1500),
+            items: safeItems,
+            bodyText: String(m.bodyText || '-').slice(0, 1500),
+            closingText: String(m.closingText || 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป').slice(0, 400),
+            signer1Name: String(m.signer1Name || '-').slice(0, 160),
+            signer1Title: String(m.signer1Title || '-').slice(0, 160),
+            showSignature: Boolean(m.showSignature !== false),
+            bottomToLine: String(m.bottomToLine || '').slice(0, 200),
+            bottomNote: String(m.bottomNote || '').slice(0, 400),
+            signer2Name: String(m.signer2Name || '').slice(0, 160),
+            signer2Title: String(m.signer2Title || '').slice(0, 160),
+            refLotId: String(m.refLotId || '').slice(0, 80)
+          };
+        }
+        snapshotHash(col, item) {
+          const actor = item?.updatedBy || item?.createdBy || currentUser?.username || 'staff';
+          if (col === 'lots') return JSON.stringify(this.buildLotPayload(item, actor));
+          if (col === 'blends') return JSON.stringify(this.buildBlendPayload(item));
+          if (col === 'packaging_returns') return JSON.stringify(this.buildPkgPayload(item));
+          if (col === 'samples') return JSON.stringify(this.buildSamplePayload(item));
+          if (col === 'po_memos') return JSON.stringify(this.buildMemoPayload(item, state));
+          if (col === 'notifications') return JSON.stringify({ title: item.title, detail: item.detail || '', cleared: Boolean(item.cleared) });
+          return '';
+        }
+        isRecordSynced(col, item) {
+          if (!item || !item.id) return false;
+          if (!this.knownIds[col]?.has(item.id)) return false;
+          const prevHash = this.syncedHashes[col]?.get(item.id);
+          if (!prevHash) return true;
+          return prevHash === this.snapshotHash(col, item);
+        }
+        getRecordSyncBadge(col, item) {
+          if (!item || !item.id) return '';
+          if (state.isDemo) {
+            return `<span class="sync-doc-pill is-demo" title="โหมดข้อมูลสาธิต (แสดงเฉพาะเครื่องนี้ ไม่บันทึกทับ Cloud)">สาธิต</span>`;
+          }
+          const key = `${col}/${item.id}`;
+          if (this.failedDocs.has(key)) {
+            return `<span class="sync-doc-pill is-err" data-retry-sync="1" title="บันทึกขึ้น Cloud ไม่สำเร็จ: ${escapeHtml(this.failedDocs.get(key))}">ซิงก์ไม่ผ่าน</span>`;
+          }
+          if (this.isRecordSynced(col, item)) {
+            return `<span class="sync-doc-pill is-ok" title="บันทึกขึ้นฐานข้อมูล Firebase Cloud เรียบร้อยแล้ว">Cloud แล้ว</span>`;
+          }
+          if (this.isLiveAuthenticated()) {
+            return `<span class="sync-doc-pill is-wait" title="กำลังส่งข้อมูลขึ้นฐานข้อมูล Firebase Cloud">กำลังซิงก์...</span>`;
+          }
+          return `<span class="sync-doc-pill is-local" title="บันทึกไว้เฉพาะในเครื่องนี้ ยังไม่ได้เชื่อมต่อ Firebase Cloud">เฉพาะเครื่อง</span>`;
+        }
+        getUnsyncedCount() {
+          if (state.isDemo) return 0;
+          let count = 0;
+          const mapCols = [
+            ['lots', state.lots || []],
+            ['blends', state.blends || []],
+            ['packaging_returns', state.packagingReturns || []],
+            ['samples', state.samples || []],
+            ['po_memos', state.poMemos || []]
+          ];
+          mapCols.forEach(([col, arr]) => {
+            arr.forEach((it) => { if (!this.isRecordSynced(col, it)) count++; });
+          });
+          return count;
+        }
+        applyRemoteCollection(col, stateKey, docs) {
+          const remoteList = docs.map((d) => ({ id: d.id, ...d.data() }));
+          const remoteIds = new Set(remoteList.map((x) => x.id));
+          // Preserve strictly local offline-created records not yet in Cloud so offline work is never lost
+          const localOnly = (!state.isDemo && Array.isArray(state[stateKey]))
+            ? state[stateKey].filter((x) => x && x._offlineUnsynced && !remoteIds.has(x.id))
+            : [];
+          this.knownIds[col] = new Set(remoteIds);
+          this.syncedHashes[col] = new Map();
+          remoteList.forEach((item) => {
+            this.syncedHashes[col].set(item.id, this.snapshotHash(col, item));
+            this.failedDocs.delete(`${col}/${item.id}`);
+          });
+          if (col === 'notifications') {
+            this.knownClearedNotifs = new Set(remoteList.filter((n) => Boolean(n.cleared)).map((n) => n.id));
+          }
+          state[stateKey] = [...localOnly, ...remoteList];
+        }
+        async pullFromCloud(forceExitDemo = false) {
+          if (!this.isLiveAuthenticated()) return false;
           try {
             const { doc, getDoc, collection, getDocs } = this.fsMod;
             const dayKey = todayISO();
@@ -5132,15 +5569,6 @@
             trackQuota('read', Math.max(9, readCount), 640);
 
             this.systemDocExists = sysSnap.exists();
-            this.knownIds.lots = new Set(lotsSnap.docs.map((d) => d.id));
-            this.knownIds.blends = new Set(blendsSnap.docs.map((d) => d.id));
-            this.knownIds.packaging_returns = new Set(pkgSnap.docs.map((d) => d.id));
-            this.knownIds.samples = new Set(sampSnap.docs.map((d) => d.id));
-            this.knownIds.notifications = new Set(notifSnap.docs.map((d) => d.id));
-            this.knownIds.po_memos = new Set(memoSnap.docs.map((d) => d.id));
-            this.knownClearedNotifs = new Set(
-              notifSnap.docs.filter((d) => Boolean(d.data()?.cleared)).map((d) => d.id)
-            );
             if (qSnap && qSnap.exists()) {
               const qd = qSnap.data();
               this.quotaHighWater = {
@@ -5152,8 +5580,127 @@
               };
             }
 
-            if (recSnap.exists()) {
-              const r = recSnap.data();
+            this._applyingRemote = true;
+            try {
+              if (recSnap.exists()) {
+                const r = recSnap.data();
+                if (Array.isArray(r.flavours) && r.flavours.length) state.config.flavours = r.flavours;
+                if (r.ratesA) state.config.ratesA = r.ratesA;
+                if (r.ratesB) state.config.ratesB = r.ratesB;
+                if (r.lotOrderKg) state.config.lotOrderKg = r.lotOrderKg;
+                if (r.leadTimeDays) state.config.leadTimeDays = r.leadTimeDays;
+                if (typeof r.lowStockPairs === 'number') state.config.lowStockPairs = r.lowStockPairs;
+                if (r.drumKg) state.config.drumKg = r.drumKg;
+                if (r.setsPerBox) state.config.setsPerBox = r.setsPerBox;
+                if (r.litersPerPair) state.config.litersPerPair = r.litersPerPair;
+              }
+              if (sysSnap.exists()) {
+                const s = sysSnap.data();
+                if (typeof s.emptySetBReady === 'number') state.emptySetBReady = s.emptySetBReady;
+              }
+              // Cloud is always authoritative when live authenticated (unless user explicitly entered local demo preview without forceExitDemo)
+              const hasCloudDocs = lotsSnap.size > 0 || blendsSnap.size > 0 || pkgSnap.size > 0 || sampSnap.size > 0 || memoSnap.size > 0;
+              if (forceExitDemo || !state.isDemo || hasCloudDocs || (sysSnap.exists() && sysSnap.data()?.isDemo === false)) {
+                state.isDemo = false;
+                state.explicitDemo = false;
+                state.demoDismissed = true;
+                this.applyRemoteCollection('lots', 'lots', lotsSnap.docs);
+                this.applyRemoteCollection('blends', 'blends', blendsSnap.docs);
+                this.applyRemoteCollection('packaging_returns', 'packagingReturns', pkgSnap.docs);
+                this.applyRemoteCollection('samples', 'samples', sampSnap.docs);
+                this.applyRemoteCollection('notifications', 'notifications', notifSnap.docs);
+                this.applyRemoteCollection('po_memos', 'poMemos', memoSnap.docs);
+              }
+              normalizeStateInPlace();
+              if (recSnap.exists()) {
+                syncConfigMapsFromFlavours();
+                this.syncedHashes.recipes = JSON.stringify({
+                  flavours: state.config.flavours,
+                  drumKg: Number(state.config.drumKg || 25),
+                  setsPerBox: Math.round(Number(state.config.setsPerBox || 20)),
+                  litersPerPair: Number(state.config.litersPerPair || 30000),
+                  leadTimeDays: Math.round(Number(state.config.leadTimeDays || 90)),
+                  lowStockPairs: Math.round(Number(state.config.lowStockPairs || 90))
+                });
+              }
+              if (sysSnap.exists()) {
+                this.syncedHashes.system = JSON.stringify({
+                  isDemo: Boolean(sysSnap.data()?.isDemo),
+                  emptySetBReady: Math.max(0, Math.round(Number(state.emptySetBReady || 0)))
+                });
+              }
+              Storage.save(state);
+            } finally {
+              this._applyingRemote = false;
+            }
+
+            this.lastSyncedAt = new Date().toISOString();
+            this.lastError = '';
+            this.syncStatus = state.isDemo ? 'demo' : (this.getUnsyncedCount() > 0 ? 'pending' : 'synced');
+            renderSyncStatusUI();
+            return true;
+          } catch (err) {
+            console.warn('Cloud pull failed:', err);
+            this.lastError = `${err?.code || 'pull-error'}: ${err?.message || 'ดึงข้อมูลจาก Cloud ไม่สำเร็จ'}`;
+            this.syncStatus = 'error';
+            renderSyncStatusUI();
+            return false;
+          }
+        }
+        startRealtimeListeners() {
+          if (!this.isLiveAuthenticated() || this.realtimeActive) return;
+          const { doc, collection, onSnapshot } = this.fsMod;
+          this.stopRealtimeListeners();
+          const scheduleRefresh = () => {
+            if (this._remoteRenderTimer) clearTimeout(this._remoteRenderTimer);
+            this._remoteRenderTimer = setTimeout(() => {
+              this._remoteRenderTimer = null;
+              if (state.isDemo) return;
+              normalizeStateInPlace();
+              Storage.save(state);
+              this.lastSyncedAt = new Date().toISOString();
+              if (this.syncStatus !== 'syncing' && this.failedDocs.size === 0) {
+                this.syncStatus = this.getUnsyncedCount() > 0 ? 'pending' : 'synced';
+              }
+              renderAll();
+              renderSyncStatusUI();
+            }, 120);
+          };
+
+          const onErr = (colName) => (err) => {
+            console.warn(`Realtime listener error (${colName}):`, err);
+            this.lastError = `${err?.code || 'listen-error'} (${colName}): ${err?.message || ''}`;
+            this.syncStatus = 'error';
+            renderSyncStatusUI();
+          };
+
+          const colSpecs = [
+            ['lots', 'lots'],
+            ['blends', 'blends'],
+            ['packaging_returns', 'packagingReturns'],
+            ['samples', 'samples'],
+            ['notifications', 'notifications'],
+            ['po_memos', 'poMemos']
+          ];
+          colSpecs.forEach(([colName, stateKey]) => {
+            const unsub = onSnapshot(collection(this.db, colName), (snap) => {
+              if (state.isDemo || this._syncInFlight) return;
+              this._applyingRemote = true;
+              try {
+                this.applyRemoteCollection(colName, stateKey, snap.docs);
+              } finally {
+                this._applyingRemote = false;
+              }
+              scheduleRefresh();
+            }, onErr(colName));
+            this._unsubs.push(unsub);
+          });
+
+          this._unsubs.push(onSnapshot(doc(this.db, 'config', 'recipes'), (snap) => {
+            if (!snap.exists() || state.isDemo || this._syncInFlight) return;
+            const r = snap.data();
+            this._applyingRemote = true;
+            try {
               if (Array.isArray(r.flavours) && r.flavours.length) state.config.flavours = r.flavours;
               if (r.ratesA) state.config.ratesA = r.ratesA;
               if (r.ratesB) state.config.ratesB = r.ratesB;
@@ -5164,373 +5711,387 @@
               if (r.setsPerBox) state.config.setsPerBox = r.setsPerBox;
               if (r.litersPerPair) state.config.litersPerPair = r.litersPerPair;
               normalizeStateInPlace();
+              this.syncedHashes.recipes = JSON.stringify({
+                flavours: state.config.flavours,
+                drumKg: Number(state.config.drumKg || 25),
+                setsPerBox: Math.round(Number(state.config.setsPerBox || 20)),
+                litersPerPair: Number(state.config.litersPerPair || 30000),
+                leadTimeDays: Math.round(Number(state.config.leadTimeDays || 90)),
+                lowStockPairs: Math.round(Number(state.config.lowStockPairs || 90))
+              });
+            } finally {
+              this._applyingRemote = false;
             }
-            if (sysSnap.exists()) {
-              const s = sysSnap.data();
+            scheduleRefresh();
+          }, onErr('config/recipes')));
+
+          this._unsubs.push(onSnapshot(doc(this.db, 'config', 'system'), (snap) => {
+            if (!snap.exists() || state.isDemo || this._syncInFlight) return;
+            const s = snap.data();
+            this.systemDocExists = true;
+            this._applyingRemote = true;
+            try {
               if (typeof s.emptySetBReady === 'number') state.emptySetBReady = s.emptySetBReady;
-              if (typeof s.isDemo === 'boolean') state.isDemo = s.isDemo;
+              this.syncedHashes.system = JSON.stringify({
+                isDemo: Boolean(s.isDemo),
+                emptySetBReady: Math.max(0, Math.round(Number(state.emptySetBReady || 0)))
+              });
+            } finally {
+              this._applyingRemote = false;
             }
-            // Hydrate collections when Cloud already contains data
-            const hasCloudData = lotsSnap.size > 0 || blendsSnap.size > 0 || pkgSnap.size > 0 || sampSnap.size > 0 || memoSnap.size > 0;
-            if (hasCloudData) {
-              state.lots = lotsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              state.blends = blendsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              state.packagingReturns = pkgSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              state.samples = sampSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              state.notifications = notifSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              state.poMemos = memoSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              state.isDemo = false;
-              normalizeStateInPlace();
-            }
-            Storage.save(state);
-            return true;
-          } catch (err) {
-            console.warn('Cloud pull skipped:', err);
+            scheduleRefresh();
+          }, onErr('config/system')));
+
+          this.realtimeActive = true;
+          renderSyncStatusUI();
+        }
+        async deleteDocSafe(col, docId) {
+          if (state.isDemo || !docId) return false;
+          if (!this.isLiveAuthenticated()) {
+            this.syncStatus = 'offline';
+            renderSyncStatusUI();
             return false;
           }
-        }
-        async deleteBlend(blendId) {
-          if (!this.connected || !this.db || !this.auth?.currentUser || !blendId) return false;
           try {
             const { doc, deleteDoc } = this.fsMod;
-            await deleteDoc(doc(this.db, 'blends', blendId));
-            this.knownIds.blends.delete(blendId);
+            await deleteDoc(doc(this.db, col, docId));
+            this.knownIds[col]?.delete(docId);
+            this.syncedHashes[col]?.delete(docId);
+            this.failedDocs.delete(`${col}/${docId}`);
+            this.lastSyncedAt = new Date().toISOString();
+            this.syncStatus = this.failedDocs.size ? 'error' : 'synced';
+            renderSyncStatusUI();
             return true;
           } catch (err) {
-            console.warn('Cloud blend delete deferred:', err);
+            const msg = `${err?.code || 'delete-error'}: ${err?.message || 'ลบข้อมูลบน Cloud ไม่สำเร็จ'}`;
+            console.warn(`Cloud ${col} delete failed:`, err);
+            this.lastError = msg;
+            this.syncStatus = 'error';
+            renderSyncStatusUI();
+            showToast('ลบข้อมูลบนฐานข้อมูล Cloud ไม่สำเร็จ', msg, 'error');
             return false;
           }
         }
-        async deleteLot(lotId) {
-          if (!this.connected || !this.db || !this.auth?.currentUser || !lotId) return false;
-          try {
-            const { doc, deleteDoc } = this.fsMod;
-            await deleteDoc(doc(this.db, 'lots', lotId));
-            this.knownIds.lots.delete(lotId);
-            return true;
-          } catch (err) {
-            console.warn('Cloud lot delete deferred:', err);
-            return false;
-          }
-        }
-        async deletePackagingReturn(pkgId) {
-          if (!this.connected || !this.db || !this.auth?.currentUser || !pkgId) return false;
-          try {
-            const { doc, deleteDoc } = this.fsMod;
-            await deleteDoc(doc(this.db, 'packaging_returns', pkgId));
-            this.knownIds.packaging_returns.delete(pkgId);
-            return true;
-          } catch (err) {
-            console.warn('Cloud packaging_return delete deferred:', err);
-            return false;
-          }
-        }
+        async deleteBlend(blendId) { return this.deleteDocSafe('blends', blendId); }
+        async deleteLot(lotId) { return this.deleteDocSafe('lots', lotId); }
+        async deletePackagingReturn(pkgId) { return this.deleteDocSafe('packaging_returns', pkgId); }
         async clearAllCollections() {
-          if (!this.connected || !this.db || !this.auth?.currentUser || currentUser?.role !== 'admin') return false;
+          if (!this.isLiveAuthenticated() || currentUser?.role !== 'admin') return false;
           try {
-            const { collection, getDocs, writeBatch } = this.fsMod;
+            const { collection, getDocs, deleteDoc } = this.fsMod;
             const cols = ['lots', 'blends', 'packaging_returns', 'samples', 'notifications', 'po_memos'];
             const snaps = await Promise.all(cols.map((c) => getDocs(collection(this.db, c))));
-            const batch = writeBatch(this.db);
             let delCount = 0;
-            snaps.forEach((snap) => {
-              snap.docs.forEach((d) => { batch.delete(d.ref); delCount++; });
-            });
-            if (delCount > 0) {
-              await batch.commit();
-              trackQuota('delete', delCount, 0);
+            for (const snap of snaps) {
+              for (const d of snap.docs) {
+                await deleteDoc(d.ref);
+                delCount++;
+              }
             }
-            cols.forEach((c) => this.knownIds[c].clear());
-            this.knownClearedNotifs.clear();
+            if (delCount > 0) trackQuota('delete', delCount, 0);
+            this.clearTracking();
+            this.lastSyncedAt = new Date().toISOString();
+            this.syncStatus = 'synced';
+            renderSyncStatusUI();
             return true;
           } catch (err) {
-            console.warn('Cloud wipe deferred:', err);
+            console.warn('Cloud wipe failed:', err);
+            this.lastError = `${err?.code || 'wipe-error'}: ${err?.message || ''}`;
+            this.syncStatus = 'error';
+            renderSyncStatusUI();
             return false;
           }
         }
-        async syncSnapshot(currentState) {
-          if (!this.connected || !this.db || !this.auth?.currentUser) return false;
-          try {
-            const { doc, setDoc, writeBatch } = this.fsMod;
-            const nowIso = new Date().toISOString();
-            const uid = this.auth.currentUser.uid;
-            const isAdmin = currentUser?.role === 'admin';
-            const actor = currentUser?.username || (isAdmin ? 'admin' : 'staff');
-            const batch = writeBatch(this.db);
-            let opWrites = 0;
-            const newLots = [], newBlends = [], newPkgs = [], newSamples = [], newNotifs = [], newCleared = [], newMemos = [];
+        async upsertDoc(col, id, payload, actor, uid, canUpdate = true) {
+          const { doc, setDoc, updateDoc } = this.fsMod;
+          const ref = doc(this.db, col, id);
+          const exists = this.knownIds[col].has(id);
+          const nowIso = new Date().toISOString();
+          if (!exists) {
+            await setDoc(ref, {
+              ...payload,
+              id,
+              createdBy: actor,
+              createdByUid: uid,
+              updatedAt: nowIso,
+              updatedBy: actor
+            });
+            this.knownIds[col].add(id);
+          } else if (canUpdate) {
+            try {
+              await updateDoc(ref, { ...payload, updatedAt: nowIso, updatedBy: actor });
+            } catch (updErr) {
+              if (updErr?.code === 'not-found') {
+                await setDoc(ref, {
+                  ...payload,
+                  id,
+                  createdBy: actor,
+                  createdByUid: uid,
+                  updatedAt: nowIso,
+                  updatedBy: actor
+                });
+                this.knownIds[col].add(id);
+              } else {
+                throw updErr;
+              }
+            }
+          }
+        }
+        async syncSnapshot(currentState, opts = {}) {
+          if (this._applyingRemote) return false;
+          if (currentState.isDemo) {
+            this.syncStatus = 'demo';
+            renderSyncStatusUI();
+            return false;
+          }
+          if (!this.isLiveAuthenticated()) {
+            this.syncStatus = 'offline';
+            if (!this.lastError) {
+              this.lastError = this.getActiveConfig()
+                ? 'เข้าสู่ระบบแบบออฟไลน์ (Local) กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่เพื่อซิงก์ขึ้น Firebase Cloud'
+                : 'ยังไม่ได้ตั้งค่า Firebase Config';
+            }
+            renderSyncStatusUI();
+            return false;
+          }
+          if (this._syncInFlight) {
+            this._syncQueued = true;
+            return false;
+          }
+          this._syncInFlight = true;
+          this.syncStatus = 'syncing';
+          renderSyncStatusUI();
 
+          const { doc, setDoc, updateDoc } = this.fsMod;
+          const nowIso = new Date().toISOString();
+          const uid = this.auth.currentUser.uid;
+          const isAdmin = currentUser?.role === 'admin';
+          const actor = currentUser?.username || (isAdmin ? 'admin' : 'staff');
+          let opWrites = 0;
+          const errors = [];
+
+          const tryWrite = async (key, fn) => {
+            try {
+              await fn();
+              this.failedDocs.delete(key);
+              opWrites++;
+              return true;
+            } catch (err) {
+              const code = err?.code || 'write-error';
+              const msg = `${code}: ${err?.message || 'บันทึกไม่สำเร็จ'}`;
+              console.error(`Firestore sync error [${key}]:`, err);
+              this.failedDocs.set(key, msg);
+              errors.push({ key, code, msg });
+              return false;
+            }
+          };
+
+          try {
+            // 1. Config: recipes & system (only write when actually changed!)
             if (isAdmin) {
               syncConfigMapsFromFlavours();
-              batch.set(doc(this.db, 'config', 'recipes'), {
+              const recCore = {
                 flavours: currentState.config.flavours,
-                ratesA: currentState.config.ratesA,
-                ratesB: currentState.config.ratesB,
-                lotOrderKg: currentState.config.lotOrderKg,
                 drumKg: Number(currentState.config.drumKg || 25),
                 setsPerBox: Math.round(Number(currentState.config.setsPerBox || 20)),
                 litersPerPair: Number(currentState.config.litersPerPair || 30000),
                 leadTimeDays: Math.round(Number(currentState.config.leadTimeDays || 90)),
-                lowStockPairs: Math.round(Number(currentState.config.lowStockPairs || 90)),
-                updatedAt: nowIso,
-                updatedBy: actor
-              }, { merge: true });
-              batch.set(doc(this.db, 'config', 'system'), {
+                lowStockPairs: Math.round(Number(currentState.config.lowStockPairs || 90))
+              };
+              const recHash = JSON.stringify(recCore);
+              if (recHash !== this.syncedHashes.recipes || opts.force) {
+                const ok = await tryWrite('config/recipes', () => setDoc(doc(this.db, 'config', 'recipes'), {
+                  ...recCore,
+                  ratesA: currentState.config.ratesA,
+                  ratesB: currentState.config.ratesB,
+                  lotOrderKg: currentState.config.lotOrderKg,
+                  updatedAt: nowIso,
+                  updatedBy: actor
+                }, { merge: true }));
+                if (ok) this.syncedHashes.recipes = recHash;
+              }
+
+              const sysCore = {
                 isDemo: Boolean(currentState.isDemo),
-                emptySetBReady: Math.max(0, Math.round(Number(currentState.emptySetBReady || 0))),
-                appVersion: '2.7.0',
-                updatedAt: nowIso,
-                updatedBy: actor
-              }, { merge: true });
-              this.systemDocExists = true;
-              opWrites += 2;
+                emptySetBReady: Math.max(0, Math.round(Number(currentState.emptySetBReady || 0)))
+              };
+              const sysHash = JSON.stringify(sysCore);
+              if (sysHash !== this.syncedHashes.system || !this.systemDocExists || opts.force) {
+                const ok = await tryWrite('config/system', () => setDoc(doc(this.db, 'config', 'system'), {
+                  ...sysCore,
+                  appVersion: '2.8.0',
+                  updatedAt: nowIso,
+                  updatedBy: actor
+                }, { merge: true }));
+                if (ok) { this.systemDocExists = true; this.syncedHashes.system = sysHash; }
+              }
             } else if (this.systemDocExists) {
-              // Staff scoped update: strictly only emptySetBReady + updatedAt + updatedBy per firestore.rules
-              batch.update(doc(this.db, 'config', 'system'), {
-                emptySetBReady: Math.max(0, Math.round(Number(currentState.emptySetBReady || 0))),
-                updatedAt: nowIso,
-                updatedBy: actor
-              });
-              opWrites += 1;
+              const sysCore = {
+                isDemo: false,
+                emptySetBReady: Math.max(0, Math.round(Number(currentState.emptySetBReady || 0)))
+              };
+              const sysHash = JSON.stringify(sysCore);
+              if (sysHash !== this.syncedHashes.system) {
+                const ok = await tryWrite('config/system', () => updateDoc(doc(this.db, 'config', 'system'), {
+                  emptySetBReady: sysCore.emptySetBReady,
+                  updatedAt: nowIso,
+                  updatedBy: actor
+                }));
+                if (ok) this.syncedHashes.system = sysHash;
+              }
             }
 
-            // Lots: only lotNo & stage required; optional poNo, per-item matNo/deliveryDate/MFG/EXP, statusHistory
-            (currentState.lots || []).forEach((l) => {
-              const exists = this.knownIds.lots.has(l.id);
-              const dates = getLotSummaryDates(l);
-              const payload = {
-                lotNo: l.lotNo,
-                poNo: String(l.poNo || '').slice(0, 80),
-                stage: Math.round(Number(l.stage)),
-                deliveryDate: String(dates.deliveryDate || '').slice(0, 10),
-                mfgDate: String(dates.mfgDate || '').slice(0, 10),
-                expDate: String(dates.expDate || '').slice(0, 10),
-                note: String(l.note || '').slice(0, 500),
-                items: (l.items || []).slice(0, 20).map((it) => ({
-                  sku: String(it.sku || '').slice(0, 60),
-                  matNo: String(it.matNo || '').slice(0, 80),
-                  batchNo: String(it.batchNo || '').slice(0, 80),
-                  initialKg: Number(it.initialKg || 0),
-                  remainingKg: Number(it.remainingKg || 0),
-                  deliveryDate: String(it.deliveryDate || '').slice(0, 10),
-                  mfgDate: String(it.mfgDate || '').slice(0, 10),
-                  expDate: String(it.expDate || '').slice(0, 10)
-                })),
-                statusHistory: ensureLotHistory(l).slice(-20).map((h) => ({
-                  stage: Math.round(Number(h.stage || 1)),
-                  at: String(h.at || nowIso).slice(0, 40),
-                  by: String(h.by || actor).slice(0, 120),
-                  note: String(h.note || '').slice(0, 300)
-                })),
-                updatedAt: nowIso, updatedBy: actor
-              };
-              if (!exists) {
-                payload.id = l.id;
-                payload.createdBy = actor;
-                payload.createdByUid = uid;
-                batch.set(doc(this.db, 'lots', l.id), payload);
-                newLots.push(l.id);
-              } else {
-                batch.update(doc(this.db, 'lots', l.id), payload);
+            // 2. Lots (per-doc isolated delta sync)
+            for (const l of (currentState.lots || [])) {
+              const payload = this.buildLotPayload(l, actor);
+              const hash = JSON.stringify(payload);
+              if (!opts.force && this.knownIds.lots.has(l.id) && this.syncedHashes.lots.get(l.id) === hash) continue;
+              const ok = await tryWrite(`lots/${l.id}`, () => this.upsertDoc('lots', l.id, payload, actor, uid, true));
+              if (ok) {
+                this.syncedHashes.lots.set(l.id, hash);
+                delete l._offlineUnsynced;
               }
-              opWrites++;
-            });
+            }
 
-            // Blends: append-only for staff (never rewrite existing docs); admin may upsert all
-            (currentState.blends || []).forEach((b) => {
+            // 3. Blends (append-only for staff; admin may update)
+            for (const b of (currentState.blends || [])) {
               const exists = this.knownIds.blends.has(b.id);
-              if (exists && !isAdmin) return;
-              const payload = {
-                date: b.date, refNo: b.refNo,
-                setA: Math.round(Number(b.setA || 0)), setB: Math.round(Number(b.setB || 0)),
-                usedEmptySetB: Math.round(Number(b.usedEmptySetB || 0)),
-                operator: String(b.operator || '').slice(0, 120),
-                note: String(b.note || '').slice(0, 500),
-                used: b.used || {},
-                ...(b.stdUsed ? { stdUsed: b.stdUsed } : {}),
-                ...(b.stockBeforeKg ? { stockBeforeKg: b.stockBeforeKg } : {}),
-                ...(b.measuredRemKg ? { measuredRemKg: b.measuredRemKg } : {}),
-                ...(b.varianceKg ? { varianceKg: b.varianceKg } : {}),
-                ...(b.variancePct ? { variancePct: b.variancePct } : {}),
-                allocations: (b.allocations || []).slice(0, 20).map((x) => String(x).slice(0, 120)),
-                deductionDetails: (b.deductionDetails || []).slice(0, 20).map((d) => ({
-                  lotId: String(d.lotId || '').slice(0, 80),
-                  sku: d.sku,
-                  takeKg: Number(d.takeKg || 0)
-                })),
-                updatedAt: nowIso, updatedBy: actor
-              };
-              if (!exists) {
-                payload.id = b.id;
-                payload.createdBy = actor;
-                payload.createdByUid = uid;
-                batch.set(doc(this.db, 'blends', b.id), payload);
-                newBlends.push(b.id);
-              } else {
-                batch.update(doc(this.db, 'blends', b.id), payload);
+              if (exists && !isAdmin) continue;
+              const payload = this.buildBlendPayload(b);
+              const hash = JSON.stringify(payload);
+              if (!opts.force && exists && this.syncedHashes.blends.get(b.id) === hash) continue;
+              const ok = await tryWrite(`blends/${b.id}`, () => this.upsertDoc('blends', b.id, payload, actor, uid, isAdmin));
+              if (ok) {
+                this.syncedHashes.blends.set(b.id, hash);
+                delete b._offlineUnsynced;
               }
-              opWrites++;
-            });
+            }
 
-            // Packaging Returns: staff & admin can create or update cleanly
-            (currentState.packagingReturns || []).forEach((r) => {
-              const exists = this.knownIds.packaging_returns.has(r.id);
-              const payload = {
-                date: r.date, docNo: r.docNo || '',
-                sets: Math.round(Number(r.sets)), condition: r.condition, note: r.note || '',
-                updatedAt: nowIso, updatedBy: actor
-              };
-              if (!exists) {
-                payload.id = r.id;
-                payload.createdBy = actor;
-                payload.createdByUid = uid;
-                batch.set(doc(this.db, 'packaging_returns', r.id), payload);
-                newPkgs.push(r.id);
-              } else {
-                batch.update(doc(this.db, 'packaging_returns', r.id), payload);
+            // 4. Packaging Returns (staff & admin create/update)
+            for (const r of (currentState.packagingReturns || [])) {
+              const payload = this.buildPkgPayload(r);
+              const hash = JSON.stringify(payload);
+              if (!opts.force && this.knownIds.packaging_returns.has(r.id) && this.syncedHashes.packaging_returns.get(r.id) === hash) continue;
+              const ok = await tryWrite(`packaging_returns/${r.id}`, () => this.upsertDoc('packaging_returns', r.id, payload, actor, uid, true));
+              if (ok) {
+                this.syncedHashes.packaging_returns.set(r.id, hash);
+                delete r._offlineUnsynced;
               }
-              opWrites++;
-            });
+            }
 
-            // Retention Samples: staff & admin can create or update without modifying createdByUid
-            (currentState.samples || []).forEach((sm) => {
-              const exists = this.knownIds.samples.has(sm.id);
-              const payload = {
-                lotId: sm.lotId || '', lotNo: sm.lotNo,
-                poNo: sm.poNo || '',
-                matNo: String(sm.matNo || '').slice(0, 80),
-                deliveryDate: sm.deliveryDate || '', mfgDate: sm.mfgDate || '', expDate: sm.expDate || '',
-                sku: sm.sku, batchNo: sm.batchNo || '', date: sm.date,
-                volume: sm.volume || '', location: sm.location || '',
-                qc: sm.qc, collector: sm.collector || '', note: sm.note || '',
-                updatedAt: nowIso, updatedBy: actor
-              };
-              if (!exists) {
-                payload.id = sm.id;
-                payload.createdBy = actor;
-                payload.createdByUid = uid;
-                batch.set(doc(this.db, 'samples', sm.id), payload);
-                newSamples.push(sm.id);
-              } else {
-                batch.update(doc(this.db, 'samples', sm.id), payload);
+            // 5. Retention Samples (staff & admin create/update)
+            for (const sm of (currentState.samples || [])) {
+              const payload = this.buildSamplePayload(sm);
+              const hash = JSON.stringify(payload);
+              if (!opts.force && this.knownIds.samples.has(sm.id) && this.syncedHashes.samples.get(sm.id) === hash) continue;
+              const ok = await tryWrite(`samples/${sm.id}`, () => this.upsertDoc('samples', sm.id, payload, actor, uid, true));
+              if (ok) {
+                this.syncedHashes.samples.set(sm.id, hash);
+                delete sm._offlineUnsynced;
               }
-              opWrites++;
-            });
+            }
 
-            // Notifications: staff can create new OR transition cleared->true only
-            (currentState.notifications || []).forEach((n) => {
+            // 6. Notifications (staff create or mark cleared: true; admin full update)
+            for (const n of (currentState.notifications || [])) {
               const exists = this.knownIds.notifications.has(n.id);
               if (!exists) {
-                batch.set(doc(this.db, 'notifications', n.id), {
+                const ok = await tryWrite(`notifications/${n.id}`, () => setDoc(doc(this.db, 'notifications', n.id), {
                   id: n.id, type: n.type || 'system', severity: n.severity || 'info',
-                  createdAt: n.createdAt || todayISO(), title: n.title, detail: n.detail || '',
-                  refLotId: n.refLotId || '', cleared: Boolean(n.cleared),
+                  createdAt: n.createdAt || todayISO(), title: String(n.title || '-').slice(0, 200),
+                  detail: String(n.detail || '').slice(0, 1000),
+                  refLotId: String(n.refLotId || '').slice(0, 80), cleared: Boolean(n.cleared),
                   updatedAt: nowIso, createdBy: actor, createdByUid: uid, updatedBy: actor
-                });
-                newNotifs.push(n.id);
-                if (n.cleared) newCleared.push(n.id);
-                opWrites++;
+                }));
+                if (ok) {
+                  this.knownIds.notifications.add(n.id);
+                  if (n.cleared) this.knownClearedNotifs.add(n.id);
+                  this.syncedHashes.notifications.set(n.id, this.snapshotHash('notifications', n));
+                }
               } else if (n.cleared && !this.knownClearedNotifs.has(n.id)) {
-                batch.update(doc(this.db, 'notifications', n.id), {
+                const ok = await tryWrite(`notifications/${n.id}`, () => updateDoc(doc(this.db, 'notifications', n.id), {
                   cleared: true,
                   clearedAt: n.clearedAt || nowIso,
                   clearedBy: n.clearedBy || actor,
                   updatedAt: nowIso,
                   updatedBy: actor
-                });
-                newCleared.push(n.id);
-                opWrites++;
-              } else if (isAdmin) {
-                batch.update(doc(this.db, 'notifications', n.id), {
-                  title: n.title, detail: n.detail || '', cleared: Boolean(n.cleared),
-                  updatedAt: nowIso, updatedBy: actor
-                });
-                opWrites++;
-              }
-            });
-
-            // Official Purchase Memos (po_memos): staff & admin create/update cleanly
-            (currentState.poMemos || []).forEach((m) => {
-              const exists = this.knownIds.po_memos.has(m.id);
-              const firstFlv = getFlavours()[0] || DEFAULT_FLAVOURS[0];
-              const safeItems = (m.items && m.items.length ? m.items : [{ lineNo: 1, label: `${firstFlv.name} (${currentState.config?.drumKg || 25} kg.)`, qtyText: `จำนวน ${fmtNum(firstFlv.lotKg)} kg.` }])
-                .slice(0, 20)
-                .map((it, idx) => ({
-                  lineNo: Math.max(1, Math.min(20, Math.round(Number(it.lineNo || idx + 1)))),
-                  label: String(it.label || '-').slice(0, 160),
-                  qtyText: String(it.qtyText || '-').slice(0, 80)
                 }));
-              const payload = {
-                headerTitle: String(m.headerTitle || 'บันทึกข้อความ').slice(0, 120),
-                orgLeft: String(m.orgLeft || 'งานควบคุมการปรุงสุรา').slice(0, 160),
-                orgRight: String(m.orgRight || 'สำนักเทคนิคการสุรา').slice(0, 160),
-                docNo: String(m.docNo || 'ที่ -').slice(0, 80),
-                docDateText: String(m.docDateText || formatThaiDate(todayISO())).slice(0, 80),
-                subject: String(m.subject || 'ขอซื้อ Flavour').slice(0, 200),
-                toLine: String(m.toLine || 'ผู้อำนวยการสำนักเทคนิคงานสุรา').slice(0, 200),
-                introText: String(m.introText || '-').slice(0, 1500),
-                items: safeItems,
-                bodyText: String(m.bodyText || '-').slice(0, 1500),
-                closingText: String(m.closingText || 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป').slice(0, 400),
-                signer1Name: String(m.signer1Name || '-').slice(0, 160),
-                signer1Title: String(m.signer1Title || '-').slice(0, 160),
-                showSignature: Boolean(m.showSignature !== false),
-                bottomToLine: String(m.bottomToLine || '').slice(0, 200),
-                bottomNote: String(m.bottomNote || '').slice(0, 400),
-                signer2Name: String(m.signer2Name || '').slice(0, 160),
-                signer2Title: String(m.signer2Title || '').slice(0, 160),
-                refLotId: String(m.refLotId || '').slice(0, 80),
-                updatedAt: nowIso, updatedBy: actor
-              };
-              if (!exists) {
-                payload.id = m.id;
-                payload.createdBy = actor;
-                payload.createdByUid = uid;
-                batch.set(doc(this.db, 'po_memos', m.id), payload);
-                newMemos.push(m.id);
-              } else {
-                batch.update(doc(this.db, 'po_memos', m.id), payload);
+                if (ok) {
+                  this.knownClearedNotifs.add(n.id);
+                  this.syncedHashes.notifications.set(n.id, this.snapshotHash('notifications', n));
+                }
+              } else if (isAdmin) {
+                const hash = this.snapshotHash('notifications', n);
+                if (this.syncedHashes.notifications.get(n.id) !== hash) {
+                  const ok = await tryWrite(`notifications/${n.id}`, () => updateDoc(doc(this.db, 'notifications', n.id), {
+                    title: String(n.title || '-').slice(0, 200), detail: String(n.detail || '').slice(0, 1000),
+                    cleared: Boolean(n.cleared), updatedAt: nowIso, updatedBy: actor
+                  }));
+                  if (ok) this.syncedHashes.notifications.set(n.id, hash);
+                }
               }
-              opWrites++;
-            });
-
-            if (opWrites > 0) {
-              await batch.commit();
-              newLots.forEach((id) => this.knownIds.lots.add(id));
-              newBlends.forEach((id) => this.knownIds.blends.add(id));
-              newPkgs.forEach((id) => this.knownIds.packaging_returns.add(id));
-              newSamples.forEach((id) => this.knownIds.samples.add(id));
-              newNotifs.forEach((id) => this.knownIds.notifications.add(id));
-              newCleared.forEach((id) => this.knownClearedNotifs.add(id));
-              newMemos.forEach((id) => this.knownIds.po_memos.add(id));
-              trackQuota('write', opWrites, 512);
             }
 
-            // Isolated monotonic quota telemetry write (never fails operational sync)
-            try {
-              const dayKey = todayISO();
-              if (this.quotaHighWater.date !== dayKey) {
-                this.quotaHighWater = { date: dayKey, reads: 0, writes: 0, deletes: 0, bytesApprox: 0 };
+            // 7. Official Purchase Memos (po_memos)
+            for (const m of (currentState.poMemos || [])) {
+              const payload = this.buildMemoPayload(m, currentState);
+              const hash = JSON.stringify(payload);
+              if (!opts.force && this.knownIds.po_memos.has(m.id) && this.syncedHashes.po_memos.get(m.id) === hash) continue;
+              const ok = await tryWrite(`po_memos/${m.id}`, () => this.upsertDoc('po_memos', m.id, payload, actor, uid, true));
+              if (ok) {
+                this.syncedHashes.po_memos.set(m.id, hash);
+                delete m._offlineUnsynced;
               }
-              const bytesNow = new Blob([JSON.stringify(currentState)]).size;
-              const nextQ = {
-                date: dayKey,
-                reads: Math.max(this.quotaHighWater.reads, Math.round(currentState.quota.daily.reads)),
-                writes: Math.max(this.quotaHighWater.writes, Math.round(currentState.quota.daily.writes + 1)),
-                deletes: Math.max(this.quotaHighWater.deletes, Math.round(currentState.quota.daily.deletes)),
-                bytesApprox: Math.max(this.quotaHighWater.bytesApprox, bytesNow),
-                updatedAt: nowIso,
-                updatedBy: actor
-              };
-              await setDoc(doc(this.db, 'quota_telemetry', dayKey), nextQ, { merge: true });
-              this.quotaHighWater = { ...nextQ };
-              trackQuota('write', 1, 256);
-            } catch (_) { /* non-blocking telemetry */ }
+            }
 
+            if (opWrites > 0) {
+              trackQuota('write', opWrites, 512);
+              Storage.save(currentState);
+            }
+
+            // 8. Isolated monotonic quota telemetry write
+            if (opWrites > 0) {
+              try {
+                const dayKey = todayISO();
+                if (this.quotaHighWater.date !== dayKey) {
+                  this.quotaHighWater = { date: dayKey, reads: 0, writes: 0, deletes: 0, bytesApprox: 0 };
+                }
+                const bytesNow = new Blob([JSON.stringify(currentState)]).size;
+                const nextQ = {
+                  date: dayKey,
+                  reads: Math.max(this.quotaHighWater.reads, Math.round(currentState.quota.daily.reads)),
+                  writes: Math.max(this.quotaHighWater.writes, Math.round(currentState.quota.daily.writes + 1)),
+                  deletes: Math.max(this.quotaHighWater.deletes, Math.round(currentState.quota.daily.deletes)),
+                  bytesApprox: Math.max(this.quotaHighWater.bytesApprox, bytesNow),
+                  updatedAt: nowIso,
+                  updatedBy: actor
+                };
+                await setDoc(doc(this.db, 'quota_telemetry', dayKey), nextQ, { merge: true });
+                this.quotaHighWater = { ...nextQ };
+                trackQuota('write', 1, 256);
+              } catch (_) { /* non-blocking telemetry */ }
+            }
+
+            if (errors.length > 0) {
+              this.lastError = `${errors[0].key} — ${errors[0].msg}`;
+              this.syncStatus = 'error';
+              showToast('บันทึกขึ้นฐานข้อมูล Cloud ไม่ครบ', `พบข้อผิดพลาด ${errors.length} รายการ (${errors[0].code}) — แตะปุ่มสถานะ Cloud ด้านบนเพื่อดูรายละเอียด`, 'error');
+              return false;
+            }
+            this.lastError = '';
+            this.lastSyncedAt = new Date().toISOString();
+            this.syncStatus = 'synced';
             return true;
-          } catch (err) {
-            console.warn('Cloud sync deferred:', err);
-            return false;
+          } finally {
+            this._syncInFlight = false;
+            renderSyncStatusUI();
+            renderLotsTable();
+            renderBlendsTable();
+            renderPackagingView(computeInventorySummary());
+            renderSamplesView();
+            if (this._syncQueued) {
+              this._syncQueued = false;
+              setTimeout(() => this.syncSnapshot(state), 180);
+            }
           }
         }
       }
@@ -5755,6 +6316,21 @@
         const d = new Date(iso + 'T00:00:00');
         d.setDate(d.getDate() + days);
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function addMonthsISO(iso, months) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso).trim())) return '';
+        const [y, m, day] = String(iso).trim().split('-').map(Number);
+        const totalMonths = (m - 1) + Number(months || 0);
+        const targetYear = y + Math.floor(totalMonths / 12);
+        const targetMonth = ((totalMonths % 12) + 12) % 12;
+        const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+        const clampedDay = Math.min(day, maxDay);
+        return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+      }
+
+      function addYearsISO(iso, years = 1) {
+        return addMonthsISO(iso, Number(years || 1) * 12);
       }
 
       function daysBetween(isoA, isoB) {
@@ -6034,14 +6610,14 @@
             poNo: 'PO-2026-012',
             stage: 5,
             deliveryDate: dMinus(7),
-            mfgDate: dMinus(128),
-            expDate: dPlus(600),
+            mfgDate: dMinus(45),
+            expDate: addMonthsISO(dMinus(45), 6),
             note: 'ทยอยจัดส่งถึง รง.สุรากระทิงแดง 3 รอบ (ตู้ MSKU-884120 / OOLU-442910)',
             items: [
-              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2608A', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(7), mfgDate: dMinus(128), expDate: dPlus(600) },
-              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2608B', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(7), mfgDate: dMinus(124), expDate: dPlus(605) },
-              { sku: 'HO-819319', matNo: 'MAT-HO-819319', batchNo: 'B-HO2608C', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(5), mfgDate: dMinus(120), expDate: dPlus(612) },
-              { sku: 'MA-329592', matNo: 'MAT-MA-329592', batchNo: 'B-MA2608D', initialKg: 1000, remainingKg: 1000, deliveryDate: dMinus(3), mfgDate: dMinus(116), expDate: dPlus(620) }
+              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2608A', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(7), mfgDate: dMinus(45), expDate: addYearsISO(dMinus(45), 1) },
+              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2608B', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(7), mfgDate: dMinus(40), expDate: addYearsISO(dMinus(40), 1) },
+              { sku: 'HO-819319', matNo: 'MAT-HO-819319', batchNo: 'B-HO2608C', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(5), mfgDate: dMinus(35), expDate: addMonthsISO(dMinus(35), 6) },
+              { sku: 'MA-329592', matNo: 'MAT-MA-329592', batchNo: 'B-MA2608D', initialKg: 1000, remainingKg: 1000, deliveryDate: dMinus(3), mfgDate: dMinus(30), expDate: addYearsISO(dMinus(30), 1) }
             ]
           },
           {
@@ -6051,11 +6627,11 @@
             stage: 3,
             deliveryDate: dPlus(45),
             mfgDate: dMinus(10),
-            expDate: dPlus(720),
+            expDate: addYearsISO(dMinus(10), 1),
             note: 'สั่งบางรายการก่อน (รอเลข PO ภายหลัง) · แยกวันจัดส่ง 2 รอบ',
             items: [
-              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2701A', initialKg: 2000, remainingKg: 0, deliveryDate: dPlus(45), mfgDate: dMinus(10), expDate: dPlus(720) },
-              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2701B', initialKg: 2000, remainingKg: 0, deliveryDate: dPlus(52), mfgDate: dMinus(6), expDate: dPlus(724) }
+              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2701A', initialKg: 2000, remainingKg: 0, deliveryDate: dPlus(45), mfgDate: dMinus(10), expDate: addYearsISO(dMinus(10), 1) },
+              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2701B', initialKg: 2000, remainingKg: 0, deliveryDate: dPlus(52), mfgDate: dMinus(6), expDate: addMonthsISO(dMinus(6), 6) }
             ]
           },
           {
@@ -6443,10 +7019,219 @@
       let calMonth = nowDate.getMonth();
       let calSelectedDate = todayISO();
 
+      function formatSyncTimeShort(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function renderSyncStatusUI() {
+        const pill = document.getElementById('btnCloudSyncPill');
+        const label = document.getElementById('topbarCloudLabel');
+        const sChip = document.getElementById('sidebarCloudChip');
+        const sDot = document.getElementById('sidebarCloudDot');
+        const sText = document.getElementById('sidebarCloudText');
+        const sBadge = document.getElementById('sidebarCloudBadge');
+        const pVal = document.getElementById('profileSyncVal');
+        const storageBadge = document.getElementById('storageBadge');
+        const connBadge = document.getElementById('fbCloudConnBadge');
+
+        const isLive = Cloud.isLiveAuthenticated();
+        const unsynced = Cloud.getUnsyncedCount();
+        const failed = Cloud.failedDocs.size;
+        const timeStr = formatSyncTimeShort(Cloud.lastSyncedAt);
+
+        let cls = 'is-offline';
+        let shortText = 'ออฟไลน์ (เฉพาะเครื่อง)';
+        let sideText = 'ออฟไลน์ · เฉพาะเครื่อง';
+        let sideBadgeText = 'Local';
+        let sideBadgeCls = 'badge badge-warn';
+        let dotColor = 'var(--ink-muted)';
+
+        if (state?.isDemo) {
+          cls = 'is-demo';
+          shortText = 'โหมดสาธิต (Local)';
+          sideText = 'โหมดสาธิต (ไม่ทับ Cloud)';
+          sideBadgeText = 'Demo';
+          sideBadgeCls = 'badge badge-warn';
+          dotColor = 'var(--sem-warn)';
+        } else if (Cloud.syncStatus === 'syncing' || Cloud.syncStatus === 'connecting') {
+          cls = 'is-syncing';
+          shortText = Cloud.syncStatus === 'connecting' ? 'กำลังเชื่อมต่อ Cloud...' : 'กำลังบันทึกขึ้น Cloud...';
+          sideText = shortText;
+          sideBadgeText = 'Syncing';
+          sideBadgeCls = 'badge badge-info';
+          dotColor = 'var(--accent)';
+        } else if (failed > 0 || Cloud.syncStatus === 'error') {
+          cls = 'is-error';
+          shortText = `ซิงก์ไม่สำเร็จ (${failed || 1})`;
+          sideText = `Cloud ซิงก์ไม่ผ่าน (${failed || 1})`;
+          sideBadgeText = 'ลองใหม่';
+          sideBadgeCls = 'badge badge-danger';
+          dotColor = 'var(--sem-danger)';
+        } else if (isLive && unsynced > 0) {
+          cls = 'is-pending';
+          shortText = `รอซิงก์ขึ้น Cloud (${unsynced})`;
+          sideText = `รอซิงก์ ${unsynced} รายการ`;
+          sideBadgeText = 'รอซิงก์';
+          sideBadgeCls = 'badge badge-warn';
+          dotColor = 'var(--sem-warn)';
+        } else if (isLive) {
+          cls = 'is-synced';
+          shortText = timeStr ? `Cloud บันทึกแล้ว · ${timeStr}` : 'Cloud เชื่อมต่อแล้ว';
+          sideText = timeStr ? `Cloud อัปเดต ${timeStr}` : 'Cloud Real-time';
+          sideBadgeText = Cloud.realtimeActive ? 'Live' : 'Synced';
+          sideBadgeCls = 'badge badge-success';
+          dotColor = 'var(--sem-success)';
+        } else if (!navigator.onLine) {
+          cls = 'is-offline';
+          shortText = 'ไม่มีอินเทอร์เน็ต (Local)';
+          sideText = 'ไม่มีเน็ต · บันทึกในเครื่อง';
+          sideBadgeText = 'Offline';
+          sideBadgeCls = 'badge badge-warn';
+          dotColor = 'var(--sem-warn)';
+        }
+
+        if (pill) pill.className = `cloud-sync-pill ${cls}`;
+        if (label) {
+          label.innerHTML = cls === 'is-synced' && timeStr
+            ? `Cloud บันทึกแล้ว <span class="cloud-sync-time tabular">· ${timeStr}</span>`
+            : escapeHtml(shortText);
+        }
+        if (sDot) sDot.style.background = dotColor;
+        if (sText) sText.textContent = sideText;
+        if (sBadge) { sBadge.textContent = sideBadgeText; sBadge.className = sideBadgeCls; }
+        if (pVal) { pVal.textContent = shortText; pVal.className = sideBadgeCls; }
+        if (storageBadge) {
+          storageBadge.textContent = isLive ? (Cloud.realtimeActive ? 'Firebase Live' : 'Firebase Synced') : 'Local PWA';
+        }
+        if (connBadge) {
+          connBadge.textContent = isLive
+            ? `เชื่อมต่อ Cloud: ${Cloud.getActiveConfig()?.projectId} (${Cloud.auth.currentUser.email})`
+            : (Cloud.getActiveConfig() ? 'ยังไม่ล็อกอิน Firebase Auth (Local)' : 'Local PWA (ยังไม่ตั้งค่า Firebase)');
+          connBadge.className = isLive ? 'badge badge-success' : 'badge badge-warn';
+        }
+      }
+
+      async function openCloudSyncDiagnosticsModal() {
+        const isLive = Cloud.isLiveAuthenticated();
+        const cfg = Cloud.getActiveConfig();
+        const unsynced = Cloud.getUnsyncedCount();
+        const failedEntries = Array.from(Cloud.failedDocs.entries());
+        const dt = Cloud.lastSyncedAt ? formatThaiDateTime(Cloud.lastSyncedAt) : null;
+        const lastSyncStr = dt ? `${dt.date} เวลา ${dt.time} น.` : 'ยังไม่เคยซิงก์ในเซสชันนี้';
+        const statusSummary = state.isDemo
+          ? '<span class="badge badge-warn">โหมดข้อมูลสาธิต (Local เท่านั้น — ไม่บันทึกทับฐานข้อมูลจริง)</span>'
+          : (failedEntries.length
+            ? `<span class="badge badge-danger">ซิงก์ขึ้นฐานข้อมูลไม่สำเร็จ ${failedEntries.length} รายการ</span>`
+            : (isLive
+              ? (unsynced > 0
+                ? `<span class="badge badge-warn">กำลังรอซิงก์ ${unsynced} รายการขึ้น Cloud</span>`
+                : '<span class="badge badge-success">ข้อมูลทั้งหมดบันทึกขึ้นฐานข้อมูล Firebase Cloud แล้ว</span>')
+              : '<span class="badge badge-warn">โหมดออฟไลน์เฉพาะเครื่อง (ข้อมูลยังไม่ขึ้นฐานข้อมูล Cloud)</span>'));
+
+        const errHtml = failedEntries.length
+          ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--sem-danger-bg);color:var(--sem-danger);font-size:0.8rem;text-align:left;max-height:130px;overflow:auto;"><strong>รายละเอียดข้อผิดพลาด:</strong><br/>${failedEntries.map(([k, v]) => `• <code>${escapeHtml(k)}</code>: ${escapeHtml(v)}`).join('<br/>')}</div>`
+          : (Cloud.lastError ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--sem-warn-bg);color:var(--sem-warn);font-size:0.8rem;text-align:left;"><strong>หมายเหตุล่าสุด:</strong> ${escapeHtml(Cloud.lastError)}</div>` : '');
+
+        const authGuidance = !isLive && cfg
+          ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--sem-info-bg);color:var(--ink-primary);font-size:0.8rem;text-align:left;">บัญชีปัจจุบันเข้าสู่ระบบแบบออฟไลน์ (Local) กรุณากด <strong>ออกจากระบบ</strong> แล้วล็อกอินใหม่ขณะเชื่อมต่ออินเทอร์เน็ตเพื่อให้ข้อมูลซิงก์ระหว่าง Staff และ Admin แบบ Real-time</div>`
+          : '';
+
+        if (!window.Swal) return;
+        const res = await window.Swal.fire({
+          title: 'สถานะการบันทึกฐานข้อมูล Cloud',
+          width: 540,
+          html: `
+            <div style="text-align:left;font-size:0.85rem;display:flex;flex-direction:column;gap:8px;">
+              <div style="text-align:center;margin-bottom:4px;">${statusSummary}</div>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;padding:10px;border-radius:12px;background:var(--surface-well);">
+                <span style="color:var(--ink-muted);">โปรเจกต์ Firebase:</span><strong class="mono">${escapeHtml(cfg?.projectId || 'ยังไม่ตั้งค่า')}</strong>
+                <span style="color:var(--ink-muted);">บัญชี Cloud Auth:</span><strong class="mono">${escapeHtml(Cloud.auth?.currentUser?.email || 'ยังไม่ได้ล็อกอิน Cloud')}</strong>
+                <span style="color:var(--ink-muted);">Real-time Sync:</span><strong>${Cloud.realtimeActive ? 'เปิดใช้งาน (อัปเดตอัตโนมัติทุกเครื่อง)' : 'ปิด / รอเชื่อมต่อ'}</strong>
+                <span style="color:var(--ink-muted);">ซิงก์ล่าสุด:</span><strong class="tabular">${escapeHtml(lastSyncStr)}</strong>
+                <span style="color:var(--ink-muted);">ข้อมูลในเครื่อง:</span><strong class="tabular">Lot ${state.lots.length} · ปรุง ${state.blends.length} · บรรจุภัณฑ์ ${state.packagingReturns.length} · ตัวอย่าง ${state.samples.length}</strong>
+                <span style="color:var(--ink-muted);">รายการรอซิงก์:</span><strong class="tabular">${unsynced} รายการ</strong>
+              </div>
+              ${errHtml}
+              ${authGuidance}
+            </div>
+          `,
+          showCancelButton: true,
+          showDenyButton: Boolean(state.isDemo && isLive),
+          confirmButtonText: isLive ? 'ซิงก์ & ดึงข้อมูลล่าสุดทันที' : 'ลองเชื่อมต่อ Cloud',
+          denyButtonText: 'ออกจากโหมดสาธิต → โหลดข้อมูลจริง',
+          cancelButtonText: 'ปิด',
+          customClass: { popup: 'liquid-swal' }
+        });
+
+        if (res.isDenied && state.isDemo) {
+          await exitDemoToLiveCloud();
+          return;
+        }
+        if (res.isConfirmed) {
+          if (!Cloud.connected) await Cloud.connect();
+          if (Cloud.isLiveAuthenticated()) {
+            const pushed = await Cloud.syncSnapshot(state, { force: true });
+            await Cloud.pullFromCloud(false);
+            Cloud.startRealtimeListeners();
+            renderAll();
+            renderSyncStatusUI();
+            if (pushed || Cloud.failedDocs.size === 0) {
+              playFeedback('success');
+              showToast('ซิงก์ข้อมูลกับ Firebase Cloud สำเร็จ', 'ข้อมูลในเครื่องตรงกับฐานข้อมูลจริงแล้ว', 'success');
+            }
+          } else {
+            renderSyncStatusUI();
+            showToast('ยังไม่เชื่อมต่อบัญชี Cloud', 'กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่ขณะมีอินเทอร์เน็ต', 'warn');
+          }
+        }
+      }
+
+      async function exitDemoToLiveCloud() {
+        state.isDemo = false;
+        state.explicitDemo = false;
+        state.demoDismissed = true;
+        if (!Cloud.connected && Cloud.getActiveConfig()) await Cloud.connect();
+        if (Cloud.isLiveAuthenticated()) {
+          await Cloud.pullFromCloud(true);
+          Cloud.startRealtimeListeners();
+          playFeedback('success');
+          renderAll();
+          showToast('โหลดข้อมูลจริงจาก Cloud แล้ว', `แสดงข้อมูลจริงล่าสุด (${state.lots.length} Lot · ${state.blends.length} รอบปรุง)`, 'success');
+        } else {
+          state = createEmptyState();
+          Storage.save(state);
+          renderAll();
+          showToast('ออกจากโหมดสาธิตแล้ว', 'ระบบพร้อมบันทึกข้อมูลโรงงานจริง', 'info');
+        }
+      }
+
       function persist(opKind = 'write', count = 1) {
         if (opKind) trackQuota(opKind, count, 640);
+        if (!Cloud.isLiveAuthenticated() && !state.isDemo) {
+          // Flag newly created records without cloud IDs so offline work merges safely upon reconnection
+          const cols = [
+            ['lots', state.lots],
+            ['blends', state.blends],
+            ['packaging_returns', state.packagingReturns],
+            ['samples', state.samples],
+            ['po_memos', state.poMemos]
+          ];
+          cols.forEach(([col, arr]) => {
+            (arr || []).forEach((item) => {
+              if (item && item.id && !Cloud.knownIds[col].has(item.id)) {
+                item._offlineUnsynced = true;
+              }
+            });
+          });
+        }
         Storage.save(state);
-        if (Cloud.connected) Cloud.syncSnapshot(state);
+        renderSyncStatusUI();
+        if (Cloud.isLiveAuthenticated() && !state.isDemo) {
+          Cloud.syncSnapshot(state);
+        }
       }
 
       /* =====================================================================
@@ -6713,6 +7498,7 @@
         renderReportSheet();
         renderSettingsForm();
         renderFirebaseQuotaMonitor();
+        renderSyncStatusUI();
         renderNotifications();
         if (activeTrackLotId && document.getElementById('trackModalBackdrop')?.classList.contains('open')) {
           renderLotTracker(activeTrackLotId);
@@ -7056,11 +7842,12 @@
         }
         const connBadge = document.getElementById('fbCloudConnBadge');
         if (connBadge) {
-          connBadge.textContent = Cloud.connected ? `เชื่อมต่อ Cloud: ${Cloud.getActiveConfig()?.projectId}` : 'Local PWA (บันทึกตัวนับพร้อมซิงก์)';
-          connBadge.className = Cloud.connected ? 'badge badge-success' : 'badge badge-info';
+          const isLive = Cloud.isLiveAuthenticated();
+          connBadge.textContent = isLive ? `เชื่อมต่อ Cloud: ${Cloud.getActiveConfig()?.projectId}` : (Cloud.getActiveConfig() ? 'ยังไม่ล็อกอิน Firebase Auth (Local)' : 'Local PWA (บันทึกตัวนับพร้อมซิงก์)');
+          connBadge.className = isLive ? 'badge badge-success' : 'badge badge-warn';
         }
         const storageBadge = document.getElementById('storageBadge');
-        if (storageBadge) storageBadge.textContent = Cloud.connected ? 'Firebase Live' : 'Local PWA';
+        if (storageBadge) storageBadge.textContent = Cloud.isLiveAuthenticated() ? 'Firebase Live' : 'Local PWA';
 
         grid.innerHTML = metrics
           .map((m) => {
@@ -7818,7 +8605,10 @@
             return `
               <tr class="lot-row-clickable" data-track-row="${lot.id}">
                 <td>
-                  <div class="mono" style="font-weight:700;color:var(--accent);">${escapeHtml(lot.lotNo)}</div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="mono" style="font-weight:700;color:var(--accent);">${escapeHtml(lot.lotNo)}</span>
+                    ${Cloud.getRecordSyncBadge('lots', lot)}
+                  </div>
                   <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     ${lot.poNo
                       ? `<span class="mono" style="font-size:0.78rem;color:var(--ink-secondary);">PO: ${escapeHtml(lot.poNo)}</span>`
@@ -7918,7 +8708,16 @@
               <label style="font-size:0.78rem;">รับเข้า (kg)<input type="number" step="0.01" min="0" class="input tabular sw-init" style="min-height:34px;padding:4px 8px;" value="${it.initialKg}"/></label>
               <label style="font-size:0.78rem;">คงเหลือ (kg)<input type="number" step="0.01" min="0" class="input tabular sw-rem" style="min-height:34px;padding:4px 8px;" value="${it.remainingKg}"/></label>
               <label style="font-size:0.78rem;">วันผลิต (MFG)<input type="date" class="input tabular sw-mfg" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.mfgDate)}"/></label>
-              <label style="font-size:0.78rem;">วันหมดอายุ (EXP)<input type="date" class="input tabular sw-exp" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.expDate)}"/></label>
+              <div style="font-size:0.78rem;">
+                <div class="exp-label-row">
+                  <span>วันหมดอายุ (EXP)</span>
+                  <span class="exp-preset-group">
+                    <button type="button" class="exp-preset-btn sw-exp-6m" title="ตั้งวันหมดอายุ = MFG + 6 เดือน">+6ด.</button>
+                    <button type="button" class="exp-preset-btn sw-exp-1y" title="ตั้งวันหมดอายุ = MFG + 1 ปี">+1ปี</button>
+                  </span>
+                </div>
+                <input type="date" class="input tabular sw-exp" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.expDate)}"/>
+              </div>
               <div style="grid-column:1/-1;text-align:right;"><button type="button" class="btn btn-glass btn-sm sw-del-item" data-del-idx="${idx}" style="min-height:26px;padding:0 8px;font-size:0.74rem;color:var(--sem-danger);">ลบรายการนี้</button></div>
             </div>
           `;
@@ -7969,6 +8768,23 @@
                   readDomIntoDraft();
                   draftItems.splice(Number(btn.dataset.delIdx), 1);
                   rerender();
+                });
+              });
+              wrap.querySelectorAll('.sw-lot-item').forEach((rowEl) => {
+                const mfgEl = rowEl.querySelector('.sw-mfg');
+                const expEl = rowEl.querySelector('.sw-exp');
+                mfgEl?.addEventListener('change', () => {
+                  if (mfgEl.value && expEl) expEl.value = addYearsISO(mfgEl.value, 1);
+                });
+                rowEl.querySelector('.sw-exp-6m')?.addEventListener('click', () => {
+                  const base = mfgEl?.value || todayISO();
+                  if (mfgEl && !mfgEl.value) mfgEl.value = base;
+                  if (expEl) expEl.value = addMonthsISO(base, 6);
+                });
+                rowEl.querySelector('.sw-exp-1y')?.addEventListener('click', () => {
+                  const base = mfgEl?.value || todayISO();
+                  if (mfgEl && !mfgEl.value) mfgEl.value = base;
+                  if (expEl) expEl.value = addYearsISO(base, 1);
                 });
               });
             };
@@ -8408,7 +9224,10 @@
               return `
                 <tr>
                   <td class="tabular">${formatThaiDate(b.date)}</td>
-                  <td class="mono" style="font-weight:600;">${escapeHtml(b.refNo)}</td>
+                  <td class="mono" style="font-weight:600;">
+                    <div>${escapeHtml(b.refNo)}</div>
+                    <div style="margin-top:3px;">${Cloud.getRecordSyncBadge('blends', b)}</div>
+                  </td>
                   <td class="td-num"><strong>A:${b.setA}</strong> / <strong>B:${b.setB}</strong></td>
                   <td class="td-num">${b.setA > 0 ? `${fmtNum(litersA)} ลิตร` : 'เฉพาะชุด B'}</td>
                   <td class="tabular" style="font-size:0.81rem;">${usedStr} kg</td>
@@ -8541,7 +9360,10 @@
           .map((r) => `
             <tr>
               <td class="tabular" style="white-space:nowrap;">${formatThaiDate(r.date)}</td>
-              <td class="mono" style="white-space:nowrap;">${escapeHtml(r.docNo || '—')}</td>
+              <td class="mono" style="white-space:nowrap;">
+                <div>${escapeHtml(r.docNo || '—')}</div>
+                <div style="margin-top:2px;">${Cloud.getRecordSyncBadge('packaging_returns', r)}</div>
+              </td>
               <td class="td-num"><strong>${fmtNum(r.sets)} ชุด</strong></td>
               <td class="td-num">${fmtNum(calcBoxes(r.sets))} กล่อง</td>
               <td><span class="badge ${String(r.condition || '').includes('พร้อม') ? 'badge-success' : 'badge-warn'}">${escapeHtml(r.condition)}</span></td>
@@ -8780,7 +9602,10 @@
             const qcClass = sm.qc.includes('ผ่าน') ? 'badge-success' : sm.qc.includes('รอ') ? 'badge-warn' : 'badge-danger';
             return `
               <tr>
-                <td class="mono" style="font-weight:600;">${escapeHtml(sm.id)}</td>
+                <td class="mono" style="font-weight:600;">
+                  <div>${escapeHtml(sm.id)}</div>
+                  <div style="margin-top:2px;">${Cloud.getRecordSyncBadge('samples', raw)}</div>
+                </td>
                 <td>
                   <div class="mono" style="font-weight:600;">${escapeHtml(sm.lotNo)} · ${escapeHtml(sm.batchNo || '—')}</div>
                   <div class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(sm.poNo)}${sm.matNo ? ` · Mat: ${escapeHtml(sm.matNo)}` : ''}</div>
@@ -9390,6 +10215,10 @@
 
       function logoutUser() {
         currentUser = null;
+        Cloud.stopRealtimeListeners();
+        Cloud.clearTracking();
+        Cloud.syncStatus = 'offline';
+        Cloud.lastError = '';
         try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
         if (Cloud.connected && Cloud.authMod && Cloud.auth) {
           Cloud.authMod.signOut(Cloud.auth).catch(() => {});
@@ -9398,6 +10227,7 @@
         document.getElementById('err-login').classList.remove('visible');
         switchView('dashboard');
         applyAuthUI();
+        renderSyncStatusUI();
         playFeedback('tap');
         showToast('ออกจากระบบแล้ว', 'กรุณาเข้าสู่ระบบใหม่เพื่อใช้งาน Flavour Logs', 'info');
       }
@@ -9426,14 +10256,16 @@
         const flv = skuCode ? getFlavourByCode(skuCode) : (flavours[0] || DEFAULT_FLAVOURS[0]);
         const today = todayISO();
         const ym = today.slice(2, 4) + today.slice(5, 7);
+        const mfg = opts.mfgDate ?? '';
+        const exp = opts.expDate ?? (mfg ? addYearsISO(mfg, 1) : '');
         return {
           sku: flv.code,
           matNo: opts.matNo ?? `MAT-${flv.code}`,
           batchNo: opts.batchNo ?? `B-${flv.short}${ym}`,
           qty: opts.qty ?? flv.lotKg,
           deliveryDate: opts.deliveryDate ?? today,
-          mfgDate: opts.mfgDate ?? addDaysISO(today, -90),
-          expDate: opts.expDate ?? addDaysISO(today, 640)
+          mfgDate: mfg,
+          expDate: exp
         };
       }
 
@@ -9503,7 +10335,13 @@
                   <input type="date" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-mfg="${idx}" value="${escapeHtml(it.mfgDate || '')}" />
                 </div>
                 <div class="field">
-                  <label style="font-size:0.78rem;">วันหมดอายุ (EXP)</label>
+                  <div class="exp-label-row">
+                    <label style="font-size:0.78rem;margin:0;">วันหมดอายุ (EXP · อัตโนมัติ +1 ปี)</label>
+                    <span class="exp-preset-group">
+                      <button type="button" class="exp-preset-btn" data-lot-exp-months="6" data-lot-exp-idx="${idx}" title="ตั้งวันหมดอายุเป็น MFG + 6 เดือน">+6ด.</button>
+                      <button type="button" class="exp-preset-btn" data-lot-exp-months="12" data-lot-exp-idx="${idx}" title="ตั้งวันหมดอายุเป็น MFG + 1 ปี">+1ปี</button>
+                    </span>
+                  </div>
                   <input type="date" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-exp="${idx}" value="${escapeHtml(it.expDate || '')}" />
                 </div>
               </div>
@@ -9540,10 +10378,37 @@
           inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemDeliv)].deliveryDate = inp.value; });
         });
         wrap.querySelectorAll('[data-lot-item-mfg]').forEach((inp) => {
-          inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemMfg)].mfgDate = inp.value; });
+          const syncExpFromMfg = () => {
+            const idx = Number(inp.dataset.lotItemMfg);
+            const mfgVal = inp.value;
+            lotFormItems[idx].mfgDate = mfgVal;
+            if (mfgVal) {
+              const autoExp = addYearsISO(mfgVal, 1);
+              lotFormItems[idx].expDate = autoExp;
+              const expInp = wrap.querySelector(`[data-lot-item-exp="${idx}"]`);
+              if (expInp) expInp.value = autoExp;
+            }
+          };
+          inp.addEventListener('change', syncExpFromMfg);
+          inp.addEventListener('input', syncExpFromMfg);
         });
         wrap.querySelectorAll('[data-lot-item-exp]').forEach((inp) => {
           inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemExp)].expDate = inp.value; });
+          inp.addEventListener('change', () => { lotFormItems[Number(inp.dataset.lotItemExp)].expDate = inp.value; });
+        });
+        wrap.querySelectorAll('[data-lot-exp-months]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.lotExpIdx);
+            const months = Number(btn.dataset.lotExpMonths || 12);
+            const baseMfg = lotFormItems[idx].mfgDate || todayISO();
+            lotFormItems[idx].mfgDate = baseMfg;
+            lotFormItems[idx].expDate = addMonthsISO(baseMfg, months);
+            const mfgInp = wrap.querySelector(`[data-lot-item-mfg="${idx}"]`);
+            const expInp = wrap.querySelector(`[data-lot-item-exp="${idx}"]`);
+            if (mfgInp) mfgInp.value = baseMfg;
+            if (expInp) expInp.value = lotFormItems[idx].expDate;
+            playFeedback('tap');
+          });
         });
         wrap.querySelectorAll('[data-lot-item-del]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -9555,17 +10420,18 @@
         updateLotItemsSummaryOnly();
       }
 
-      function prefillFullLotItems(delivOffset = 0, mfgOffset = -90, expOffset = 640) {
+      function prefillFullLotItems(delivOffset = 0, mfgOffset = -30) {
         const today = todayISO();
         const ym = today.slice(2, 4) + today.slice(5, 7);
+        const mfgBase = addDaysISO(today, mfgOffset);
         lotFormItems = getFlavours().map((f, idx) => ({
           sku: f.code,
           matNo: `MAT-${f.code}`,
           batchNo: `B-${f.short}${ym}${String.fromCharCode(65 + (idx % 26))}`,
           qty: f.lotKg,
           deliveryDate: addDaysISO(today, delivOffset),
-          mfgDate: addDaysISO(today, mfgOffset),
-          expDate: addDaysISO(today, expOffset)
+          mfgDate: mfgBase,
+          expDate: addYearsISO(mfgBase, 1)
         }));
         renderLotItemsEditor();
       }
@@ -9577,7 +10443,7 @@
         document.getElementById('lotNo').value = `LOT-${ym}-${seq}`;
         document.getElementById('poNo').value = '';
         document.getElementById('poStage').value = '1';
-        prefillFullLotItems(state.config.leadTimeDays || 90, 25, 755);
+        prefillFullLotItems(state.config.leadTimeDays || 90, 25);
       }
 
       function initDefaultFormDates() {
@@ -9851,12 +10717,18 @@
           }
 
           let authed = null;
-          // Try live Firebase Auth first if Cloud config exists
+          let cloudLoginFailedMsg = '';
+          // Ensure runtime firebase-config.js is loaded before attempting Firebase Auth (fixes slow mobile race condition)
+          if (!Cloud.getActiveConfig()) {
+            await loadRuntimeFirebaseConfig();
+          }
           if (Cloud.getActiveConfig()) {
             try {
               authed = await Cloud.signIn(username, password);
-              if (authed) await Cloud.pullFromCloud();
-            } catch (_) { /* fallback to offline SHA-256 verification */ }
+            } catch (cloudErr) {
+              cloudLoginFailedMsg = Cloud.lastAuthError || cloudErr?.code || 'เชื่อมต่อ Firebase Auth ไม่สำเร็จ';
+              console.warn('Firebase Auth fallback to offline SHA-256:', cloudErr);
+            }
           }
           if (!authed && AUTH_HASHES[username]) {
             const digest = await sha256Hex(`flavour-logs-salt-v1:${username}:${password}`);
@@ -9880,16 +10752,62 @@
             store.setItem(SESSION_KEY, JSON.stringify(authed));
           } catch (_) {}
 
+          if (authed.mode === 'Firebase Auth' && Cloud.isLiveAuthenticated()) {
+            await Cloud.pullFromCloud(true);
+            Cloud.startRealtimeListeners();
+            // Push any offline-queued real records created before reconnect
+            if (!state.isDemo && Cloud.getUnsyncedCount() > 0) {
+              Cloud.syncSnapshot(state);
+            }
+          } else {
+            Cloud.syncStatus = 'offline';
+            if (cloudLoginFailedMsg) Cloud.lastError = cloudLoginFailedMsg;
+          }
+
           applyAuthUI();
           renderAll();
+          renderSyncStatusUI();
           playFeedback('success');
-          showToast('เข้าสู่ระบบสำเร็จ', `ยินดีต้อนรับ ${authed.role === 'admin' ? 'Admin (สิทธิ์เต็ม)' : 'Staff (ฝ่ายปฏิบัติการ)'}`, 'success');
+          if (authed.mode === 'Firebase Auth') {
+            showToast('เข้าสู่ระบบและเชื่อมต่อ Cloud สำเร็จ', `ยินดีต้อนรับ ${authed.role === 'admin' ? 'Admin' : 'Staff'} · ข้อมูลซิงก์แบบ Real-time แล้ว`, 'success');
+          } else {
+            showToast(
+              'เข้าสู่ระบบโหมดออฟไลน์ (เฉพาะเครื่อง)',
+              cloudLoginFailedMsg
+                ? `ยังไม่ได้เชื่อมต่อ Cloud (${cloudLoginFailedMsg}) ข้อมูลจะเก็บเฉพาะในเครื่องนี้ก่อน`
+                : 'ทำงานแบบ Local PWA — ยังไม่ได้เชื่อมต่อ Firebase Cloud',
+              'warn'
+            );
+          }
         });
 
         document.getElementById('btnSidebarLogout')?.addEventListener('click', logoutUser);
         document.getElementById('btnProfileLogout')?.addEventListener('click', logoutUser);
         document.getElementById('btnProfileTheme')?.addEventListener('click', () => document.getElementById('btnThemeToggle').click());
         document.getElementById('btnProfileSound')?.addEventListener('click', () => document.getElementById('btnSoundToggle').click());
+        document.getElementById('btnCloudSyncPill')?.addEventListener('click', openCloudSyncDiagnosticsModal);
+        document.getElementById('sidebarCloudChip')?.addEventListener('click', openCloudSyncDiagnosticsModal);
+        document.getElementById('btnProfileCloudSync')?.addEventListener('click', openCloudSyncDiagnosticsModal);
+        document.getElementById('btnExitDemoToCloud')?.addEventListener('click', exitDemoToLiveCloud);
+        document.addEventListener('click', (e) => {
+          if (e.target.closest?.('[data-retry-sync]')) {
+            e.stopPropagation();
+            openCloudSyncDiagnosticsModal();
+          }
+        });
+        window.addEventListener('online', async () => {
+          renderSyncStatusUI();
+          if (Cloud.isLiveAuthenticated() && !state.isDemo) {
+            await Cloud.syncSnapshot(state);
+            await Cloud.pullFromCloud(false);
+            Cloud.startRealtimeListeners();
+            renderAll();
+          }
+        });
+        window.addEventListener('offline', () => {
+          Cloud.syncStatus = 'offline';
+          renderSyncStatusUI();
+        });
 
         // Navigation
         document.querySelectorAll('.nav-btn[data-view], .dock-btn[data-view]').forEach((btn) => {
@@ -10375,7 +11293,7 @@
                 ? lot.items[al.itemIdx]
                 : lot?.items.find((x) => x.sku === s.code);
               if (item) item.remainingKg = al.afterKg;
-              allocLabels.add(`${al.lotNo}/${al.batchNo}`);
+              allocLabels.add(al.batchNo ? `${al.lotNo}/${al.batchNo}` : al.lotNo);
               deductionDetails.push({ lotId: al.lotId, sku: s.code, takeKg: al.takeKg });
             });
           }
@@ -11095,14 +12013,25 @@
 
         document.getElementById('btnSyncCloudNow')?.addEventListener('click', async () => {
           if (!Cloud.connected) await Cloud.connect();
-          const synced = await Cloud.syncSnapshot(state);
+          if (!Cloud.isLiveAuthenticated()) {
+            renderSyncStatusUI();
+            playFeedback('warn');
+            showToast('ยังไม่ได้ล็อกอิน Firebase Cloud', 'กรุณาออกจากระบบแล้วล็อกอินใหม่ขณะมีอินเทอร์เน็ต', 'warn');
+            return;
+          }
+          if (state.isDemo) {
+            await exitDemoToLiveCloud();
+            return;
+          }
+          const synced = await Cloud.syncSnapshot(state, { force: true });
+          await Cloud.pullFromCloud(false);
+          Cloud.startRealtimeListeners();
+          renderAll();
           renderFirebaseQuotaMonitor();
+          renderSyncStatusUI();
           if (synced) {
             playFeedback('success');
-            showToast('ซิงก์ Firebase Cloud สำเร็จ', 'อัปเดตสูตรและสถิติการใช้งานขึ้น Firestore แล้ว', 'success');
-          } else {
-            playFeedback('tap');
-            showToast('โหมดออฟไลน์ Local PWA', 'กรอก Firebase Web Config และล็อกอินด้วย Firebase Auth เพื่อซิงก์ขึ้น Cloud', 'info');
+            showToast('ซิงก์ Firebase Cloud สำเร็จ', 'อัปเดตและดึงข้อมูลล่าสุดจาก Firestore เรียบร้อยแล้ว', 'success');
           }
         });
 
@@ -11132,7 +12061,7 @@
           delete safeConfig.firebase; // Never export Firebase credentials into offline files
           const backupPayload = {
             schema: 'flavour-logs-offline-backup',
-            appVersion: '2.7.0',
+            appVersion: '2.8.0',
             exportedAt: new Date().toISOString(),
             exportedBy: currentUser.username,
             emptySetBReady: Number(state.emptySetBReady || 0),
@@ -11209,18 +12138,22 @@
 
         document.getElementById('btnResetDemo').addEventListener('click', async () => {
           const ok = await confirmDialog({
-            title: 'โหลดข้อมูลสาธิตเริ่มต้นใหม่?',
-            html: 'ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลสาธิตสำหรับทดสอบครบทุกฟังก์ชัน',
+            title: 'เปิดโหมดข้อมูลสาธิต (Local Preview)?',
+            html: 'ระบบจะแสดงข้อมูลสาธิตครบทุกฟังก์ชันเฉพาะบนเครื่องนี้ <b>โดยไม่เขียนทับข้อมูลจริงบนฐานข้อมูล Firebase Cloud</b> (สามารถกด "กลับสู่ข้อมูลจริงบน Cloud" ที่แถบด้านบนได้ตลอดเวลา)',
             confirmText: 'โหลดข้อมูลสาธิต'
           });
           if (!ok) return;
+          const keepFb = state.config?.firebase;
           state = createSeedState();
+          if (keepFb) state.config.firebase = keepFb;
           normalizeStateInPlace();
           blendSelectedSkus = null;
           resetManualRems();
           renderBlendRemGrid(true);
-          persist(); applyPrefs(); renderAll(); playFeedback('success');
-          showToast('รีเซ็ตข้อมูลสาธิตแล้ว', 'พร้อมทดสอบทุกฟีเจอร์อีกครั้ง', 'info');
+          Storage.save(state);
+          Cloud.syncStatus = 'demo';
+          applyPrefs(); renderAll(); renderSyncStatusUI(); playFeedback('success');
+          showToast('เปิดโหมดข้อมูลสาธิต (Local)', 'ข้อมูลจริงบน Cloud ไม่ถูกกระทบ · กด "กลับสู่ข้อมูลจริงบน Cloud" เมื่อทดสอบเสร็จ', 'info');
         });
 
         document.getElementById('btnClearReal').addEventListener('click', async () => {
@@ -11269,16 +12202,19 @@
          ===================================================================== */
       function registerServiceWorker() {
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            reg.update().catch(() => {});
+          }).catch(() => {});
         }
       }
 
       async function loadRuntimeFirebaseConfig() {
         if (location.protocol !== 'https:') return;
+        if (window.FLAVOUR_FIREBASE_CONFIG) return;
         try {
           await new Promise((resolve) => {
             const s = document.createElement('script');
-            s.src = './firebase-config.js';
+            s.src = `./firebase-config.js?t=${Date.now()}`;
             s.onload = resolve;
             s.onerror = resolve;
             document.head.appendChild(s);
@@ -11292,17 +12228,29 @@
         initDefaultFormDates();
         bindEvents();
         await Promise.all([initWasmEngine(), loadRuntimeFirebaseConfig()]);
-        if (Cloud.getActiveConfig()) {
-          Cloud.connect().then(async (ok) => {
-            if (ok && Cloud.auth?.currentUser && currentUser) {
-              await Cloud.pullFromCloud();
-              renderAll();
-            }
-            renderFirebaseQuotaMonitor();
-          }).catch(() => {});
-        }
         applyAuthUI();
         renderAll();
+        renderSyncStatusUI();
+        if (Cloud.getActiveConfig()) {
+          Cloud.connect().then(async (ok) => {
+            if (ok && Cloud.isLiveAuthenticated() && currentUser) {
+              currentUser.mode = 'Firebase Auth';
+              currentUser.email = Cloud.auth.currentUser.email || currentUser.email;
+              await Cloud.pullFromCloud(false);
+              Cloud.startRealtimeListeners();
+              if (!state.isDemo && Cloud.getUnsyncedCount() > 0) {
+                Cloud.syncSnapshot(state);
+              }
+              applyAuthUI();
+              renderAll();
+            } else if (currentUser) {
+              Cloud.syncStatus = 'offline';
+              Cloud.lastError = 'เซสชันนี้ล็อกอินแบบ Local — กดออกจากระบบแล้วล็อกอินใหม่เพื่อซิงก์กับ Firebase Cloud';
+            }
+            renderFirebaseQuotaMonitor();
+            renderSyncStatusUI();
+          }).catch(() => {});
+        }
         if (!currentUser) Motion.loginEnter();
         else Motion.viewEnter(document.getElementById(`view-${currentView}`));
         registerServiceWorker();

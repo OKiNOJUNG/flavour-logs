@@ -1,11 +1,12 @@
-# Flavour Logs PWA (v2.7.0)
+# Flavour Logs PWA (v2.8.0)
 
 Offline-first Progressive Web App (PWA) for managing dynamic liquor flavour concentrates (default 4 SKUs: `GR-635743`, `RI-369456`, `HO-819319`, `MA-329592` — fully customizable via Admin Control Center) across **โรงงานสุรากระทิงแดง** (Set A) and **โรงงานสุรากาญจนสิงขร** (Set B).
 
 ## Core Capabilities
 - **Admin Dynamic Flavour Catalog (Add / Edit / Delete)**: Manage Flavour SKUs, short codes, PO memo labels, 8 theme-aware color badges, Set A/B rates, and standard Lot quantities in Admin Control Center — automatically propagates across formulas, Dashboard, Lot/PO intake, PO Memo dropdowns, Blending FEFO, Samples, and A4 PDF Reports (with automatic SKU rename migration).
 - **Rust / WebAssembly Compute Core (`490B` embedded `.wasm`)**: Instant FEFO inventory deduction, bottleneck pair capacity across all active Flavours, decoupled Set B returned container pool (`emptySetBReady`) + Max Set A calculation, drums (`25 kg`), boxes (`20 sets/box`), and alcohol volume (`30,000 L/pair`).
-- **Flexible Lot / PO Intake, Mat NO., Per-Flavour Delivery Date, Staff/Admin Edit-Delete & 1-Click Stage Advance**: No Order No. or PO Order Date field; only **Lot No. (`*`)** and **Flow Path Stage (`*`)** are required; optional deferred PO No. (`+ ใส่ PO`); dynamic `+ เพิ่ม Flavour` rows (0–20 items) with per-Flavour **`Mat NO.`**, `Batch`, `kg`, **individual delivery date**, `MFG`, and `EXP`; instant one-click stage advancement; both `admin` and `staff` can edit and delete Lot/PO and Packaging Return records directly in tables and sync to Firestore.
+- **Real-Time Multi-Device Firebase Cloud Sync & Visible Sync Status (v2.8)**: Live Firestore `onSnapshot` listeners propagate Staff mobile entries to Admin devices automatically; isolated per-document delta sync prevents one bad record from blocking others; visible Cloud Sync Status pills (Topbar, Sidebar, Profile, and per-row `Cloud แล้ว` / `กำลังซิงก์...` / `ซิงก์ไม่ผ่าน` / `เฉพาะเครื่อง`) with diagnostics & retry modal; Demo Mode stays local-only with 1-click return to live Cloud data.
+- **Flexible Lot / PO Intake, Mat NO., Per-Flavour Delivery Date, Auto-EXP (+1 Year) & Staff/Admin Edit-Delete**: No Order No. or PO Order Date field; only **Lot No. (`*`)** and **Flow Path Stage (`*`)** are required; optional deferred PO No. (`+ ใส่ PO`); dynamic `+ เพิ่ม Flavour` rows (0–20 items) with per-Flavour **`Mat NO.`**, `Batch`, `kg`, **individual delivery date**, `MFG`, and **`EXP` auto-filled to `MFG + 1 year`** (with quick `+6ด.` / `+1ปี` buttons and full manual editing); instant one-click stage advancement; both `admin` and `staff` can edit and delete Lot/PO and Packaging Return records directly in tables and sync to Firestore.
 - **Process Tracking Timeline Modal**: Split-panel courier-style vertical timeline in Liquid Glass system theme showing start-to-finish status progression (Stage 1 → 6), real timestamps (`statusHistory`), active stage highlight, per-Flavour `Mat NO.`, individual delivery dates, batch MFG/EXP details, QC sample progress, and quick PO/stage controls.
 - **Responsive Mobile PO Memo (A4), Blue-Ink Signature & Dynamic Item Picker**: Mobile tab switcher (`แก้ไขข้อมูล` / `ตัวอย่าง A4`), smooth horizontal A4 scrolling plus fit-to-screen toggle, crisp blue ballpoint handwritten signature above `( นางสาวพัชรี นิปัทธหัตถพงศ์ )` (toggleable, embedded offline-safe PNG for print & PDF), and `+ เพิ่มรายการ` dropdown listing all Admin Flavours (auto-filling editable standard quantity) plus `อื่นๆ (กรอกรายการเอง)` for custom items/enzymes.
 - **Unified Thai Table Date Format (`28 มิ.ย. 69`)**: Standardized `DD เดือนย่อ พ.ศ. 2 หลัก` formatting across every operational table, bottle label, timeline, and A4 PDF report with pixel-aligned `th.td-num`/`td.td-num` headers.
@@ -22,7 +23,7 @@ Offline-first Progressive Web App (PWA) for managing dynamic liquor flavour conc
 - Strict `firestore.rules` (`rules_version = '2'`) supporting dynamic SKU catalog (`<= 30`), optional `poNo`/`orderDate`/`deliveryDate`/`items` (`0..20`), per-item `matNo`/`deliveryDate`/`mfgDate`/`expDate`, `samples.matNo`, `po_memos.showSignature`, `statusHistory`, and explicit default deny.
 
 ## Documentation
-- [System Design v2.7](docs/SYSTEM_DESIGN.md)
-- [User Manual v2.7 (Thai)](docs/USER_MANUAL.md)
+- [System Design v2.8](docs/SYSTEM_DESIGN.md)
+- [User Manual v2.8 (Thai)](docs/USER_MANUAL.md)
 - [Security & Deployment Guide](docs/SECURITY_AND_DEPLOY.md)
 - [Rust Core](rust-core/README.md)

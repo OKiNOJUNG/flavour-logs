@@ -1,6 +1,6 @@
 # เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
 
-**เวอร์ชัน:** 2.7.0  
+**เวอร์ชัน:** 2.8.0  
 **ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
 **สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Dynamic Flavour Catalog Engine + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
 **URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
@@ -41,13 +41,13 @@
 
 ---
 
-## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.7)
+## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.8)
 
 ```mermaid
 flowchart TD
     USER["ผู้ใช้งาน (Desktop & Mobile PWA)<br/>Login Gate (staff / admin)"]
     UI["PWA Shell (index.html)<br/>Green/Blue Liquid Glass 60-30-10<br/>Mobile Home + Radial Arc FAB"]
-    SW["Service Worker (sw.js v2.7.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
+    SW["Service Worker (sw.js v2.8.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
     WASM["Compute Core (Rust -> WebAssembly)<br/>490B Inline .wasm + JS Parity Fallback"]
     DASH["Interlinked Insights Dashboard<br/>FEFO · PO ETA · Set B Pool · Expiry · QC"]
     ARCH["ผัง Flow Path PO-to-Delivery Pipeline<br/>6-Stage Typed JSON IR + archify-diagram.html"]
@@ -109,24 +109,21 @@ flowchart TD
 | **Staff** (ฝ่ายปฏิบัติการ) | `staff` | `staff@flavourlogs.local` | ดู Dashboard, รับเข้า/แก้ไข/ลบ Lot & เลื่อนขั้นทีละขั้น (+1), ปรุงหัวเชื้อตัดสต๊อก FEFO / Undo, บันทึก/แก้ไข/ลบรับคืนบรรจุภัณฑ์ & อัปเดต `emptySetBReady`, เก็บตัวอย่าง & พิมพ์ Label, ปฏิทิน, Export PDF A4, เคลียร์แจ้งเตือน (`cleared: true`). **ไม่เห็นและไม่สามารถเข้าหน้าตั้งค่าสูตร/Admin หรือย้อนสถานะ PO ได้** |
 | **Admin** (ผู้ดูแลระบบ) | `admin` | `admin@flavourlogs.local` | สิทธิ์ครบทุกโมดูล + หน้า **ตั้งค่า & Admin**: แก้ไขสูตรชุด A/B, ปริมาณสั่งต่อ 1 Lot, น้ำหนักต่อถัง, ชุดต่อกล่อง, ลิตรสุราต่อคู่, Lead Time, ดูสถิติ **Firebase Spark Plan Quota Monitor**, ตั้งค่า/ซิงก์ Firebase Cloud, สำรอง/นำเข้า JSON, และล้างข้อมูลทั้งหมดเพื่อเริ่มงานจริง |
 
-### 3.2 สถาปัตยกรรม Bidirectional Sync & RBAC-Safe Delta Write (`FirebaseCloudAdapter`)
+### 3.2 สถาปัตยกรรม Real-Time Bidirectional Sync & Per-Document Delta Write (`FirebaseCloudAdapter` v2.8)
 - **เมื่อออนไลน์ (HTTPS + `firebase-config.js`)**:
-  1. `connect()` โหลด Firebase Modular SDK v11 (`firebase-app`, `firebase-auth`, `firebase-firestore`) และรอ `authStateReady()` เพื่อคืนสถานะเซสชันอัตโนมัติเมื่อรีเฟรชหน้า
-  2. `signIn()` ยืนยันตัวตนกับ Firebase Auth และดึงบทบาทจาก `users/{uid}`
-  3. `pullFromCloud()` ดึง `config/recipes`, `config/system`, `lots`, `blends`, `packaging_returns`, `samples`, `notifications` และ `quota_telemetry/{YYYY-MM-DD}` พร้อมเก็บรายการ `knownIds` และ `quotaHighWater`
-  4. `syncSnapshot()` ทำ **RBAC-aware Write**:
-     - `admin`: อัปเดต `config/recipes` + `config/system` + ทุก Collection ได้ครบถ้วน
-     - `staff`: อัปเดตเฉพาะ `emptySetBReady` บน `config/system` (`batch.update` เฉพาะ 3 ฟิลด์ที่กฎอนุญาต), สร้างเฉพาะเอกสารใหม่ใน `blends` (append-only; ลบได้เมื่อ Undo), สร้าง/แก้ไข/ลบ `lots` และ `packaging_returns` รวมถึงอัปเดต `samples` โดยไม่แก้ไขฟิลด์ `createdByUid` ที่ถูกล็อก, และเปลี่ยนสถานะแจ้งเตือนเป็น `cleared: true` เท่านั้น
-     - `quota_telemetry/{YYYY-MM-DD}` เขียนแยกใน `try/catch` แบบ Monotonic (ตัวเลขไม่ลดลง) เพื่อไม่ให้ Telemetry ขัดขวางการบันทึกงานหน้างาน
-  5. `deleteBlend(blendId)`, `deleteLot(lotId)`, `deletePackagingReturn(pkgId)` ลบเอกสารบน Firestore ทันทีเมื่อผู้ใช้ (`staff`/`admin`) ลบหรือคืนสต๊อก และ `clearAllCollections()` ลบเอกสารทั้งหมดเมื่อ Admin กดเริ่มงานจริง
-  6. `sw.js` (v2.7.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
+  1. `loginForm` รอ `loadRuntimeFirebaseConfig()` ให้เสร็จก่อนเรียก `Cloud.signIn()` เสมอ เพื่อกัน Race Condition บนมือถือ และหาก Firebase Auth ล้มเหลวจะแจ้งเตือนชัดเจน (ไม่เงียบเข้าโหมด Local)
+  2. `pullFromCloud()` ดึงข้อมูลล่าสุดทั้งหมดจาก Cloud (`config/recipes`, `config/system`, `lots`, `blends`, `packaging_returns`, `samples`, `notifications`, `po_memos`, `quota_telemetry`) โดยยึด Cloud เป็น Source of Truth (ล้างข้อมูลสาธิตเก่าที่ค้างบนเครื่องออกอัตโนมัติ และรักษาข้อมูลที่กรอกขณะออฟไลน์ไว้ส่งต่อ)
+  3. **`startRealtimeListeners()` (`onSnapshot`)**: เปิดการรับฟังการเปลี่ยนแปลงแบบ Real-time ทุกคอลเลกชัน เมื่อ `staff` บันทึกหรือแก้ไขบนมือถือ เครื่องของ `admin` (และเครื่องอื่นทุกเครื่อง) จะอัปเดตข้อมูลจริงทันทีโดยไม่ต้องรีเฟรช
+  4. **`syncSnapshot()` แบบ Per-Document Isolated Delta Write + Queue Lock**: เปรียบเทียบ Hash เฉพาะเอกสารที่เพิ่มหรือเปลี่ยนแปลงจริง, เขียนแยกรายเอกสาร (หาก 1 เอกสารติดปัญหาจะไม่บล็อกรายการอื่น และเก็บข้อความ Error จริงไว้แสดงที่ปุ่มสถานะ Cloud), ล็อกคิวกันการกดซ้อน และไม่เขียนทับ Cloud เมื่ออยู่ในโหมดข้อมูลสาธิต (`state.isDemo === true`)
+  5. **UI แสดงสถานะการบันทึกขึ้นฐานข้อมูลสำหรับทั้ง `staff` และ `admin`**: ปุ่มแคปซูล `#btnCloudSyncPill` บน Topbar, ชิป `#sidebarCloudChip` ที่ Sidebar, แถวสถานะในหน้า Profile และป้ายรายแถว (**`Cloud แล้ว` / `กำลังซิงก์...` / `ซิงก์ไม่ผ่าน` / `เฉพาะเครื่อง` / `สาธิต`**) ในตาราง Lot, ปรุงหัวเชื้อ, บรรจุภัณฑ์ และตัวอย่าง — กดเพื่อดูรายละเอียดการเชื่อมต่อ/Error หรือกดซิงก์ใหม่ได้ทันที
+  6. `sw.js` (v2.8.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
 
 ---
 
 ## 4. โครงสร้างข้อมูล Firestore & มาตรการความปลอดภัย (`firestore.rules`)
 
-### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'` · v2.7.0)
-ไฟล์กฎความปลอดภัยอยู่ที่ `firestore.rules` (Zero open `if true`, Default Deny ท้ายไฟล์, ใช้ 5-element chunked short-circuiting ลด expression depth เหลือ max 8/20) พร้อม Composite Indexes 15 ชุดใน `firestore.indexes.json`:
+### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'` · v2.8.0)
+ไฟล์กฎความปลอดภัยอยู่ที่ `firestore.rules` (Zero open `if true`, Default Deny ท้ายไฟล์, ใช้ Compact Boundary Validation คุม Expression Budget ต่ำกว่า 200/1,000 ของ Firestore เพื่อไม่ให้ชนลิมิต 1,000 expressions ที่รันไทม์) พร้อม Composite Indexes 15 ชุดใน `firestore.indexes.json`:
 
 | Collection | Document ID | Read | Create | Update | Delete | ข้อกำหนด Schema & Security สำคัญ |
 |---|---|---|---|---|---|---|
@@ -201,10 +198,11 @@ flowchart TD
 
 ---
 
-## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1 – v2.7
+## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1 – v2.8
 
 | รายการที่ตรวจพบ / ปรับปรุง | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
 |---|---|---|
+| **v2.8.0**: แก้ต้นเหตุหลักที่ `staff` บันทึกขึ้น Firestore ไม่เข้า (`firestore.rules` ชนลิมิต 1,000 expressions ของ Firestore จากตัวตรวจ unrolled 20–30 รอบ + `writeBatch` รวมทุกตารางล้มทั้งหมดแบบเงียบ + ไม่มี Real-time `onSnapshot` + โหมดสาธิตค้างบนเครื่อง Admin), เพิ่มจุดแสดงสถานะการซิงก์ Cloud สำหรับทั้ง `staff` และ `admin` (Topbar, Sidebar, Profile และป้ายรายแถว `Cloud แล้ว`/`ซิงก์ไม่ผ่าน`), และตั้งวันหมดอายุ (`EXP`) ขึ้นอัตโนมัติ `+1 ปี` หลังใส่วันผลิต (`MFG`) พร้อมปุ่มลัด `+6ด.`/`+1ปี` | **Critical Fix + Feature v2.8** | ปรับ `firestore.rules` (v2.8.0 ผ่าน `firestore-rules-author`) ลด expression budget ต่ำกว่า 200/1,000 พร้อมทดสอบจริงใน Firebase Rules Playground, เขียน `FirebaseCloudAdapter` ใหม่แบบ Real-time `onSnapshot` + Isolated Per-Doc Delta Sync + Diagnostics Modal, แยกโหมดสาธิตเป็น Local Preview ไม่ทับ Cloud, และเพิ่ม MFG→EXP auto-fill +1 ปีใน `#lotForm` และ `editLotMetadata` |
 | **v2.7.0**: ลายเซ็นต์ปากกาสีน้ำเงินเหนือชื่อนางสาวพัชรี นิปัทธหัตถพงศ์ ในบันทึกข้อความขอซื้อ PO (A4), ฟอร์ม Lot/PO เอาช่องวันที่ออก PO ออก + แยกวันจัดส่ง Flavour รายตัว + เพิ่มฟิลด์ `Mat NO.` รายตัว + ฟิลด์บังคับ (`*`) เฉพาะเลขที่ Lot และสถานะบนผัง Flow Path, ข้อมูลสาธิตครอบคลุมทุกฟีเจอร์ใหม่, ปรับ Backup/Import + `firestore.rules` + ผัง Flow Path และปรับคำเรียกสถานะจัดซื้อให้ใช้คำว่าผัง Flow Path ทั้งระบบ | **Feature v2.7** | ฝังลายเซ็นต์ PNG พื้นโปร่งใสคมชัด (offline/PDF-safe), อัปเดต `index.html`, `archify-diagram.html`, `candidate.json`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` (`v2.7.0`), `package.json` และเอกสารทุกไฟล์ครบชุด |
 | **v2.6.0**: เพิ่มสิทธิ์แก้ไข/ลบรายการประวัติรับคืนบรรจุภัณฑ์และตาราง Lot/PO ให้ทั้ง `admin` และ `staff`, แก้หัวคอลัมน์ตาราง `th.td-num` ตรงกับข้อมูลทุกแถว, หน้าปรุงหัวเชื้อเลือกนำ Flavour ออก/เพิ่มจาก Admin พร้อมเติมค่าตามสูตรที่แก้ไขได้ 2 ทาง, และปรับวันที่ทุกตารางเป็น `28 มิ.ย. 69` | **Feature v2.6** | อัปเดต `index.html`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` (`v2.6.0`), `package.json` และเอกสารทั้งหมดครบชุด |
 | **v2.5.0**: รูปแบบวันที่มาตรฐานทุกตาราง, Dynamic Flavour Catalog (Admin เพิ่ม/แก้/ลบเชื่อมทั้งระบบ), Process Tracking Timeline Modal, Mobile PO Memo เลื่อนซ้าย-ขวาได้ + Dropdown Admin & อื่นๆ, ลบ `Order No.` ทุกจุด, `PO No.` ใส่ภายหลังได้, `+ เพิ่ม Flavour` แยก MFG/EXP รายตัว และปุ่มเลื่อนขั้น 1 คลิกในตาราง | **Feature v2.5** | ปรับ `index.html`, `archify-diagram.html`, `candidate.json`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` และ `package.json` ครบทุกจุด พร้อมแก้บั๊ก `dark-glow`, `.fit-mobile` ช่วง Export PDF, `#a4PrintContainer` scroll บนมือถือ, `undoBlendRecord` หลาย Batch SKU เดียวกัน, `toast-stack` z-index และ `statusHistory.slice(-20)` |

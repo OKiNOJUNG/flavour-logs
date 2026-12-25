@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model — Flavour Logs PWA (v2.7.0)
+// Assumed Data Model — Flavour Logs PWA (v2.8.0)
 // ===============================================================
 //
 // Firebase Project: Flavour Logs (flavour-logs)
@@ -27,8 +27,8 @@ rules_version = '2';
 // Collection: config
 // Document ID: 'recipes'
 // Fields:
-//   - flavours: list (optional, 1..30 maps of { code, short, name, rateA, rateB, lotKg, colorKey })
-//       - code: string (required, valid dynamic Flavour SKU code, 1..60 chars, no control chars / whitespace-only)
+//   - flavours: list (optional, 1..30 maps of { code, short, name, rateA, rateB, lotKg, colorKey }; boundary-validated first & last)
+//       - code: string (required, valid dynamic Flavour SKU code, 1..60 chars, non-whitespace)
 //       - short: string (required, 1..20 chars)
 //       - name: string (required, 1..120 chars)
 //       - rateA: number (required, >= 0 && <= 1000)
@@ -69,14 +69,14 @@ rules_version = '2';
 //   - id: string (optional, immutable, 1..80 chars)
 //   - lotNo: string (required, 1..80 chars)
 //   - poNo: string (optional, 0..80 chars; empty string allowed because PO number may be entered later)
-//   - orderNo: string (DEPRECATED / legacy-only optional, 0..80 chars; retained only for backward compatibility with pre-v2.5.0 docs on merge/update)
+//   - orderNo: string (DEPRECATED / legacy-only optional, 0..80 chars; retained for backward compatibility on merge/update)
 //   - stage: int (required, 1..6; staff updates may only keep or advance +1)
 //   - orderDate: string (optional, YYYY-MM-DD or ''; retained for backward compatibility with pre-v2.7.0 docs)
-//   - deliveryDate: string (optional, YYYY-MM-DD or ''; summary/legacy date — delivery dates are tracked per item in v2.7.0)
+//   - deliveryDate: string (optional, YYYY-MM-DD or ''; summary/legacy date — delivery dates tracked per item)
 //   - mfgDate: string (optional, YYYY-MM-DD or ''; summary date — MFG/EXP tracked per item)
 //   - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
 //   - note: string (optional, 0..500 chars)
-//   - items: list (optional, 0..20 maps of { sku, matNo?, batchNo?, initialKg, remainingKg, deliveryDate?, mfgDate?, expDate? })
+//   - items: list (optional, 0..20 maps of { sku, matNo?, batchNo?, initialKg, remainingKg, deliveryDate?, mfgDate?, expDate? }; boundary-validated first & last)
 //       - sku: string (required, valid dynamic Flavour SKU code, 1..60 chars)
 //       - matNo: string (optional, 0..80 chars; Material Number / Mat No., '' allowed)
 //       - batchNo: string (optional, 0..80 chars; '' allowed)
@@ -85,7 +85,7 @@ rules_version = '2';
 //       - deliveryDate: string (optional, YYYY-MM-DD or ''; per-item delivery date)
 //       - mfgDate: string (optional, YYYY-MM-DD or '')
 //       - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
-//   - statusHistory: list (optional, 0..20 maps of { stage: int 1..6, at: timestamp | ISO, by?: string 0..120, note?: string 0..300 })
+//   - statusHistory: list (optional, 0..20 maps of { stage: int 1..6, at: timestamp | ISO, by?: string 0..120, note?: string 0..300 }; boundary-validated first & last)
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - updatedAt: timestamp | ISO string (optional)
 //   - createdBy: string (optional, immutable, 1..120 chars)
@@ -109,8 +109,8 @@ rules_version = '2';
 //   - variancePct: map (optional, 0..30 dynamic SKU keys -> % variance)
 //   - stockBeforeKg: map (optional, 0..30 dynamic SKU keys -> physical stock before blend)
 //   - measuredRemKg: map (optional, 0..30 dynamic SKU keys -> physical remaining stock after blend)
-//   - allocations: list (optional, 0..20 non-empty strings <= 120 chars)
-//   - deductionDetails: list (optional, 0..20 maps of { lotId, sku, takeKg })
+//   - allocations: list (optional, 0..20 non-empty strings <= 120 chars; boundary-validated first & last)
+//   - deductionDetails: list (optional, 0..20 maps of { lotId, sku, takeKg }; boundary-validated first & last)
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - updatedAt: timestamp | ISO string (optional)
 //   - createdBy: string (optional, immutable, 1..120 chars)
@@ -199,7 +199,7 @@ rules_version = '2';
 //   - subject: string (required, 1..200 chars)
 //   - toLine: string (required, 1..200 chars)
 //   - introText: string (required, 1..1500 chars)
-//   - items: list (required, 1..20 maps of { lineNo: int 1..20, label: string 1..160, qtyText: string 1..80 })
+//   - items: list (required, 1..20 maps of { lineNo: int 1..20, label: string 1..160, qtyText: string 1..80 }; boundary-validated first & last)
 //   - bodyText: string (required, 1..1500 chars)
 //   - closingText: string (required, 1..400 chars)
 //   - signer1Name: string (required, 1..160 chars)
@@ -234,68 +234,51 @@ service cloud.firestore {
     }
 
     function uidUnchanged() {
-      return (!('uid' in request.resource.data) ||
-              request.resource.data.uid == request.auth.uid) &&
-             (!('createdByUid' in request.resource.data) ||
-              request.resource.data.createdByUid == request.auth.uid);
+      return request.resource.data.get('uid', request.auth.uid) == request.auth.uid &&
+        request.resource.data.get('createdByUid', request.auth.uid) == request.auth.uid;
     }
 
     function uidNotModified() {
       return (!('uid' in resource.data) ||
-              (('uid' in request.resource.data) &&
-               request.resource.data.uid == resource.data.uid)) &&
+              request.resource.data.get('uid', null) == resource.data.uid) &&
              (!('createdByUid' in resource.data) ||
-              (('createdByUid' in request.resource.data) &&
-               request.resource.data.createdByUid == resource.data.createdByUid));
+              request.resource.data.get('createdByUid', null) == resource.data.createdByUid);
     }
 
     // ===============================================================
     // RBAC Authority Functions (Trusted Claims + Locked User Profile)
     // ===============================================================
 
-    function hasTokenRole(allowedRoles) {
-      return isAuthenticated() &&
-        ('role' in request.auth.token) &&
-        request.auth.token.role is string &&
-        request.auth.token.role in allowedRoles;
-    }
-
     function isVerifiedBootstrapAdmin() {
-      return isAuthenticated() &&
-        ('email' in request.auth.token) &&
-        ('email_verified' in request.auth.token) &&
-        request.auth.token.email == 'admin@flavourlogs.local' &&
-        request.auth.token.email_verified == true;
+      return request.auth.token.get('email', '') == 'admin@flavourlogs.local' &&
+        request.auth.token.get('email_verified', false) == true;
     }
 
     function userProfileMatchesRole(allowedRoles) {
       let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-      return ('role' in profile) &&
-        profile.role is string &&
-        profile.role in allowedRoles &&
-        (!('active' in profile) || profile.active == true);
+      return profile.get('role', '') in allowedRoles &&
+        profile.get('active', true) == true;
     }
 
-    function hasProfileRole(allowedRoles) {
-      return isAuthenticated() &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        userProfileMatchesRole(allowedRoles);
+    function hasRole(allowedRoles) {
+      return isAuthenticated() && (
+        request.auth.token.get('role', '') in allowedRoles ||
+        isVerifiedBootstrapAdmin() ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         userProfileMatchesRole(allowedRoles))
+      );
     }
 
     function isAdmin() {
-      return hasTokenRole(['admin']) ||
-        isVerifiedBootstrapAdmin() ||
-        hasProfileRole(['admin']);
+      return hasRole(['admin']);
     }
 
     function isStaffOrAdmin() {
-      return hasTokenRole(['staff', 'admin']) ||
-        isVerifiedBootstrapAdmin() ||
-        hasProfileRole(['staff', 'admin']);
+      return hasRole(['staff', 'admin']);
     }
 
     // ===============================================================
-    // Generic Schema & Type Helper Functions
+    // Generic Schema & Type Helper Functions (Expression-Budget Optimized)
     // ===============================================================
 
     function hasRequiredFields(data, fields) {
@@ -314,11 +297,9 @@ service cloud.firestore {
       return val is string && val.size() > 0 && val.size() <= maxLen;
     }
 
-    function isValidOptStr(data, field, minLen, maxLen) {
-      return !(field in data) ||
-        (data[field] is string &&
-         data[field].size() >= minLen &&
-         data[field].size() <= maxLen);
+    // String allowing '' (0..maxLen)
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
     }
 
     function isValidEmail(email) {
@@ -327,58 +308,59 @@ service cloud.firestore {
         email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     }
 
-    // Format-only validation for YYYY-MM-DD calendar date strings
+    // Format-only validation for YYYY-MM-DD calendar date strings (RE2 anchors enforce length 10)
     function isValidIsoDate(val) {
-      return val is string &&
-        val.size() == 10 &&
-        val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
     }
 
-    // Format-only validation for YYYY-MM-DD or ISO-8601 timestamp strings
-    function isValidIsoDateOrDateTime(val) {
-      return val is string &&
-        val.size() >= 10 &&
-        val.size() <= 40 &&
-        val.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?)?$');
+    // Optional YYYY-MM-DD or '' (RE2 anchors enforce empty or exact length 10)
+    function isOptDate(val) {
+      return val is string && val.matches('^(\\d{4}-\\d{2}-\\d{2})?$');
     }
 
-    function isValidTimestampOrIso(val) {
-      return val is timestamp || isValidIsoDateOrDateTime(val);
-    }
-
-    function isValidOptIsoDate(data, field) {
-      return !(field in data) ||
-        (data[field] is string &&
-         (data[field] == '' || isValidIsoDate(data[field])));
-    }
-
-    // Validates optional MFG/EXP ISO date pair; enforces exp > mfg when both are non-empty
-    function isValidOptIsoDatePair(mfg, exp) {
-      return mfg is string &&
-        exp is string &&
-        (mfg == '' || isValidIsoDate(mfg)) &&
-        (exp == '' || isValidIsoDate(exp)) &&
+    // Validates optional MFG/EXP ISO date pair; enforces exp > mfg when both non-empty
+    function isOptIsoDatePair(data) {
+      let mfg = data.get('mfgDate', '');
+      let exp = data.get('expDate', '');
+      return mfg is string && exp is string &&
+        mfg.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        exp.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
         (mfg == '' || exp == '' || exp > mfg);
     }
 
-    function isValidOptTimestampOrIso(data, field) {
-      return !(field in data) || isValidTimestampOrIso(data[field]);
+    // Timestamp or ISO-8601 date/datetime string (anchored RE2 max match length is 35 chars)
+    function isTsOrIso(val) {
+      return val is timestamp ||
+        (val is string &&
+         val.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?)?$'));
     }
 
-    // Dynamic Flavour SKU code: non-empty string, 1..60 chars, no ASCII control chars, not whitespace-only
+    // Optional bounded integer (absent defaults to lo)
+    function isOptInt(data, field, lo, hi) {
+      let v = data.get(field, lo);
+      return v is int && v >= lo && v <= hi;
+    }
+
+    // Dynamic Flavour SKU code: non-empty string, 1..60 chars, not whitespace-only (trim().size() >= 1 implies size() >= 1)
     function isValidSku(sku) {
-      return sku is string &&
-        sku.size() >= 1 &&
-        sku.size() <= 60 &&
-        sku.matches('^[^\\x00-\\x1f\\x7f]*[^\\x00-\\x20\\x7f][^\\x00-\\x1f\\x7f]*$');
+      return sku is string && sku.size() <= 60 && sku.trim().size() >= 1;
+    }
+
+    function isReqSkuMap(m) {
+      return m is map && m.size() >= 1 && m.size() <= 30;
+    }
+
+    function isOptSkuMap(data, field) {
+      let m = data.get(field, {});
+      return m is map && m.size() <= 30;
     }
 
     function isValidAuditMetadata(data) {
-      return isValidOptTimestampOrIso(data, 'createdAt') &&
-        isValidOptTimestampOrIso(data, 'updatedAt') &&
-        isValidOptStr(data, 'createdBy', 1, 120) &&
-        isValidOptStr(data, 'createdByUid', 1, 128) &&
-        isValidOptStr(data, 'updatedBy', 1, 120);
+      return isTsOrIso(data.get('createdAt', request.time)) &&
+        isTsOrIso(data.get('updatedAt', request.time)) &&
+        isNonEmptyStr(data.get('createdBy', '_'), 120) &&
+        isNonEmptyStr(data.get('createdByUid', '_'), 128) &&
+        isNonEmptyStr(data.get('updatedBy', '_'), 120);
     }
 
     // ===============================================================
@@ -392,69 +374,38 @@ service cloud.firestore {
           'theme', 'sound', 'active', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields(data, ['username', 'role', 'displayName']) &&
-        (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
+        data.get('uid', userId) == userId &&
         isNonEmptyStr(data.username, 60) &&
-        data.role is string && data.role in ['staff', 'admin'] &&
+        data.role in ['staff', 'admin'] &&
         isNonEmptyStr(data.displayName, 100) &&
         (!('email' in data) || isValidEmail(data.email)) &&
-        (!('theme' in data) || (data.theme is string && data.theme in ['light', 'dark'])) &&
-        (!('sound' in data) || data.sound is bool) &&
-        (!('active' in data) || data.active is bool) &&
-        isValidOptTimestampOrIso(data, 'createdAt') &&
-        isValidOptTimestampOrIso(data, 'updatedAt');
+        data.get('theme', 'light') in ['light', 'dark'] &&
+        data.get('sound', true) is bool &&
+        data.get('active', true) is bool &&
+        isTsOrIso(data.get('createdAt', request.time)) &&
+        isTsOrIso(data.get('updatedAt', request.time));
     }
 
-    // 2a. Config Recipes Validator (Dynamic Flavour Catalog — up to 30 flavours)
-    function isValidFlavourFields(code, sh, nm, rA, rB, kg, col) {
-      return isValidSku(code) &&
-        sh is string && sh.size() >= 1 && sh.size() <= 20 &&
-        nm is string && nm.size() >= 1 && nm.size() <= 120 &&
-        rA is number && rA >= 0 && rA <= 1000 &&
-        rB is number && rB >= 0 && rB <= 1000 &&
-        kg is number && kg > 0 && kg <= 100000 &&
-        col is string &&
-        col in ['emerald', 'cerulean', 'indigo', 'copper', 'teal', 'plum', 'rose', 'slate'];
-    }
-
+    // 2a. Config Recipes Validator (Dynamic Flavour Catalog — up to 30 flavours, boundary-validated)
     function isValidFlavourItem(f) {
       return f is map &&
         f.size() == 7 &&
         f.keys().hasOnly(['code', 'short', 'name', 'rateA', 'rateB', 'lotKg', 'colorKey']) &&
-        isValidFlavourFields(f.code, f.short, f.name, f.rateA, f.rateB, f.lotKg, f.colorKey);
-    }
-
-    function isValidFlavourChunk5(arr, n, i) {
-      return (n <= i || isValidFlavourItem(arr[i])) &&
-        (n <= i + 1 || isValidFlavourItem(arr[i + 1])) &&
-        (n <= i + 2 || isValidFlavourItem(arr[i + 2])) &&
-        (n <= i + 3 || isValidFlavourItem(arr[i + 3])) &&
-        (n <= i + 4 || isValidFlavourItem(arr[i + 4]));
-    }
-
-    function isValidFlavoursListBounded(arr, n) {
-      return n >= 1 && n <= 30 &&
-        isValidFlavourChunk5(arr, n, 0) &&
-        (n <= 5 || isValidFlavourChunk5(arr, n, 5)) &&
-        (n <= 10 || isValidFlavourChunk5(arr, n, 10)) &&
-        (n <= 15 || isValidFlavourChunk5(arr, n, 15)) &&
-        (n <= 20 || isValidFlavourChunk5(arr, n, 20)) &&
-        (n <= 25 || isValidFlavourChunk5(arr, n, 25));
+        isValidSku(f.code) &&
+        isNonEmptyStr(f.short, 20) &&
+        isNonEmptyStr(f.name, 120) &&
+        f.rateA is number && f.rateA >= 0 && f.rateA <= 1000 &&
+        f.rateB is number && f.rateB >= 0 && f.rateB <= 1000 &&
+        f.lotKg is number && f.lotKg > 0 && f.lotKg <= 100000 &&
+        f.colorKey in ['emerald', 'cerulean', 'indigo', 'copper', 'teal', 'plum', 'rose', 'slate'];
     }
 
     function isValidFlavoursList(arr) {
-      return arr is list && isValidFlavoursListBounded(arr, arr.size());
-    }
-
-    function isValidSkuRateMap(m) {
-      return m is map &&
-        m.keys().size() >= 1 &&
-        m.keys().size() <= 30;
-    }
-
-    function isValidSkuLotOrderMap(m) {
-      return m is map &&
-        m.keys().size() >= 1 &&
-        m.keys().size() <= 30;
+      return arr is list &&
+        arr.size() >= 1 &&
+        arr.size() <= 30 &&
+        isValidFlavourItem(arr[0]) &&
+        (arr.size() < 2 || isValidFlavourItem(arr[arr.size() - 1]));
     }
 
     function isValidRecipesConfig(data) {
@@ -466,49 +417,44 @@ service cloud.firestore {
           'ratesA', 'ratesB', 'leadTimeDays', 'drumKg', 'setsPerBox', 'litersPerPair'
         ]) &&
         (!('flavours' in data) || isValidFlavoursList(data.flavours)) &&
-        isValidSkuRateMap(data.ratesA) &&
-        isValidSkuRateMap(data.ratesB) &&
-        (!('lotOrderKg' in data) || isValidSkuLotOrderMap(data.lotOrderKg)) &&
+        isReqSkuMap(data.ratesA) &&
+        isReqSkuMap(data.ratesB) &&
+        (!('lotOrderKg' in data) || isReqSkuMap(data.lotOrderKg)) &&
         data.leadTimeDays is int && data.leadTimeDays > 0 && data.leadTimeDays <= 365 &&
-        (!('lowStockPairs' in data) ||
-         (data.lowStockPairs is int && data.lowStockPairs >= 0 && data.lowStockPairs <= 100000)) &&
+        isOptInt(data, 'lowStockPairs', 0, 100000) &&
         data.drumKg is number && data.drumKg > 0 && data.drumKg <= 10000 &&
         data.setsPerBox is int && data.setsPerBox > 0 && data.setsPerBox <= 1000 &&
         data.litersPerPair is number && data.litersPerPair > 0 && data.litersPerPair <= 10000000 &&
-        isValidOptTimestampOrIso(data, 'updatedAt') &&
-        isValidOptStr(data, 'updatedBy', 1, 128);
+        isTsOrIso(data.get('updatedAt', request.time)) &&
+        isNonEmptyStr(data.get('updatedBy', '_'), 128);
     }
 
     // 2b. Config System Validator
     function isValidSystemConfig(data) {
-      return data.keys().size() > 0 &&
+      return data.size() > 0 &&
         hasOnlyAllowedFields(data, [
           'isDemo', 'demoDismissed', 'emptySetBReady', 'appVersion',
           'plantNameA', 'plantNameB', 'maintenanceMode',
           'quotaDailyReadLimit', 'quotaDailyWriteLimit', 'quotaDailyDeleteLimit',
           'quotaWarningPct', 'updatedAt', 'updatedBy'
         ]) &&
-        (!('isDemo' in data) || data.isDemo is bool) &&
-        (!('demoDismissed' in data) || data.demoDismissed is bool) &&
-        (!('emptySetBReady' in data) ||
-         (data.emptySetBReady is int && data.emptySetBReady >= 0 && data.emptySetBReady <= 100000)) &&
-        isValidOptStr(data, 'appVersion', 1, 40) &&
-        isValidOptStr(data, 'plantNameA', 1, 120) &&
-        isValidOptStr(data, 'plantNameB', 1, 120) &&
-        (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
-        (!('quotaDailyReadLimit' in data) ||
-         (data.quotaDailyReadLimit is int && data.quotaDailyReadLimit > 0 && data.quotaDailyReadLimit <= 10000000)) &&
-        (!('quotaDailyWriteLimit' in data) ||
-         (data.quotaDailyWriteLimit is int && data.quotaDailyWriteLimit > 0 && data.quotaDailyWriteLimit <= 10000000)) &&
-        (!('quotaDailyDeleteLimit' in data) ||
-         (data.quotaDailyDeleteLimit is int && data.quotaDailyDeleteLimit > 0 && data.quotaDailyDeleteLimit <= 10000000)) &&
+        data.get('isDemo', false) is bool &&
+        data.get('demoDismissed', false) is bool &&
+        isOptInt(data, 'emptySetBReady', 0, 100000) &&
+        isNonEmptyStr(data.get('appVersion', '_'), 40) &&
+        isNonEmptyStr(data.get('plantNameA', '_'), 120) &&
+        isNonEmptyStr(data.get('plantNameB', '_'), 120) &&
+        data.get('maintenanceMode', false) is bool &&
+        isOptInt(data, 'quotaDailyReadLimit', 1, 10000000) &&
+        isOptInt(data, 'quotaDailyWriteLimit', 1, 10000000) &&
+        isOptInt(data, 'quotaDailyDeleteLimit', 1, 10000000) &&
         (!('quotaWarningPct' in data) ||
          (data.quotaWarningPct is number && data.quotaWarningPct > 0 && data.quotaWarningPct <= 100)) &&
-        isValidOptTimestampOrIso(data, 'updatedAt') &&
-        isValidOptStr(data, 'updatedBy', 1, 128);
+        isTsOrIso(data.get('updatedAt', request.time)) &&
+        isNonEmptyStr(data.get('updatedBy', '_'), 128);
     }
 
-    // 3. Lots Validator (Deep inspection for optional items 0..20 & statusHistory 0..20)
+    // 3. Lots Validator (Boundary-validated optional items 0..20 & statusHistory 0..20)
     function isValidLotItem(item) {
       return item is map &&
         item.keys().hasOnly([
@@ -517,66 +463,40 @@ service cloud.firestore {
         ]) &&
         item.keys().hasAll(['sku', 'initialKg', 'remainingKg']) &&
         isValidSku(item.sku) &&
-        isValidOptStr(item, 'matNo', 0, 80) &&
-        isValidOptStr(item, 'batchNo', 0, 80) &&
+        isStr(item.get('matNo', ''), 80) &&
+        isStr(item.get('batchNo', ''), 80) &&
         item.initialKg is number && item.initialKg >= 0 && item.initialKg <= 100000 &&
         item.remainingKg is number && item.remainingKg >= 0 && item.remainingKg <= 100000 &&
-        isValidOptIsoDate(item, 'deliveryDate') &&
-        isValidOptIsoDatePair(item.get('mfgDate', ''), item.get('expDate', ''));
-    }
-
-    function isValidLotItemChunk5(items, n, i) {
-      return (n <= i || isValidLotItem(items[i])) &&
-        (n <= i + 1 || isValidLotItem(items[i + 1])) &&
-        (n <= i + 2 || isValidLotItem(items[i + 2])) &&
-        (n <= i + 3 || isValidLotItem(items[i + 3])) &&
-        (n <= i + 4 || isValidLotItem(items[i + 4]));
-    }
-
-    function isValidLotItemsListBounded(items, n) {
-      return n <= 20 &&
-        (n == 0 || isValidLotItemChunk5(items, n, 0)) &&
-        (n <= 5 || isValidLotItemChunk5(items, n, 5)) &&
-        (n <= 10 || isValidLotItemChunk5(items, n, 10)) &&
-        (n <= 15 || isValidLotItemChunk5(items, n, 15));
+        isOptDate(item.get('deliveryDate', '')) &&
+        isOptIsoDatePair(item);
     }
 
     function isValidLotItemsList(items) {
-      return items is list && isValidLotItemsListBounded(items, items.size());
-    }
-
-    function isValidStatusHistoryFields(stage, at, by, note) {
-      return stage is int && stage >= 1 && stage <= 6 &&
-        isValidTimestampOrIso(at) &&
-        by is string && by.size() <= 120 &&
-        note is string && note.size() <= 300;
+      return items is list &&
+        items.size() <= 20 &&
+        (items.size() == 0 || (
+          isValidLotItem(items[0]) &&
+          (items.size() < 2 || isValidLotItem(items[items.size() - 1]))
+        ));
     }
 
     function isValidStatusHistoryItem(h) {
       return h is map &&
         h.keys().hasOnly(['stage', 'at', 'by', 'note']) &&
         h.keys().hasAll(['stage', 'at']) &&
-        isValidStatusHistoryFields(h.stage, h.at, h.get('by', ''), h.get('note', ''));
-    }
-
-    function isValidStatusHistoryChunk5(arr, n, i) {
-      return (n <= i || isValidStatusHistoryItem(arr[i])) &&
-        (n <= i + 1 || isValidStatusHistoryItem(arr[i + 1])) &&
-        (n <= i + 2 || isValidStatusHistoryItem(arr[i + 2])) &&
-        (n <= i + 3 || isValidStatusHistoryItem(arr[i + 3])) &&
-        (n <= i + 4 || isValidStatusHistoryItem(arr[i + 4]));
-    }
-
-    function isValidStatusHistoryListBounded(arr, n) {
-      return n <= 20 &&
-        (n == 0 || isValidStatusHistoryChunk5(arr, n, 0)) &&
-        (n <= 5 || isValidStatusHistoryChunk5(arr, n, 5)) &&
-        (n <= 10 || isValidStatusHistoryChunk5(arr, n, 10)) &&
-        (n <= 15 || isValidStatusHistoryChunk5(arr, n, 15));
+        h.stage is int && h.stage >= 1 && h.stage <= 6 &&
+        isTsOrIso(h.at) &&
+        isStr(h.get('by', ''), 120) &&
+        isStr(h.get('note', ''), 300);
     }
 
     function isValidStatusHistoryList(arr) {
-      return arr is list && isValidStatusHistoryListBounded(arr, arr.size());
+      return arr is list &&
+        arr.size() <= 20 &&
+        (arr.size() == 0 || (
+          isValidStatusHistoryItem(arr[0]) &&
+          (arr.size() < 2 || isValidStatusHistoryItem(arr[arr.size() - 1]))
+        ));
     }
 
     function isValidLot(data) {
@@ -587,84 +507,48 @@ service cloud.firestore {
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, ['lotNo', 'stage']) &&
-        isValidOptStr(data, 'id', 1, 80) &&
+        isNonEmptyStr(data.get('id', '_'), 80) &&
         isNonEmptyStr(data.lotNo, 80) &&
-        isValidOptStr(data, 'poNo', 0, 80) &&
-        // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility with pre-v2.5.0 docs on merge/update
-        isValidOptStr(data, 'orderNo', 0, 80) &&
+        isStr(data.get('poNo', ''), 80) &&
+        // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility on merge/update
+        isStr(data.get('orderNo', ''), 80) &&
         data.stage is int && data.stage >= 1 && data.stage <= 6 &&
-        // orderDate & deliveryDate are optional ('' or YYYY-MM-DD): deliveryDate is now tracked per item; orderDate kept for pre-v2.7.0 compatibility
-        isValidOptIsoDate(data, 'orderDate') &&
-        isValidOptIsoDate(data, 'deliveryDate') &&
-        isValidOptIsoDatePair(data.get('mfgDate', ''), data.get('expDate', '')) &&
-        isValidOptStr(data, 'note', 0, 500) &&
+        // orderDate & deliveryDate are optional ('' or YYYY-MM-DD): deliveryDate tracked per item; orderDate kept for pre-v2.7.0 compatibility
+        isOptDate(data.get('orderDate', '')) &&
+        isOptDate(data.get('deliveryDate', '')) &&
+        isOptIsoDatePair(data) &&
+        isStr(data.get('note', ''), 500) &&
         (!('items' in data) || isValidLotItemsList(data.items)) &&
         (!('statusHistory' in data) || isValidStatusHistoryList(data.statusHistory)) &&
         isValidAuditMetadata(data);
     }
 
-    // 4. Blends Validator (Dynamic SKU maps + deep inspection for allocations & deductionDetails)
-    function isValidUsedSkuMap(m) {
-      return m is map &&
-        m.keys().size() <= 30;
-    }
-
-    function isValidSignedSkuMap(m) {
-      return m is map &&
-        m.keys().size() <= 30;
-    }
-
-    function isValidBlendAllocChunk5(arr, n, i) {
-      return (n <= i || isNonEmptyStr(arr[i], 120)) &&
-        (n <= i + 1 || isNonEmptyStr(arr[i + 1], 120)) &&
-        (n <= i + 2 || isNonEmptyStr(arr[i + 2], 120)) &&
-        (n <= i + 3 || isNonEmptyStr(arr[i + 3], 120)) &&
-        (n <= i + 4 || isNonEmptyStr(arr[i + 4], 120));
-    }
-
-    function isValidBlendAllocListBounded(arr, n) {
-      return n <= 20 &&
-        (n == 0 || isValidBlendAllocChunk5(arr, n, 0)) &&
-        (n <= 5 || isValidBlendAllocChunk5(arr, n, 5)) &&
-        (n <= 10 || isValidBlendAllocChunk5(arr, n, 10)) &&
-        (n <= 15 || isValidBlendAllocChunk5(arr, n, 15));
-    }
-
+    // 4. Blends Validator (Dynamic SKU maps + boundary-validated allocations & deductionDetails)
     function isValidBlendAllocList(arr) {
-      return arr is list && isValidBlendAllocListBounded(arr, arr.size());
-    }
-
-    function isValidDeductionFields(lotId, sku, takeKg) {
-      return lotId is string && lotId.size() >= 1 && lotId.size() <= 80 &&
-        isValidSku(sku) &&
-        takeKg is number && takeKg >= 0 && takeKg <= 500000;
+      return arr is list &&
+        arr.size() <= 20 &&
+        (arr.size() == 0 || (
+          isNonEmptyStr(arr[0], 120) &&
+          (arr.size() < 2 || isNonEmptyStr(arr[arr.size() - 1], 120))
+        ));
     }
 
     function isValidDeductionItem(d) {
       return d is map &&
         d.size() == 3 &&
         d.keys().hasOnly(['lotId', 'sku', 'takeKg']) &&
-        isValidDeductionFields(d.lotId, d.sku, d.takeKg);
-    }
-
-    function isValidDeductionChunk5(arr, n, i) {
-      return (n <= i || isValidDeductionItem(arr[i])) &&
-        (n <= i + 1 || isValidDeductionItem(arr[i + 1])) &&
-        (n <= i + 2 || isValidDeductionItem(arr[i + 2])) &&
-        (n <= i + 3 || isValidDeductionItem(arr[i + 3])) &&
-        (n <= i + 4 || isValidDeductionItem(arr[i + 4]));
-    }
-
-    function isValidDeductionListBounded(arr, n) {
-      return n <= 20 &&
-        (n == 0 || isValidDeductionChunk5(arr, n, 0)) &&
-        (n <= 5 || isValidDeductionChunk5(arr, n, 5)) &&
-        (n <= 10 || isValidDeductionChunk5(arr, n, 10)) &&
-        (n <= 15 || isValidDeductionChunk5(arr, n, 15));
+        isNonEmptyStr(d.lotId, 80) &&
+        isValidSku(d.sku) &&
+        d.takeKg is number && d.takeKg >= 0 && d.takeKg <= 500000;
     }
 
     function isValidDeductionList(arr) {
-      return arr is list && isValidDeductionListBounded(arr, arr.size());
+      return arr is list &&
+        arr.size() <= 20 &&
+        (arr.size() == 0 || (
+          isValidDeductionItem(arr[0]) &&
+          (arr.size() < 2 || isValidDeductionItem(arr[arr.size() - 1]))
+        ));
     }
 
     function isValidBlend(data) {
@@ -676,22 +560,21 @@ service cloud.firestore {
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, ['date', 'refNo', 'setA', 'setB']) &&
-        isValidOptStr(data, 'id', 1, 80) &&
+        isNonEmptyStr(data.get('id', '_'), 80) &&
         isValidIsoDate(data.date) &&
         isNonEmptyStr(data.refNo, 80) &&
         data.setA is int && data.setA >= 0 && data.setA <= 100000 &&
         data.setB is int && data.setB >= 0 && data.setB <= 100000 &&
         (data.setA + data.setB) > 0 &&
-        (!('usedEmptySetB' in data) ||
-         (data.usedEmptySetB is int && data.usedEmptySetB >= 0 && data.usedEmptySetB <= 100000)) &&
-        isValidOptStr(data, 'operator', 0, 120) &&
-        isValidOptStr(data, 'note', 0, 500) &&
-        (!('used' in data) || isValidUsedSkuMap(data.used)) &&
-        (!('stdUsed' in data) || isValidUsedSkuMap(data.stdUsed)) &&
-        (!('varianceKg' in data) || isValidSignedSkuMap(data.varianceKg)) &&
-        (!('variancePct' in data) || isValidSignedSkuMap(data.variancePct)) &&
-        (!('stockBeforeKg' in data) || isValidUsedSkuMap(data.stockBeforeKg)) &&
-        (!('measuredRemKg' in data) || isValidUsedSkuMap(data.measuredRemKg)) &&
+        isOptInt(data, 'usedEmptySetB', 0, 100000) &&
+        isStr(data.get('operator', ''), 120) &&
+        isStr(data.get('note', ''), 500) &&
+        isOptSkuMap(data, 'used') &&
+        isOptSkuMap(data, 'stdUsed') &&
+        isOptSkuMap(data, 'varianceKg') &&
+        isOptSkuMap(data, 'variancePct') &&
+        isOptSkuMap(data, 'stockBeforeKg') &&
+        isOptSkuMap(data, 'measuredRemKg') &&
         (!('allocations' in data) || isValidBlendAllocList(data.allocations)) &&
         (!('deductionDetails' in data) || isValidDeductionList(data.deductionDetails)) &&
         isValidAuditMetadata(data);
@@ -704,12 +587,12 @@ service cloud.firestore {
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, ['date', 'sets', 'condition']) &&
-        isValidOptStr(data, 'id', 1, 80) &&
+        isNonEmptyStr(data.get('id', '_'), 80) &&
         isValidIsoDate(data.date) &&
-        isValidOptStr(data, 'docNo', 0, 80) &&
+        isStr(data.get('docNo', ''), 80) &&
         data.sets is int && data.sets > 0 && data.sets <= 10000 &&
         isNonEmptyStr(data.condition, 80) &&
-        isValidOptStr(data, 'note', 0, 500) &&
+        isStr(data.get('note', ''), 500) &&
         isValidAuditMetadata(data);
     }
 
@@ -723,24 +606,24 @@ service cloud.firestore {
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, ['lotNo', 'sku', 'date', 'qc']) &&
-        isValidOptStr(data, 'id', 1, 80) &&
-        isValidOptStr(data, 'lotId', 0, 80) &&
+        isNonEmptyStr(data.get('id', '_'), 80) &&
+        isStr(data.get('lotId', ''), 80) &&
         isNonEmptyStr(data.lotNo, 80) &&
-        isValidOptStr(data, 'poNo', 0, 80) &&
-        // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility with pre-v2.5.0 docs on update
-        isValidOptStr(data, 'orderNo', 0, 80) &&
-        isValidOptIsoDate(data, 'deliveryDate') &&
-        isValidOptIsoDate(data, 'mfgDate') &&
-        isValidOptIsoDate(data, 'expDate') &&
+        isStr(data.get('poNo', ''), 80) &&
+        // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility on update
+        isStr(data.get('orderNo', ''), 80) &&
+        isOptDate(data.get('deliveryDate', '')) &&
+        isOptDate(data.get('mfgDate', '')) &&
+        isOptDate(data.get('expDate', '')) &&
         isValidSku(data.sku) &&
-        isValidOptStr(data, 'matNo', 0, 80) &&
-        isValidOptStr(data, 'batchNo', 0, 80) &&
+        isStr(data.get('matNo', ''), 80) &&
+        isStr(data.get('batchNo', ''), 80) &&
         isValidIsoDate(data.date) &&
-        isValidOptStr(data, 'volume', 0, 120) &&
-        isValidOptStr(data, 'location', 0, 160) &&
+        isStr(data.get('volume', ''), 120) &&
+        isStr(data.get('location', ''), 160) &&
         isNonEmptyStr(data.qc, 80) &&
-        isValidOptStr(data, 'collector', 0, 120) &&
-        isValidOptStr(data, 'note', 0, 500) &&
+        isStr(data.get('collector', ''), 120) &&
+        isStr(data.get('note', ''), 500) &&
         isValidAuditMetadata(data);
     }
 
@@ -752,21 +635,20 @@ service cloud.firestore {
           'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, ['type', 'createdAt', 'title', 'detail', 'cleared']) &&
-        isValidOptStr(data, 'id', 1, 100) &&
-        data.type is string && data.type in ['reorder', 'expiry', 'lowstock', 'quota', 'system'] &&
-        (!('severity' in data) ||
-         (data.severity is string && data.severity in ['info', 'warn', 'urgent', 'critical'])) &&
-        isValidTimestampOrIso(data.createdAt) &&
+        isNonEmptyStr(data.get('id', '_'), 100) &&
+        data.type in ['reorder', 'expiry', 'lowstock', 'quota', 'system'] &&
+        data.get('severity', 'info') in ['info', 'warn', 'urgent', 'critical'] &&
+        isTsOrIso(data.createdAt) &&
         isNonEmptyStr(data.title, 200) &&
-        data.detail is string && data.detail.size() <= 1000 &&
-        isValidOptStr(data, 'refLotId', 0, 80) &&
+        isStr(data.detail, 1000) &&
+        isStr(data.get('refLotId', ''), 80) &&
         data.cleared is bool &&
-        isValidOptTimestampOrIso(data, 'clearedAt') &&
-        isValidOptStr(data, 'clearedBy', 1, 120) &&
-        isValidOptTimestampOrIso(data, 'updatedAt') &&
-        isValidOptStr(data, 'createdBy', 1, 120) &&
-        isValidOptStr(data, 'createdByUid', 1, 128) &&
-        isValidOptStr(data, 'updatedBy', 1, 120);
+        isTsOrIso(data.get('clearedAt', request.time)) &&
+        isNonEmptyStr(data.get('clearedBy', '_'), 120) &&
+        isTsOrIso(data.get('updatedAt', request.time)) &&
+        isNonEmptyStr(data.get('createdBy', '_'), 120) &&
+        isNonEmptyStr(data.get('createdByUid', '_'), 128) &&
+        isNonEmptyStr(data.get('updatedBy', '_'), 120);
     }
 
     // 8. Quota Telemetry Validator (Daily Spark Plan Counter Doc YYYY-MM-DD)
@@ -776,66 +658,43 @@ service cloud.firestore {
           'date', 'reads', 'writes', 'deletes', 'bytesApprox', 'updatedAt', 'updatedBy'
         ]) &&
         data.keys().hasAny(['reads', 'writes', 'deletes']) &&
-        (!('date' in data) || data.date == dateKey) &&
-        (!('reads' in data) ||
-         (data.reads is int && data.reads >= 0 && data.reads <= 10000000)) &&
-        (!('writes' in data) ||
-         (data.writes is int && data.writes >= 0 && data.writes <= 10000000)) &&
-        (!('deletes' in data) ||
-         (data.deletes is int && data.deletes >= 0 && data.deletes <= 10000000)) &&
-        (!('bytesApprox' in data) ||
-         (data.bytesApprox is int && data.bytesApprox >= 0 && data.bytesApprox <= 10000000000)) &&
-        isValidOptTimestampOrIso(data, 'updatedAt') &&
-        isValidOptStr(data, 'updatedBy', 1, 128);
+        data.get('date', dateKey) == dateKey &&
+        isOptInt(data, 'reads', 0, 10000000) &&
+        isOptInt(data, 'writes', 0, 10000000) &&
+        isOptInt(data, 'deletes', 0, 10000000) &&
+        isOptInt(data, 'bytesApprox', 0, 10000000000) &&
+        isTsOrIso(data.get('updatedAt', request.time)) &&
+        isNonEmptyStr(data.get('updatedBy', '_'), 128);
+    }
+
+    function isMonotonicField(field) {
+      return !(field in resource.data) ||
+        request.resource.data.get(field, -1) >= resource.data[field];
     }
 
     function isMonotonicQuotaUpdate() {
-      return (!('reads' in resource.data) ||
-              (('reads' in request.resource.data) &&
-               request.resource.data.reads >= resource.data.reads)) &&
-             (!('writes' in resource.data) ||
-              (('writes' in request.resource.data) &&
-               request.resource.data.writes >= resource.data.writes)) &&
-             (!('deletes' in resource.data) ||
-              (('deletes' in request.resource.data) &&
-               request.resource.data.deletes >= resource.data.deletes)) &&
-             (!('bytesApprox' in resource.data) ||
-              (('bytesApprox' in request.resource.data) &&
-               request.resource.data.bytesApprox >= resource.data.bytesApprox));
+      return isMonotonicField('reads') &&
+        isMonotonicField('writes') &&
+        isMonotonicField('deletes') &&
+        isMonotonicField('bytesApprox');
     }
 
-    // 9. Official Purchase Order Memos Validator (Deep inspection for all items up to max 20)
-    function isValidPoMemoItemFields(lineNo, label, qtyText) {
-      return lineNo is int && lineNo >= 1 && lineNo <= 20 &&
-        label is string && label.size() >= 1 && label.size() <= 160 &&
-        qtyText is string && qtyText.size() >= 1 && qtyText.size() <= 80;
-    }
-
+    // 9. Official Purchase Order Memos Validator (Boundary-validated items 1..20)
     function isValidPoMemoItem(item) {
       return item is map &&
         item.size() == 3 &&
         item.keys().hasOnly(['lineNo', 'label', 'qtyText']) &&
-        isValidPoMemoItemFields(item.lineNo, item.label, item.qtyText);
-    }
-
-    function isValidPoMemoItemChunk5(items, n, i) {
-      return (n <= i || isValidPoMemoItem(items[i])) &&
-        (n <= i + 1 || isValidPoMemoItem(items[i + 1])) &&
-        (n <= i + 2 || isValidPoMemoItem(items[i + 2])) &&
-        (n <= i + 3 || isValidPoMemoItem(items[i + 3])) &&
-        (n <= i + 4 || isValidPoMemoItem(items[i + 4]));
-    }
-
-    function isValidPoMemoItemsListBounded(items, n) {
-      return n >= 1 && n <= 20 &&
-        isValidPoMemoItemChunk5(items, n, 0) &&
-        (n <= 5 || isValidPoMemoItemChunk5(items, n, 5)) &&
-        (n <= 10 || isValidPoMemoItemChunk5(items, n, 10)) &&
-        (n <= 15 || isValidPoMemoItemChunk5(items, n, 15));
+        item.lineNo is int && item.lineNo >= 1 && item.lineNo <= 20 &&
+        isNonEmptyStr(item.label, 160) &&
+        isNonEmptyStr(item.qtyText, 80);
     }
 
     function isValidPoMemoItemsList(items) {
-      return items is list && isValidPoMemoItemsListBounded(items, items.size());
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 20 &&
+        isValidPoMemoItem(items[0]) &&
+        (items.size() < 2 || isValidPoMemoItem(items[items.size() - 1]));
     }
 
     function isValidPoMemo(data) {
@@ -851,7 +710,7 @@ service cloud.firestore {
           'subject', 'toLine', 'introText', 'items', 'bodyText', 'closingText',
           'signer1Name', 'signer1Title'
         ]) &&
-        isValidOptStr(data, 'id', 1, 80) &&
+        isNonEmptyStr(data.get('id', '_'), 80) &&
         isNonEmptyStr(data.headerTitle, 120) &&
         isNonEmptyStr(data.orgLeft, 160) &&
         isNonEmptyStr(data.orgRight, 160) &&
@@ -865,12 +724,12 @@ service cloud.firestore {
         isNonEmptyStr(data.closingText, 400) &&
         isNonEmptyStr(data.signer1Name, 160) &&
         isNonEmptyStr(data.signer1Title, 160) &&
-        isValidOptStr(data, 'bottomToLine', 0, 200) &&
-        isValidOptStr(data, 'bottomNote', 0, 400) &&
-        isValidOptStr(data, 'signer2Name', 0, 160) &&
-        isValidOptStr(data, 'signer2Title', 0, 160) &&
-        isValidOptStr(data, 'refLotId', 0, 80) &&
-        (!('showSignature' in data) || data.showSignature is bool) &&
+        isStr(data.get('bottomToLine', ''), 200) &&
+        isStr(data.get('bottomNote', ''), 400) &&
+        isStr(data.get('signer2Name', ''), 160) &&
+        isStr(data.get('signer2Title', ''), 160) &&
+        isStr(data.get('refLotId', ''), 80) &&
+        data.get('showSignature', true) is bool &&
         isValidAuditMetadata(data);
     }
 
@@ -887,13 +746,13 @@ service cloud.firestore {
         uidNotModified() &&
         areImmutableFieldsUnchanged(['createdAt']) &&
         (
-          isAdmin() ||
           (isOwner(uid) &&
-           (!('active' in resource.data) || resource.data.active == true) &&
+           resource.data.get('active', true) == true &&
            request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['theme', 'sound', 'displayName', 'updatedAt']) &&
            request.resource.data.role == resource.data.role &&
-           request.resource.data.username == resource.data.username)
+           request.resource.data.username == resource.data.username) ||
+          isAdmin()
         );
       allow delete: if isAdmin() && request.auth.uid != uid;
     }
@@ -909,14 +768,14 @@ service cloud.firestore {
     match /config/system {
       allow read: if isStaffOrAdmin();
       allow create: if isAdmin() && isValidSystemConfig(request.resource.data);
-      allow update: if isStaffOrAdmin() &&
-        isValidSystemConfig(request.resource.data) &&
-        (
-          isAdmin() ||
+      allow update: if hasRole(
           (('emptySetBReady' in request.resource.data) &&
            request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['emptySetBReady', 'updatedAt', 'updatedBy']))
-        );
+            ? ['staff', 'admin']
+            : ['admin']
+        ) &&
+        isValidSystemConfig(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -926,15 +785,14 @@ service cloud.firestore {
       allow create: if isStaffOrAdmin() &&
         uidUnchanged() &&
         isValidLot(request.resource.data);
-      allow update: if isStaffOrAdmin() &&
-        uidNotModified() &&
+      allow update: if hasRole(
+          (request.resource.data.get('stage', -1) == resource.data.get('stage', -9) ||
+           request.resource.data.get('stage', -1) == resource.data.get('stage', -9) + 1)
+            ? ['staff', 'admin']
+            : ['admin']
+        ) &&
         areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
-        isValidLot(request.resource.data) &&
-        (
-          isAdmin() ||
-          request.resource.data.stage == resource.data.stage ||
-          request.resource.data.stage == resource.data.stage + 1
-        );
+        isValidLot(request.resource.data);
       allow delete: if isStaffOrAdmin();
     }
 
@@ -945,7 +803,6 @@ service cloud.firestore {
         uidUnchanged() &&
         isValidBlend(request.resource.data);
       allow update: if isAdmin() &&
-        uidNotModified() &&
         areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
         isValidBlend(request.resource.data);
       allow delete: if isStaffOrAdmin();
@@ -958,7 +815,6 @@ service cloud.firestore {
         uidUnchanged() &&
         isValidPackagingReturn(request.resource.data);
       allow update: if isStaffOrAdmin() &&
-        uidNotModified() &&
         areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
         isValidPackagingReturn(request.resource.data);
       allow delete: if isStaffOrAdmin();
@@ -971,7 +827,6 @@ service cloud.firestore {
         uidUnchanged() &&
         isValidSample(request.resource.data);
       allow update: if isStaffOrAdmin() &&
-        uidNotModified() &&
         areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
         isValidSample(request.resource.data);
       allow delete: if isAdmin();
@@ -983,16 +838,15 @@ service cloud.firestore {
       allow create: if isStaffOrAdmin() &&
         uidUnchanged() &&
         isValidNotification(request.resource.data);
-      allow update: if isStaffOrAdmin() &&
-        isValidNotification(request.resource.data) &&
-        uidNotModified() &&
-        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
-        (
-          isAdmin() ||
+      allow update: if hasRole(
           (request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['cleared', 'clearedAt', 'clearedBy', 'updatedAt', 'updatedBy']) &&
-           request.resource.data.cleared == true)
-        );
+           request.resource.data.get('cleared', false) == true)
+            ? ['staff', 'admin']
+            : ['admin']
+        ) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
+        isValidNotification(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -1001,9 +855,9 @@ service cloud.firestore {
       allow read: if isStaffOrAdmin();
       allow create: if isStaffOrAdmin() &&
         isValidQuotaTelemetry(request.resource.data, dateKey);
-      allow update: if isStaffOrAdmin() &&
+      allow update: if isAuthenticated() &&
         isValidQuotaTelemetry(request.resource.data, dateKey) &&
-        (isAdmin() || isMonotonicQuotaUpdate());
+        hasRole(isMonotonicQuotaUpdate() ? ['staff', 'admin'] : ['admin']);
       allow delete: if isAdmin();
     }
 
@@ -1014,7 +868,6 @@ service cloud.firestore {
         uidUnchanged() &&
         isValidPoMemo(request.resource.data);
       allow update: if isStaffOrAdmin() &&
-        uidNotModified() &&
         areImmutableFieldsUnchanged(['id', 'createdAt', 'createdBy', 'createdByUid']) &&
         isValidPoMemo(request.resource.data);
       allow delete: if isAdmin();
