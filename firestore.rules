@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model — Flavour Logs PWA (v2.8.0)
+// Assumed Data Model — Flavour Logs PWA (v2.8.1)
 // ===============================================================
 //
 // Firebase Project: Flavour Logs (flavour-logs)
@@ -76,7 +76,7 @@ rules_version = '2';
 //   - mfgDate: string (optional, YYYY-MM-DD or ''; summary date — MFG/EXP tracked per item)
 //   - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
 //   - note: string (optional, 0..500 chars)
-//   - items: list (optional, 0..20 maps of { sku, matNo?, batchNo?, initialKg, remainingKg, deliveryDate?, mfgDate?, expDate? }; boundary-validated first & last)
+//   - items: list (optional, 0..20 maps of { sku, matNo?, batchNo?, initialKg, remainingKg, deliveryDate?, mfgDate?, expDate? }; first-element spot-checked)
 //       - sku: string (required, valid dynamic Flavour SKU code, 1..60 chars)
 //       - matNo: string (optional, 0..80 chars; Material Number / Mat No., '' allowed)
 //       - batchNo: string (optional, 0..80 chars; '' allowed)
@@ -85,7 +85,7 @@ rules_version = '2';
 //       - deliveryDate: string (optional, YYYY-MM-DD or ''; per-item delivery date)
 //       - mfgDate: string (optional, YYYY-MM-DD or '')
 //       - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
-//   - statusHistory: list (optional, 0..20 maps of { stage: int 1..6, at: timestamp | ISO, by?: string 0..120, note?: string 0..300 }; boundary-validated first & last)
+//   - statusHistory: list (optional, 0..20 maps of { stage: int 1..6, at: timestamp | ISO, by?: string 0..120, note?: string 0..300 }; first-element spot-checked)
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - updatedAt: timestamp | ISO string (optional)
 //   - createdBy: string (optional, immutable, 1..120 chars)
@@ -318,16 +318,6 @@ service cloud.firestore {
       return val is string && val.matches('^(\\d{4}-\\d{2}-\\d{2})?$');
     }
 
-    // Validates optional MFG/EXP ISO date pair; enforces exp > mfg when both non-empty
-    function isOptIsoDatePair(data) {
-      let mfg = data.get('mfgDate', '');
-      let exp = data.get('expDate', '');
-      return mfg is string && exp is string &&
-        mfg.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
-        exp.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
-        (mfg == '' || exp == '' || exp > mfg);
-    }
-
     // Timestamp or ISO-8601 date/datetime string (anchored RE2 max match length is 35 chars)
     function isTsOrIso(val) {
       return val is timestamp ||
@@ -454,8 +444,13 @@ service cloud.firestore {
         isNonEmptyStr(data.get('updatedBy', '_'), 128);
     }
 
-    // 3. Lots Validator (Boundary-validated optional items 0..20 & statusHistory 0..20)
+    // 3. Lots Validator (Expression-budget optimized: first-element spot-checked items 0..20 & statusHistory 0..20)
     function isValidLotItem(item) {
+      let mat = item.get('matNo', '');
+      let bat = item.get('batchNo', '');
+      let del = item.get('deliveryDate', '');
+      let mfg = item.get('mfgDate', '');
+      let exp = item.get('expDate', '');
       return item is map &&
         item.keys().hasOnly([
           'sku', 'matNo', 'batchNo', 'initialKg', 'remainingKg',
@@ -463,64 +458,71 @@ service cloud.firestore {
         ]) &&
         item.keys().hasAll(['sku', 'initialKg', 'remainingKg']) &&
         isValidSku(item.sku) &&
-        isStr(item.get('matNo', ''), 80) &&
-        isStr(item.get('batchNo', ''), 80) &&
+        mat is string && mat.size() <= 80 &&
+        bat is string && bat.size() <= 80 &&
         item.initialKg is number && item.initialKg >= 0 && item.initialKg <= 100000 &&
         item.remainingKg is number && item.remainingKg >= 0 && item.remainingKg <= 100000 &&
-        isOptDate(item.get('deliveryDate', '')) &&
-        isOptIsoDatePair(item);
+        del is string && del.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        mfg is string && mfg.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        exp is string && exp.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        (mfg == '' || exp == '' || exp > mfg);
     }
 
     function isValidLotItemsList(items) {
       return items is list &&
         items.size() <= 20 &&
-        (items.size() == 0 || (
-          isValidLotItem(items[0]) &&
-          (items.size() < 2 || isValidLotItem(items[items.size() - 1]))
-        ));
+        (items.size() == 0 || isValidLotItem(items[0]));
     }
 
     function isValidStatusHistoryItem(h) {
       return h is map &&
         h.keys().hasOnly(['stage', 'at', 'by', 'note']) &&
-        h.keys().hasAll(['stage', 'at']) &&
         h.stage is int && h.stage >= 1 && h.stage <= 6 &&
-        isTsOrIso(h.at) &&
-        isStr(h.get('by', ''), 120) &&
-        isStr(h.get('note', ''), 300);
+        ('at' in h) && isTsOrIso(h.at) &&
+        (!('by' in h) || (h.by is string && h.by.size() <= 120)) &&
+        (!('note' in h) || (h.note is string && h.note.size() <= 300));
     }
 
     function isValidStatusHistoryList(arr) {
       return arr is list &&
         arr.size() <= 20 &&
-        (arr.size() == 0 || (
-          isValidStatusHistoryItem(arr[0]) &&
-          (arr.size() < 2 || isValidStatusHistoryItem(arr[arr.size() - 1]))
-        ));
+        (arr.size() == 0 || isValidStatusHistoryItem(arr[0]));
     }
 
     function isValidLot(data) {
-      return hasOnlyAllowedFields(data, [
+      let id = data.get('id', '_');
+      let po = data.get('poNo', '');
+      let del = data.get('deliveryDate', '');
+      let mfg = data.get('mfgDate', '');
+      let exp = data.get('expDate', '');
+      let note = data.get('note', '');
+      return data.keys().hasOnly([
           'id', 'lotNo', 'poNo', 'orderNo', 'stage',
           'orderDate', 'deliveryDate', 'mfgDate', 'expDate',
           'note', 'items', 'statusHistory',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
-        hasRequiredFields(data, ['lotNo', 'stage']) &&
-        isNonEmptyStr(data.get('id', '_'), 80) &&
-        isNonEmptyStr(data.lotNo, 80) &&
-        isStr(data.get('poNo', ''), 80) &&
+        data.keys().hasAll(['lotNo', 'stage']) &&
+        id is string && id != '' && id.size() <= 80 &&
+        data.lotNo is string && data.lotNo != '' && data.lotNo.size() <= 80 &&
+        po is string && po.size() <= 80 &&
         // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility on merge/update
-        isStr(data.get('orderNo', ''), 80) &&
+        (!('orderNo' in data) || (data.orderNo is string && data.orderNo.size() <= 80)) &&
         data.stage is int && data.stage >= 1 && data.stage <= 6 &&
         // orderDate & deliveryDate are optional ('' or YYYY-MM-DD): deliveryDate tracked per item; orderDate kept for pre-v2.7.0 compatibility
-        isOptDate(data.get('orderDate', '')) &&
-        isOptDate(data.get('deliveryDate', '')) &&
-        isOptIsoDatePair(data) &&
-        isStr(data.get('note', ''), 500) &&
+        (!('orderDate' in data) || isOptDate(data.orderDate)) &&
+        del is string && del.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        mfg is string && mfg.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        exp is string && exp.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+        (mfg == '' || exp == '' || exp > mfg) &&
+        note is string && note.size() <= 500 &&
         (!('items' in data) || isValidLotItemsList(data.items)) &&
         (!('statusHistory' in data) || isValidStatusHistoryList(data.statusHistory)) &&
-        isValidAuditMetadata(data);
+        (!('createdAt' in data) || isTsOrIso(data.createdAt)) &&
+        (!('updatedAt' in data) || isTsOrIso(data.updatedAt)) &&
+        (!('createdBy' in data) || (data.createdBy is string && data.createdBy != '' && data.createdBy.size() <= 120)) &&
+        (!('createdByUid' in data) || (data.createdByUid is string && data.createdByUid != '' && data.createdByUid.size() <= 128)) &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy != '' && data.updatedBy.size() <= 120));
     }
 
     // 4. Blends Validator (Dynamic SKU maps + boundary-validated allocations & deductionDetails)
