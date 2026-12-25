@@ -222,9 +222,9 @@ Every surface follows soft continuous iOS corner geometry: large glass panels us
 - **Pipeline Strip:** 6 interactive stage cards wired to `ARCHIFY_PROCUREMENT_IR`, showing completed checkmarks, active accent highlight, elapsed/remaining days out of 90-day lead time, direct "ดูไทม์ไลน์ติดตามสถานะ" trigger, and 1-click stage advancement.
 - **Process Tracking Timeline Modal:** Split-panel courier-style tracker rendered strictly in Flavour Logs Liquid Glass tokens (Light & Dark parity): left summary column shows Lot/PO metadata (with inline `+ ใส่เลข PO`), per-Flavour Batch + MFG/EXP wells, and quick actions (edit & delete available to both `staff` and `admin`); right vertical timeline traces Stage 1 → 6 with date/time stamps (`28 มิ.ย. 69 · 09:23`), circular SVG icons (`done` / `current` / `upcoming`), and live operational details.
 
-### Dynamic Flavour Palette & Responsive Mobile PO Memo (v2.5)
+### Dynamic Flavour Palette & Responsive Mobile PO Memo (v2.7)
 - **8-Hue Quarantined Flavour Palette:** Admin-managed Flavours choose from 8 WCAG AA light/dark token pairs (`emerald`, `cerulean`, `indigo`, `copper`, `teal`, `plum`, `rose`, `slate`) used consistently across badges, progress bars, and bottle labels.
-- **Mobile PO Memo (A4):** Uses a mobile tab switcher (`แก้ไขข้อมูล & รายการ` / `ตัวอย่างเอกสาร A4`), a touch-scrollable horizontal viewport (`overflow-x: auto`, `touch-action: pan-x pan-y`) plus a fit-to-screen toggle, and compact responsive item cards with Admin Flavour dropdown + custom `อื่นๆ` entry.
+- **Mobile PO Memo (A4) & Signature:** Uses a mobile tab switcher (`แก้ไขข้อมูล & รายการ` / `ตัวอย่างเอกสาร A4`), a touch-scrollable horizontal viewport (`overflow-x: auto`, `touch-action: pan-x pan-y`) plus a fit-to-screen toggle, embedded crisp blue-ink handwritten signature above `( นางสาวพัชรี นิปัทธหัตถพงศ์ )` (`print-color-adjust: exact`), and compact responsive item cards with Admin Flavour dropdown + custom `อื่นๆ` entry.
 
 ## Do's and Don'ts
 

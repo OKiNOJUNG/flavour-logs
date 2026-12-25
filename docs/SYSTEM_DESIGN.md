@@ -1,6 +1,6 @@
 # เอกสารออกแบบระบบ (System Design Document) — Flavour Logs PWA
 
-**เวอร์ชัน:** 2.6.0  
+**เวอร์ชัน:** 2.7.0  
 **ขอบเขตโรงงาน:** โรงงานสุรากระทิงแดง (ชุดใหญ่ A) และ โรงงานสุรากาญจนสิงขร (ชุดเล็ก B)  
 **สถาปัตยกรรม:** Offline-first Progressive Web App (PWA) + Dynamic Flavour Catalog Engine + Rust/WebAssembly Compute Core (490B) + Firebase Cloud Auth & Firestore Bidirectional Sync + RBAC (`staff` / `admin`) + GitHub Pages CI/CD  
 **URL Production เป้าหมาย:** `https://okinojung.github.io/flavour-logs/`  
@@ -36,18 +36,18 @@
   - **ชุดใหญ่ (ชุด A)** คำนวณจำนวนสูงสุดที่ผลิตได้ (`calc_max_set_a_after_b` ใน Rust/WASM) หลังจากหัก Flavour สำหรับชุด B รอบนั้นแล้ว โดยรองรับทั้งโหมด **เต็มสต๊อกทั้งหมด** และโหมด **เคลียร์ Batch FEFO ใกล้หมดอายุ**
   - เมื่อบันทึกปรุง ระบบจะตัดสต๊อก Flavour แบบ FEFO และลดยอด `emptySetBReady` อัตโนมัติ และหากกด **"คืนสต๊อก (Undo)"** ระบบจะคืนทั้งน้ำหนัก Flavour กลับเข้า Lot เดิมตาม `deductionDetails` คืนยอดถังเปล่าชุด B และลบเอกสาร `blends/{blendId}` บน Firestore ควบคู่กัน
 - **การเก็บตัวอย่าง Flavour และระบบพิมพ์ฉลากขวดตัวอย่าง (Retention Sample Bottle Labels)**:
-  - บันทึกข้อมูลครบทุกฟิลด์: `Sample ID`, `Flavour SKU`, `Lot No.`, `PO No.`, `Batch No.`, `วันที่รับเข้า`, `MFG` (รายตัว), `EXP` (รายตัว), `วันที่เก็บ`, `กำหนดเก็บถึง (EXP + 3 เดือน)`, `ปริมาณ/ภาชนะ`, `ตำแหน่งตู้เก็บ`, `ผู้เก็บ/ผู้ตรวจ QC`, `ผล QC`, `หมายเหตุ` และสร้าง **SVG Barcode** ในตัว (ตัดฟิลด์ `Order No.` ออกทั้งระบบตั้งแต่ v2.5)
+  - บันทึกข้อมูลครบทุกฟิลด์: `Sample ID`, `Flavour SKU`, `Lot No.`, `PO No.`, `Mat NO.`, `Batch No.`, `วันที่รับเข้า` (แยกรายตัว), `MFG` (รายตัว), `EXP` (รายตัว), `วันที่เก็บ`, `กำหนดเก็บถึง (EXP + 3 เดือน)`, `ปริมาณ/ภาชนะ`, `ตำแหน่งตู้เก็บ`, `ผู้เก็บ/ผู้ตรวจ QC`, `ผล QC`, `หมายเหตุ` และสร้าง **SVG Barcode** ในตัว (ตัดฟิลด์ `Order No.` และวันที่ออก PO ออกทั้งระบบ)
   - พิมพ์ฉลากติดขวดได้ทั้งรายขวดและยกทั้ง Lot แบบ 2 คอลัมน์ สูงสุด 6 ใบต่อ 1 หน้า A4 (รองรับทั้งพิมพ์ตรงและส่งออก PDF) ผ่านโหมดพิมพ์เฉพาะ `body.print-mode-labels` ที่ซ่อนหน้าเว็บหลักและจัดขอบสติกเกอร์แม่นยำ
 
 ---
 
-## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.6)
+## 2. สถาปัตยกรรมระบบระดับสูง (High-Level Architecture v2.7)
 
 ```mermaid
 flowchart TD
     USER["ผู้ใช้งาน (Desktop & Mobile PWA)<br/>Login Gate (staff / admin)"]
     UI["PWA Shell (index.html)<br/>Green/Blue Liquid Glass 60-30-10<br/>Mobile Home + Radial Arc FAB"]
-    SW["Service Worker (sw.js v2.6.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
+    SW["Service Worker (sw.js v2.7.0)<br/>Offline Shell Cache (Bypass Firebase APIs)"]
     WASM["Compute Core (Rust -> WebAssembly)<br/>490B Inline .wasm + JS Parity Fallback"]
     DASH["Interlinked Insights Dashboard<br/>FEFO · PO ETA · Set B Pool · Expiry · QC"]
     ARCH["ผัง Flow Path PO-to-Delivery Pipeline<br/>6-Stage Typed JSON IR + archify-diagram.html"]
@@ -80,21 +80,21 @@ flowchart TD
 หน้าแรก (Dashboard) แสดงความสัมพันธ์ข้ามโมดูลแบบเรียลไทม์ 4 มิติ (`#linkedInsightsGrid`):
 1. **สมดุลสต๊อก & การผลิต (Stock ↔ Blending)**: กำลังผลิตคู่สูงสุด (คอขวด), ปริมาตรสุราเทียบเท่า, และความต่างระหว่างชุด A ที่ปรุงกับชุด B ที่ส่งไปกาญจนสิงขร
 2. **วงจรบรรจุภัณฑ์ & แผนปรุงรอบถัดไป (Packaging ↔ Floor Blending)**: ยอดถังชุดเล็กที่ส่งคืนมาพร้อมผสม (`emptySetBReady`) คู่กับจำนวนชุดใหญ่ (A) Max ที่ทำได้หลังกัน Flavour ให้ชุด B แล้ว
-3. **สายพานจัดซื้อ & ความเสี่ยงขาดสต๊อก (PO Pipeline ↔ Lead Time 90 วัน)**: เทียบวันคงเหลือของสต๊อกปัจจุบันกับวันกำหนดส่ง (ETA) ของ PO ที่อยู่ระหว่างทาง
+3. **ผัง Flow Path จัดซื้อ & ความเสี่ยงขาดสต๊อก (PO Flow ↔ Lead Time 90 วัน)**: เทียบวันคงเหลือของสต๊อกปัจจุบันกับวันกำหนดส่ง (ETA รายตัว) ของ PO ที่อยู่ระหว่างทาง
 4. **คุณภาพ & การหมดอายุ (FEFO Expiry ↔ Retention QC)**: เตือน Batch ที่ใกล้หมดอายุที่สุดพร้อมสถานะการเก็บตัวอย่างครบทั้ง 4 ชนิดของ Lot ล่าสุด
 
 ### 2.3 ผัง Flow Path จัดซื้อ PO-to-Delivery (6 ขั้นตอน) & หน้าต่างติดตามสถานะ (Process Tracking Timeline)
 อ้างอิง Typed JSON IR ใน `.archify/flavour-logs-procurement/candidate.json` และแผนผังโต้ตอบ `archify-diagram.html` (ตัดฟิลด์เลขที่ Order ออกทุกจุด):
 1. **Stage 1 — ร่างขออนุมัติสั่งซื้อ (Draft)**
 2. **Stage 2 — ออกใบ PO** *(ใส่เลขที่ PO เพิ่มเติมภายหลังได้)*
-3. **Stage 3 — ผู้ผลิตปรุง & บรรจุถัง 25 kg** *(ออกเลข Batch / MFG / EXP แยกตามแต่ละชนิด Flavour)*
-4. **Stage 4 — ขนส่งทางเรือ & ศุลกากร** *(Lead Time ~90 วัน)*
+3. **Stage 3 — ผู้ผลิตปรุง & บรรจุถัง 25 kg** *(ออกเลข `Mat NO.` / Batch / MFG / EXP แยกตามแต่ละชนิด Flavour)*
+4. **Stage 4 — ขนส่งทางเรือ & ศุลกากร** *(Lead Time ~90 วัน · แยกวันที่จัดส่ง Flavour รายตัว)*
 5. **Stage 5 — จัดส่งถึง รง.สุรากระทิงแดง (Milestone)**: เปิดยอดสต๊อกเข้าคลังตามรายการที่จัดส่ง + ยิง Trigger แจ้งเตือนสั่ง Lot ถัดไปบนกระดิ่ง
 6. **Stage 6 — ตรวจ QC เก็บตัวอย่าง & พร้อมจ่าย FEFO**
 
-**Process Tracking Timeline Modal (`#trackModalBackdrop`, v2.5)**:
+**Process Tracking Timeline Modal (`#trackModalBackdrop`)**:
 - เมื่อคลิกที่แถวรายการใดก็ได้ในตาราง Lot/PO หรือกดปุ่ม **"ติดตามสถานะ"** / **"ดูไทม์ไลน์ติดตามสถานะ"** ระบบจะเปิดหน้าต่างติดตามสถานะแบบ 2 คอลัมน์ (Responsive 1 คอลัมน์บนมือถือ)
-- **คอลัมน์ซ้าย**: สรุป Lot, เลขที่ PO (พร้อมปุ่ม `+ ใส่เลข PO`), วันที่สั่งซื้อ/กำหนดส่ง, รายการ Flavour/Batch/MFG/EXP/คงเหลือรายตัว, ปุ่มเลื่อนขั้นทันที, ปุ่มแก้ไขและลบ Lot (ใช้ได้ทั้ง `staff` และ `admin` · ปุ่มย้อนขั้นเฉพาะ `admin`)
+- **คอลัมน์ซ้าย**: สรุป Lot, เลขที่ PO (พร้อมปุ่ม `+ ใส่เลข PO`), ช่วงวันที่จัดส่ง/รับเข้า, รายการ Flavour / `Mat NO.` / Batch / วันที่จัดส่ง / MFG / EXP / คงเหลือรายตัว, ปุ่มเลื่อนขั้นทันที, ปุ่มแก้ไขและลบ Lot (ใช้ได้ทั้ง `staff` และ `admin` · ปุ่มย้อนขั้นเฉพาะ `admin`)
 - **คอลัมน์ขวา**: ไทม์ไลน์แนวตั้งไล่ตั้งแต่ขั้นที่ 1 จนถึงขั้นที่ 6 แสดงวันเวลาจริงจาก `statusHistory`, ไอคอนวงกลมสถานะ (`ผ่านแล้ว` / `สถานะปัจจุบัน` / `ขั้นถัดไป`), รายละเอียดตามกระบวนการจริงของแต่ละขั้น และความคืบหน้า % รวม
 
 ---
@@ -119,13 +119,13 @@ flowchart TD
      - `staff`: อัปเดตเฉพาะ `emptySetBReady` บน `config/system` (`batch.update` เฉพาะ 3 ฟิลด์ที่กฎอนุญาต), สร้างเฉพาะเอกสารใหม่ใน `blends` (append-only; ลบได้เมื่อ Undo), สร้าง/แก้ไข/ลบ `lots` และ `packaging_returns` รวมถึงอัปเดต `samples` โดยไม่แก้ไขฟิลด์ `createdByUid` ที่ถูกล็อก, และเปลี่ยนสถานะแจ้งเตือนเป็น `cleared: true` เท่านั้น
      - `quota_telemetry/{YYYY-MM-DD}` เขียนแยกใน `try/catch` แบบ Monotonic (ตัวเลขไม่ลดลง) เพื่อไม่ให้ Telemetry ขัดขวางการบันทึกงานหน้างาน
   5. `deleteBlend(blendId)`, `deleteLot(lotId)`, `deletePackagingReturn(pkgId)` ลบเอกสารบน Firestore ทันทีเมื่อผู้ใช้ (`staff`/`admin`) ลบหรือคืนสต๊อก และ `clearAllCollections()` ลบเอกสารทั้งหมดเมื่อ Admin กดเริ่มงานจริง
-  6. `sw.js` (v2.6.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
+  6. `sw.js` (v2.7.0) กำหนด Bypass list สำหรับ `firebase-config.js`, `googleapis.com`, `firebaseio.com`, `firebaseapp.com`, `securetoken.google.com`, `identitytoolkit.googleapis.com` เพื่อให้ทราฟฟิก Auth และ Firestore วิ่งตรงไม่ติด Cache เก่า
 
 ---
 
 ## 4. โครงสร้างข้อมูล Firestore & มาตรการความปลอดภัย (`firestore.rules`)
 
-### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'` · v2.6.0)
+### 4.1 Schema และเมทริกซ์สิทธิ์ระดับคอลเลกชัน (`firestore.rules`, `rules_version = '2'` · v2.7.0)
 ไฟล์กฎความปลอดภัยอยู่ที่ `firestore.rules` (Zero open `if true`, Default Deny ท้ายไฟล์, ใช้ 5-element chunked short-circuiting ลด expression depth เหลือ max 8/20) พร้อม Composite Indexes 15 ชุดใน `firestore.indexes.json`:
 
 | Collection | Document ID | Read | Create | Update | Delete | ข้อกำหนด Schema & Security สำคัญ |
@@ -133,13 +133,13 @@ flowchart TD
 | `users` | `{uid}` | Owner / Admin | Admin | Owner (เฉพาะ `theme`, `sound`, `displayName`, `updatedAt`) / Admin | Admin (ห้ามลบตัวเอง) | ป้องกัน Self-escalation (`role` ล็อกแก้ได้เฉพาะ Admin) |
 | `config/recipes` | `recipes` | Staff / Admin | Admin | Admin | Admin | รองรับ `flavours` catalog (1–30 ชนิด, exact 7 ฟิลด์) + Dynamic SKU maps (`ratesA`, `ratesB`, `lotOrderKg` ขนาด 1–30 keys) |
 | `config/system` | `system` | Staff / Admin | Admin | Admin หรือ Staff **เฉพาะฟิลด์ `emptySetBReady`, `updatedAt`, `updatedBy`** | Admin | ป้องกัน Staff แก้ `isDemo`, `maintenanceMode`, หรือ Quota limits |
-| `lots` | `{lotId}` | Staff / Admin | Staff / Admin | Staff (`stage` คงเดิมหรือ +1 เท่านั้น) / Admin | Staff / Admin | `poNo` optional (0..80), `orderNo` deprecated/legacy-only, `items` 1–20 รายการพร้อม `mfgDate`/`expDate` แยกรายตัว (`expDate > mfgDate`), และ `statusHistory` (0–20 รายการ), ล็อก `createdByUid` |
+| `lots` | `{lotId}` | Staff / Admin | Staff / Admin | Staff (`stage` คงเดิมหรือ +1 เท่านั้น) / Admin | Staff / Admin | บังคับเฉพาะ `lotNo` และ `stage`; `poNo`/`orderDate`/`deliveryDate` optional; `items` 0–20 รายการพร้อม `matNo`, `batchNo`, `deliveryDate`, `mfgDate`/`expDate` แยกรายตัว (`expDate > mfgDate` เมื่อระบุทั้งคู่), และ `statusHistory` (0–20 รายการ), ล็อก `createdByUid` |
 | `blends` | `{blendId}` | Staff / Admin | Staff / Admin | Admin | Staff / Admin (รองรับ Undo) | `setA + setB > 0`, รองรับ Dynamic SKU maps (<=30 keys) สำหรับ `stockBeforeKg`, `measuredRemKg`, `used`, `stdUsed`, `varianceKg`, `variancePct`, `allocations` (<=20), `deductionDetails` (<=20) |
 | `packaging_returns` | `{pkgId}` | Staff / Admin | Staff / Admin | Staff / Admin | Staff / Admin | `sets` 1..10,000, ล็อก `id`/`createdAt`/`createdBy`/`createdByUid`, คำนวณ `emptySetBReady` ใหม่อัตโนมัติเมื่อแก้หรือลบ |
-| `samples` | `{sampleId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | รองรับ Dynamic `isValidSku` (1..60 chars, ป้องกัน control chars/whitespace-only), วันที่ ISO รายตัว, ล็อก `createdByUid` |
+| `samples` | `{sampleId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | รองรับ Dynamic `isValidSku` (1..60 chars), `matNo` optional (0..80), วันที่ ISO รายตัว, ล็อก `createdByUid` |
 | `notifications` | `{notifId}` | Staff / Admin | Staff / Admin | Staff (เปลี่ยนเป็น `cleared: true` เท่านั้น) / Admin | Admin | ป้องกัน Staff แก้ข้อความแจ้งเตือนหรือปลดเคลียร์ย้อนกลับ |
 | `quota_telemetry` | `{YYYY-MM-DD}` | Staff / Admin | Staff / Admin | Staff (ตัวเลขเพิ่มขึ้นเท่านั้น / Monotonic) / Admin | Admin | ป้องกันลดตัวนับ Quota ปลอม |
-| `po_memos` | `{memoId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | บันทึกข้อความขอซื้อ PO (ขนาด A4) ตรวจสอบฟิลด์ข้อความและรายการ `items` 1–20 แถว, ล็อก `createdByUid` |
+| `po_memos` | `{memoId}` | Staff / Admin | Staff / Admin | Staff / Admin | Admin | บันทึกข้อความขอซื้อ PO (ขนาด A4) พร้อม `showSignature` (bool สำหรับลายเซ็นต์ปากกาสีน้ำเงินนางสาวพัชรี), รายการ `items` 1–20 แถว, ล็อก `createdByUid` |
 | `/{document=**}` | ทั้งหมด | **Deny** | **Deny** | **Deny** | **Deny** | Explicit Default Deny Fallback |
 
 ### 4.2 การป้องกัน API Key รั่วไหลและลดการแจ้งเตือนความปลอดภัยจาก Google
@@ -201,10 +201,11 @@ flowchart TD
 
 ---
 
-## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1 – v2.6
+## 7. สรุปผลการตรวจสอบ Codebase Audit & การอัปเกรด v2.1 – v2.7
 
 | รายการที่ตรวจพบ / ปรับปรุง | ระดับความสำคัญ | การแก้ไขที่ดำเนินการแล้ว |
 |---|---|---|
+| **v2.7.0**: ลายเซ็นต์ปากกาสีน้ำเงินเหนือชื่อนางสาวพัชรี นิปัทธหัตถพงศ์ ในบันทึกข้อความขอซื้อ PO (A4), ฟอร์ม Lot/PO เอาช่องวันที่ออก PO ออก + แยกวันจัดส่ง Flavour รายตัว + เพิ่มฟิลด์ `Mat NO.` รายตัว + ฟิลด์บังคับ (`*`) เฉพาะเลขที่ Lot และสถานะบนผัง Flow Path, ข้อมูลสาธิตครอบคลุมทุกฟีเจอร์ใหม่, ปรับ Backup/Import + `firestore.rules` + ผัง Flow Path และปรับคำเรียกสถานะจัดซื้อให้ใช้คำว่าผัง Flow Path ทั้งระบบ | **Feature v2.7** | ฝังลายเซ็นต์ PNG พื้นโปร่งใสคมชัด (offline/PDF-safe), อัปเดต `index.html`, `archify-diagram.html`, `candidate.json`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` (`v2.7.0`), `package.json` และเอกสารทุกไฟล์ครบชุด |
 | **v2.6.0**: เพิ่มสิทธิ์แก้ไข/ลบรายการประวัติรับคืนบรรจุภัณฑ์และตาราง Lot/PO ให้ทั้ง `admin` และ `staff`, แก้หัวคอลัมน์ตาราง `th.td-num` ตรงกับข้อมูลทุกแถว, หน้าปรุงหัวเชื้อเลือกนำ Flavour ออก/เพิ่มจาก Admin พร้อมเติมค่าตามสูตรที่แก้ไขได้ 2 ทาง, และปรับวันที่ทุกตารางเป็น `28 มิ.ย. 69` | **Feature v2.6** | อัปเดต `index.html`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` (`v2.6.0`), `package.json` และเอกสารทั้งหมดครบชุด |
 | **v2.5.0**: รูปแบบวันที่มาตรฐานทุกตาราง, Dynamic Flavour Catalog (Admin เพิ่ม/แก้/ลบเชื่อมทั้งระบบ), Process Tracking Timeline Modal, Mobile PO Memo เลื่อนซ้าย-ขวาได้ + Dropdown Admin & อื่นๆ, ลบ `Order No.` ทุกจุด, `PO No.` ใส่ภายหลังได้, `+ เพิ่ม Flavour` แยก MFG/EXP รายตัว และปุ่มเลื่อนขั้น 1 คลิกในตาราง | **Feature v2.5** | ปรับ `index.html`, `archify-diagram.html`, `candidate.json`, `firestore.rules` (ผ่าน `firestore-rules-author`), `sw.js` และ `package.json` ครบทุกจุด พร้อมแก้บั๊ก `dark-glow`, `.fit-mobile` ช่วง Export PDF, `#a4PrintContainer` scroll บนมือถือ, `undoBlendRecord` หลาย Batch SKU เดียวกัน, `toast-stack` z-index และ `statusHistory.slice(-20)` |
 | บันทึกข้อความขอซื้อ PO ตามแบบฟอร์มทางการของโรงงาน (แก้ไขได้ทุกส่วน + บันทึก + พิมพ์/PDF A4) | **Feature v2.1** | เพิ่ม Modal บันทึกข้อความ (`#poMemoModalBackdrop`) ฟอนต์ Sarabun ขนาด A4 ตรงแบบฟอร์มแนบ แก้ไขได้ทุกฟิลด์ + เชื่อม `po_memos` ใน Firestore + ปุ่มเปิดจากแจ้งเตือนกระดิ่ง, Dashboard และหน้า Lots |

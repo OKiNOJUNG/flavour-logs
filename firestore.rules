@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model — Flavour Logs PWA
+// Assumed Data Model — Flavour Logs PWA (v2.7.0)
 // ===============================================================
 //
 // Firebase Project: Flavour Logs (flavour-logs)
@@ -71,12 +71,20 @@ rules_version = '2';
 //   - poNo: string (optional, 0..80 chars; empty string allowed because PO number may be entered later)
 //   - orderNo: string (DEPRECATED / legacy-only optional, 0..80 chars; retained only for backward compatibility with pre-v2.5.0 docs on merge/update)
 //   - stage: int (required, 1..6; staff updates may only keep or advance +1)
-//   - orderDate: string (required, YYYY-MM-DD)
-//   - deliveryDate: string (required, YYYY-MM-DD)
+//   - orderDate: string (optional, YYYY-MM-DD or ''; retained for backward compatibility with pre-v2.7.0 docs)
+//   - deliveryDate: string (optional, YYYY-MM-DD or ''; summary/legacy date — delivery dates are tracked per item in v2.7.0)
 //   - mfgDate: string (optional, YYYY-MM-DD or ''; summary date — MFG/EXP tracked per item)
 //   - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
 //   - note: string (optional, 0..500 chars)
-//   - items: list (required, 1..20 maps of { sku, batchNo, initialKg, remainingKg, mfgDate?, expDate? })
+//   - items: list (optional, 0..20 maps of { sku, matNo?, batchNo?, initialKg, remainingKg, deliveryDate?, mfgDate?, expDate? })
+//       - sku: string (required, valid dynamic Flavour SKU code, 1..60 chars)
+//       - matNo: string (optional, 0..80 chars; Material Number / Mat No., '' allowed)
+//       - batchNo: string (optional, 0..80 chars; '' allowed)
+//       - initialKg: number (required, >= 0 && <= 100000)
+//       - remainingKg: number (required, >= 0 && <= 100000)
+//       - deliveryDate: string (optional, YYYY-MM-DD or ''; per-item delivery date)
+//       - mfgDate: string (optional, YYYY-MM-DD or '')
+//       - expDate: string (optional, YYYY-MM-DD or ''; strictly > mfgDate when both non-empty)
 //   - statusHistory: list (optional, 0..20 maps of { stage: int 1..6, at: timestamp | ISO, by?: string 0..120, note?: string 0..300 })
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - updatedAt: timestamp | ISO string (optional)
@@ -136,6 +144,7 @@ rules_version = '2';
 //   - mfgDate: string (optional, YYYY-MM-DD or '')
 //   - expDate: string (optional, YYYY-MM-DD or '')
 //   - sku: string (required, valid dynamic Flavour SKU code, 1..60 chars)
+//   - matNo: string (optional, 0..80 chars; Material Number / Mat No., '' allowed)
 //   - batchNo: string (optional, 0..80 chars)
 //   - date: string (required, YYYY-MM-DD)
 //   - volume: string (optional, 0..120 chars)
@@ -200,6 +209,7 @@ rules_version = '2';
 //   - signer2Name: string (optional, 0..160 chars)
 //   - signer2Title: string (optional, 0..160 chars)
 //   - refLotId: string (optional, 0..80 chars)
+//   - showSignature: bool (optional; whether to render signature lines/blocks on the PO memo)
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - updatedAt: timestamp | ISO string (optional)
 //   - createdBy: string (optional, immutable, 1..120 chars)
@@ -338,13 +348,15 @@ service cloud.firestore {
 
     function isValidOptIsoDate(data, field) {
       return !(field in data) ||
-        data[field] == '' ||
-        isValidIsoDate(data[field]);
+        (data[field] is string &&
+         (data[field] == '' || isValidIsoDate(data[field])));
     }
 
     // Validates optional MFG/EXP ISO date pair; enforces exp > mfg when both are non-empty
     function isValidOptIsoDatePair(mfg, exp) {
-      return (mfg == '' || isValidIsoDate(mfg)) &&
+      return mfg is string &&
+        exp is string &&
+        (mfg == '' || isValidIsoDate(mfg)) &&
         (exp == '' || isValidIsoDate(exp)) &&
         (mfg == '' || exp == '' || exp > mfg);
     }
@@ -496,23 +508,21 @@ service cloud.firestore {
         isValidOptStr(data, 'updatedBy', 1, 128);
     }
 
-    // 3. Lots Validator (Deep inspection for items up to 20 & statusHistory up to 20)
-    function isValidLotItemFields(sku, batchNo, initKg, remKg, mfg, exp) {
-      return isValidSku(sku) &&
-        batchNo is string && batchNo.size() >= 1 && batchNo.size() <= 80 &&
-        initKg is number && initKg >= 0 && initKg <= 100000 &&
-        remKg is number && remKg >= 0 && remKg <= 100000 &&
-        isValidOptIsoDatePair(mfg, exp);
-    }
-
+    // 3. Lots Validator (Deep inspection for optional items 0..20 & statusHistory 0..20)
     function isValidLotItem(item) {
       return item is map &&
-        item.keys().hasOnly(['sku', 'batchNo', 'initialKg', 'remainingKg', 'mfgDate', 'expDate']) &&
-        item.keys().hasAll(['sku', 'batchNo', 'initialKg', 'remainingKg']) &&
-        isValidLotItemFields(
-          item.sku, item.batchNo, item.initialKg, item.remainingKg,
-          item.get('mfgDate', ''), item.get('expDate', '')
-        );
+        item.keys().hasOnly([
+          'sku', 'matNo', 'batchNo', 'initialKg', 'remainingKg',
+          'deliveryDate', 'mfgDate', 'expDate'
+        ]) &&
+        item.keys().hasAll(['sku', 'initialKg', 'remainingKg']) &&
+        isValidSku(item.sku) &&
+        isValidOptStr(item, 'matNo', 0, 80) &&
+        isValidOptStr(item, 'batchNo', 0, 80) &&
+        item.initialKg is number && item.initialKg >= 0 && item.initialKg <= 100000 &&
+        item.remainingKg is number && item.remainingKg >= 0 && item.remainingKg <= 100000 &&
+        isValidOptIsoDate(item, 'deliveryDate') &&
+        isValidOptIsoDatePair(item.get('mfgDate', ''), item.get('expDate', ''));
     }
 
     function isValidLotItemChunk5(items, n, i) {
@@ -524,8 +534,8 @@ service cloud.firestore {
     }
 
     function isValidLotItemsListBounded(items, n) {
-      return n >= 1 && n <= 20 &&
-        isValidLotItemChunk5(items, n, 0) &&
+      return n <= 20 &&
+        (n == 0 || isValidLotItemChunk5(items, n, 0)) &&
         (n <= 5 || isValidLotItemChunk5(items, n, 5)) &&
         (n <= 10 || isValidLotItemChunk5(items, n, 10)) &&
         (n <= 15 || isValidLotItemChunk5(items, n, 15));
@@ -576,20 +586,19 @@ service cloud.firestore {
           'note', 'items', 'statusHistory',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
-        hasRequiredFields(data, [
-          'lotNo', 'stage', 'orderDate', 'deliveryDate', 'items'
-        ]) &&
+        hasRequiredFields(data, ['lotNo', 'stage']) &&
         isValidOptStr(data, 'id', 1, 80) &&
         isNonEmptyStr(data.lotNo, 80) &&
         isValidOptStr(data, 'poNo', 0, 80) &&
         // orderNo is DEPRECATED / legacy-only: retained optional for backward compatibility with pre-v2.5.0 docs on merge/update
         isValidOptStr(data, 'orderNo', 0, 80) &&
         data.stage is int && data.stage >= 1 && data.stage <= 6 &&
-        isValidIsoDate(data.orderDate) &&
-        isValidIsoDate(data.deliveryDate) &&
+        // orderDate & deliveryDate are optional ('' or YYYY-MM-DD): deliveryDate is now tracked per item; orderDate kept for pre-v2.7.0 compatibility
+        isValidOptIsoDate(data, 'orderDate') &&
+        isValidOptIsoDate(data, 'deliveryDate') &&
         isValidOptIsoDatePair(data.get('mfgDate', ''), data.get('expDate', '')) &&
         isValidOptStr(data, 'note', 0, 500) &&
-        isValidLotItemsList(data.items) &&
+        (!('items' in data) || isValidLotItemsList(data.items)) &&
         (!('statusHistory' in data) || isValidStatusHistoryList(data.statusHistory)) &&
         isValidAuditMetadata(data);
     }
@@ -709,7 +718,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields(data, [
           'id', 'lotId', 'lotNo', 'poNo', 'orderNo',
           'deliveryDate', 'mfgDate', 'expDate',
-          'sku', 'batchNo', 'date', 'volume', 'location',
+          'sku', 'matNo', 'batchNo', 'date', 'volume', 'location',
           'qc', 'collector', 'note',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
@@ -724,6 +733,7 @@ service cloud.firestore {
         isValidOptIsoDate(data, 'mfgDate') &&
         isValidOptIsoDate(data, 'expDate') &&
         isValidSku(data.sku) &&
+        isValidOptStr(data, 'matNo', 0, 80) &&
         isValidOptStr(data, 'batchNo', 0, 80) &&
         isValidIsoDate(data.date) &&
         isValidOptStr(data, 'volume', 0, 120) &&
@@ -833,7 +843,7 @@ service cloud.firestore {
           'id', 'headerTitle', 'orgLeft', 'orgRight', 'docNo', 'docDateText',
           'subject', 'toLine', 'introText', 'items', 'bodyText', 'closingText',
           'signer1Name', 'signer1Title', 'bottomToLine', 'bottomNote',
-          'signer2Name', 'signer2Title', 'refLotId',
+          'signer2Name', 'signer2Title', 'refLotId', 'showSignature',
           'createdAt', 'updatedAt', 'createdBy', 'createdByUid', 'updatedBy'
         ]) &&
         hasRequiredFields(data, [
@@ -860,6 +870,7 @@ service cloud.firestore {
         isValidOptStr(data, 'signer2Name', 0, 160) &&
         isValidOptStr(data, 'signer2Title', 0, 160) &&
         isValidOptStr(data, 'refLotId', 0, 80) &&
+        (!('showSignature' in data) || data.showSignature is bool) &&
         isValidAuditMetadata(data);
     }
 

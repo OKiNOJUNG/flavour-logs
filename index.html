@@ -2363,9 +2363,23 @@
       padding-left: 18px;
     }
     .pm-sig-right {
-      margin: 34px 0 24px 48%;
+      margin: 18px 0 22px 48%;
       text-align: center;
       line-height: 1.5;
+    }
+    .pm-sig-img {
+      display: block;
+      height: 44px;
+      width: auto;
+      max-width: 195px;
+      margin: 0 auto 4px;
+      object-fit: contain;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .po-memo-scroll-wrap.fit-mobile .pm-sig-img {
+      height: 36px;
+      max-width: 165px;
     }
     .pm-bottom-route {
       margin-top: 14px;
@@ -2489,15 +2503,18 @@
     }
     .lot-item-grid {
       display: grid;
-      grid-template-columns: minmax(150px, 1.2fr) minmax(110px, 0.9fr) minmax(110px, 0.85fr) minmax(130px, 0.95fr) minmax(130px, 0.95fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       align-items: end;
     }
+    .lot-item-grid .field-span-2 { grid-column: span 2; }
     @media (max-width: 960px) {
       .lot-item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lot-item-grid .field-span-2 { grid-column: span 2; }
     }
     @media (max-width: 560px) {
       .lot-item-grid { grid-template-columns: minmax(0, 1fr); }
+      .lot-item-grid .field-span-2 { grid-column: span 1; }
     }
 
     /* Admin Dynamic Flavour Catalog Manager */
@@ -3315,7 +3332,7 @@
         </button>
         <button type="button" class="nav-btn" data-view="lots">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-          <span>รับเข้า &amp; สายพาน PO</span>
+          <span>รับเข้า &amp; ติดตาม PO</span>
           <span class="nav-pill-count tabular" id="navLotsCount">0</span>
         </button>
         <button type="button" class="nav-btn" data-view="blending">
@@ -3386,7 +3403,7 @@
         </div>
 
         <!-- Bencho Dynamic Island -->
-        <button type="button" id="dynamicIsland" class="dynamic-island" title="ดูสถานะสายพานจัดซื้อและการแจ้งเตือน">
+        <button type="button" id="dynamicIsland" class="dynamic-island" title="ดูสถานะจัดซื้อ PO และการแจ้งเตือน">
           <span class="island-indicator" id="islandDot"></span>
           <span id="islandText" class="tabular">กำลังตรวจสอบสถานะสต๊อก...</span>
         </button>
@@ -3510,7 +3527,7 @@
           <article class="glass-panel spotlight">
             <div class="panel-head">
               <div>
-                <h2>สายพานสถานะจัดซื้อหัวเชื้อ (ผัง Flow Path)</h2>
+                <h2>สถานะจัดซื้อหัวเชื้อ (ผัง Flow Path)</h2>
                 <p>ติดตามจุดเชื่อมโยงตั้งแต่เปิดใบ PO รอบ Lead Time 90 วัน จนถึงตรวจรับที่โรงงานสุรากระทิงแดง</p>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -3707,7 +3724,7 @@
                   </div>
                   <div class="field">
                     <label for="poStage">สถานะบนผัง Flow Path *</label>
-                    <select id="poStage" name="poStage" class="input">
+                    <select id="poStage" name="poStage" class="input" required>
                       <option value="1">1. ร่างใบขอซื้อ (Draft)</option>
                       <option value="2">2. ออกใบ PO</option>
                       <option value="3">3. ผู้ผลิตกำลังผลิตหัวเชื้อ</option>
@@ -3716,21 +3733,11 @@
                       <option value="6">6. ตรวจ QC &amp; รับเข้าคลังพร้อมจ่าย</option>
                     </select>
                   </div>
-                  <div class="field">
-                    <label for="orderDate">วันที่ออก PO / สั่งซื้อ *</label>
-                    <input id="orderDate" name="orderDate" type="date" class="input tabular" required />
-                    <span class="field-error" id="err-orderDate"></span>
-                  </div>
-                  <div class="field full">
-                    <label for="deliveryDate">วันที่จัดส่งถึงโรงงาน (หรือกำหนดส่ง) *</label>
-                    <input id="deliveryDate" name="deliveryDate" type="date" class="input tabular" required />
-                    <span class="field-error" id="err-deliveryDate"></span>
-                  </div>
 
                   <div class="field full" style="margin-top:4px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                       <div>
-                        <label style="margin:0;">รายละเอียด Batch, ปริมาณ (kg), วันผลิต (MFG) และวันหมดอายุ (EXP) แยกตามชนิด Flavour *</label>
+                        <label style="margin:0;">รายละเอียด Flavour, เลข Mat NO., Batch, ปริมาณ (kg), วันที่จัดส่ง, วันผลิต (MFG) และวันหมดอายุ (EXP) แยกตามชนิด <span style="font-weight:400;color:var(--ink-muted);">(ไม่บังคับ — เพิ่มหรือแก้ภายหลังได้)</span></label>
                         <div class="field-hint" id="lotItemsTotalSummary">รวม 0 รายการ · 0 kg (0.0 ถัง)</div>
                       </div>
                       <button type="button" id="btnAddLotItem" class="btn btn-primary btn-sm" style="min-height:36px;">+ เพิ่ม Flavour</button>
@@ -3747,7 +3754,7 @@
 
                 <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
                   <button type="reset" class="btn btn-glass">ล้างฟอร์ม</button>
-                  <button type="submit" class="btn btn-primary">บันทึก Lot &amp; อัปเดตสายพาน</button>
+                  <button type="submit" class="btn btn-primary">บันทึก Lot &amp; อัปเดต Flow Path</button>
                 </div>
               </form>
             </article>
@@ -3793,16 +3800,16 @@
                 <h2>ทะเบียน Lot / PO และยอดคงเหลือราย Batch</h2>
                 <p>คลิกที่รายการเพื่อดูไทม์ไลน์ติดตามสถานะครบทุกขั้นตอน · กดปุ่มเลื่อนสถานะได้ทันทีจากตาราง</p>
               </div>
-              <input id="lotSearchInput" type="search" class="input" style="max-width:260px;min-height:38px;" placeholder="ค้นหา Lot, PO, Flavour, Batch..." aria-label="ค้นหาทะเบียน Lot" />
+              <input id="lotSearchInput" type="search" class="input" style="max-width:260px;min-height:38px;" placeholder="ค้นหา Lot, PO, Flavour, Mat NO., Batch..." aria-label="ค้นหาทะเบียน Lot" />
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th>Lot / PO</th>
-                    <th>สถานะสายพาน (กดเลื่อนขั้นทันที)</th>
-                    <th>กำหนดส่ง / สั่งซื้อ</th>
-                    <th>รายการ Flavour · Batch · MFG / EXP · คงเหลือ</th>
+                    <th>สถานะบนผัง Flow Path (กดเลื่อนขั้นทันที)</th>
+                    <th>กำหนดส่ง / รับเข้า</th>
+                    <th>รายการ Flavour · Mat NO. · Batch · จัดส่ง / MFG / EXP · คงเหลือ</th>
                     <th class="td-num">การจัดการ</th>
                   </tr>
                 </thead>
@@ -4652,6 +4659,12 @@
               <input id="memoSigner1Title" class="input" value="เจ้าหน้าที่ชำนาญการอาวุโสเทคนิค" />
             </div>
             <div class="field full">
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.83rem;font-weight:500;cursor:pointer;">
+                <input type="checkbox" id="memoShowSig1" checked style="width:16px;height:16px;accent-color:var(--accent);" />
+                <span>แสดงลายเซ็นต์ปากกาสีน้ำเงินเหนือชื่อผู้เสนอลงนาม (นางสาวพัชรี นิปัทธหัตถพงศ์)</span>
+              </label>
+            </div>
+            <div class="field full">
               <label for="memoBottomTo">เรียน (ส่วนส่งต่อด้านล่าง)</label>
               <input id="memoBottomTo" class="input" value="กก.ผจก.กลุ่มบริษัทสุรากระทิงแดง" />
             </div>
@@ -4928,16 +4941,19 @@
         state.config.lotOrderKg = lotOrderKg;
       }
 
-      // Typed Archify Workflow IR for PO-to-Delivery Pipeline (No Order No.)
+      // Crisp Blue-Ink Handwritten Signature for นางสาวพัชรี นิปัทธหัตถพงศ์ (440x120 transparent PNG)
+      const PATCHAREE_SIGNATURE_DATA_URI = 'data:image/png;base64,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';
+
+      // Typed Flow Path Workflow IR for PO-to-Delivery Process (No Order No., Per-Flavour Mat NO. & Delivery Date)
       const ARCHIFY_PROCUREMENT_IR = {
         type: 'workflow',
-        version: '2.0',
+        version: '2.7',
         nodes: [
           { stage: 1, id: 'draft', title: 'ร่างขออนุมัติสั่งซื้อ', sub: 'Trigger หลัง Lot ก่อนเข้า', desc: 'จัดทำหนังสือขออนุมัติสั่งซื้อหัวเชื้อตามรายการ Flavour ที่ต้องการ ล่วงหน้าประมาณ 3 เดือน', loc: 'ฝ่ายควบคุมการปรุงสุรา · รง.สุรากระทิงแดง' },
           { stage: 2, id: 'po_issued', title: 'ออกใบ PO', sub: 'ยืนยันเลขที่ PO (ใส่ภายหลังได้)', desc: 'ฝ่ายจัดซื้อออกเลขที่ PO ส่งยืนยันกับผู้จำหน่ายต่างประเทศ (สามารถเพิ่ม/แก้ไขเลข PO ภายหลังได้)', loc: 'ฝ่ายจัดซื้อ · สำนักงานใหญ่' },
-          { stage: 3, id: 'supplier_mfg', title: 'ผู้ผลิตปรุง & บรรจุถัง', sub: 'ออก Batch / MFG / EXP รายตัว', desc: 'โรงงานผู้ผลิตปรุง Flavour ตามรายการสั่งซื้อ บรรจุถังและออกใบ COA พร้อมเลข Batch และวัน MFG/EXP ของแต่ละชนิด', loc: 'Supplier ต่างประเทศ' },
-          { stage: 4, id: 'transit', title: 'ขนส่ง & ศุลกากร', sub: 'Lead Time ~90 วัน', desc: 'ขนส่งทางเรือ ผ่านพิธีการศุลกากร และนัดหมายรถขนส่งเข้าโรงงานสุรากระทิงแดง', loc: 'Logistics / พิธีการศุลกากร' },
-          { stage: 5, id: 'delivered', title: 'ส่งถึง รง.กระทิงแดง', sub: 'แจ้งเตือนสั่ง Lot ถัดไป', desc: 'ตรวจนับถังตามรายการที่จัดส่ง รับยอดเข้าคลัง และระบบแจ้งเตือนบนกระดิ่งให้เริ่มเปิด PO Lot ถัดไปทันที', loc: 'คลังหัวเชื้อ · รง.สุรากระทิงแดง' },
+          { stage: 3, id: 'supplier_mfg', title: 'ผู้ผลิตปรุง & บรรจุถัง', sub: 'ออก Mat NO. / Batch / MFG / EXP รายตัว', desc: 'โรงงานผู้ผลิตปรุง Flavour ตามรายการสั่งซื้อ บรรจุถังและออกใบ COA พร้อมเลข Mat NO., เลข Batch และวัน MFG/EXP ของแต่ละชนิด', loc: 'Supplier ต่างประเทศ' },
+          { stage: 4, id: 'transit', title: 'ขนส่ง & ศุลกากร', sub: 'แยกวันจัดส่งรายตัว · Lead Time ~90 วัน', desc: 'ขนส่งทางเรือ ผ่านพิธีการศุลกากร และนัดหมายจัดส่งเข้าโรงงานสุรากระทิงแดง (รองรับทยอยจัดส่งแยกตาม Flavour)', loc: 'Logistics / พิธีการศุลกากร' },
+          { stage: 5, id: 'delivered', title: 'ส่งถึง รง.กระทิงแดง', sub: 'แจ้งเตือนสั่ง Lot ถัดไป', desc: 'ตรวจนับถังตามรายการที่จัดส่ง บันทึก Mat NO. และวันจัดส่งรายตัว รับยอดเข้าคลัง และแจ้งเตือนบนกระดิ่งให้เปิด PO Lot ถัดไปทันที', loc: 'คลังหัวเชื้อ · รง.สุรากระทิงแดง' },
           { stage: 6, id: 'stocked', title: 'ตรวจ QC & เข้าคลัง FEFO', sub: 'เก็บตัวอย่าง & พร้อมจ่าย', desc: 'เก็บตัวอย่าง Retention Sample ตามชนิด Flavour ที่รับเข้า ตรวจ QC ผ่านมาตรฐาน และพร้อมตัดจ่ายแบบ FEFO', loc: 'ห้อง Lab QC & คลัง FEFO · รง.กระทิงแดง' }
         ]
       };
@@ -5262,7 +5278,7 @@
               batch.set(doc(this.db, 'config', 'system'), {
                 isDemo: Boolean(currentState.isDemo),
                 emptySetBReady: Math.max(0, Math.round(Number(currentState.emptySetBReady || 0))),
-                appVersion: '2.6.0',
+                appVersion: '2.7.0',
                 updatedAt: nowIso,
                 updatedBy: actor
               }, { merge: true });
@@ -5278,7 +5294,7 @@
               opWrites += 1;
             }
 
-            // Lots: optional poNo, no orderNo, per-item MFG/EXP, statusHistory
+            // Lots: only lotNo & stage required; optional poNo, per-item matNo/deliveryDate/MFG/EXP, statusHistory
             (currentState.lots || []).forEach((l) => {
               const exists = this.knownIds.lots.has(l.id);
               const dates = getLotSummaryDates(l);
@@ -5286,18 +5302,19 @@
                 lotNo: l.lotNo,
                 poNo: String(l.poNo || '').slice(0, 80),
                 stage: Math.round(Number(l.stage)),
-                orderDate: l.orderDate,
-                deliveryDate: l.deliveryDate,
-                mfgDate: dates.mfgDate,
-                expDate: dates.expDate,
+                deliveryDate: String(dates.deliveryDate || '').slice(0, 10),
+                mfgDate: String(dates.mfgDate || '').slice(0, 10),
+                expDate: String(dates.expDate || '').slice(0, 10),
                 note: String(l.note || '').slice(0, 500),
                 items: (l.items || []).slice(0, 20).map((it) => ({
                   sku: String(it.sku || '').slice(0, 60),
-                  batchNo: String(it.batchNo || '—').slice(0, 80),
+                  matNo: String(it.matNo || '').slice(0, 80),
+                  batchNo: String(it.batchNo || '').slice(0, 80),
                   initialKg: Number(it.initialKg || 0),
                   remainingKg: Number(it.remainingKg || 0),
-                  mfgDate: String(it.mfgDate || dates.mfgDate || '').slice(0, 10),
-                  expDate: String(it.expDate || dates.expDate || '').slice(0, 10)
+                  deliveryDate: String(it.deliveryDate || '').slice(0, 10),
+                  mfgDate: String(it.mfgDate || '').slice(0, 10),
+                  expDate: String(it.expDate || '').slice(0, 10)
                 })),
                 statusHistory: ensureLotHistory(l).slice(-20).map((h) => ({
                   stage: Math.round(Number(h.stage || 1)),
@@ -5381,6 +5398,7 @@
               const payload = {
                 lotId: sm.lotId || '', lotNo: sm.lotNo,
                 poNo: sm.poNo || '',
+                matNo: String(sm.matNo || '').slice(0, 80),
                 deliveryDate: sm.deliveryDate || '', mfgDate: sm.mfgDate || '', expDate: sm.expDate || '',
                 sku: sm.sku, batchNo: sm.batchNo || '', date: sm.date,
                 volume: sm.volume || '', location: sm.location || '',
@@ -5456,6 +5474,7 @@
                 closingText: String(m.closingText || 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป').slice(0, 400),
                 signer1Name: String(m.signer1Name || '-').slice(0, 160),
                 signer1Title: String(m.signer1Title || '-').slice(0, 160),
+                showSignature: Boolean(m.showSignature !== false),
                 bottomToLine: String(m.bottomToLine || '').slice(0, 200),
                 bottomNote: String(m.bottomNote || '').slice(0, 400),
                 signer2Name: String(m.signer2Name || '').slice(0, 160),
@@ -5824,14 +5843,30 @@
         return item?.expDate || lot?.expDate || '';
       }
 
+      function getLotItemDelivery(lot, item) {
+        return item?.deliveryDate || lot?.deliveryDate || '';
+      }
+
       function getLotSummaryDates(lot) {
         const items = Array.isArray(lot?.items) ? lot.items : [];
         const mfgs = items.map((it) => it.mfgDate).filter(Boolean).sort();
         const exps = items.map((it) => it.expDate).filter(Boolean).sort();
+        const delivs = Array.from(new Set(items.map((it) => it.deliveryDate).filter(Boolean))).sort();
         return {
           mfgDate: mfgs[0] || lot?.mfgDate || '',
-          expDate: exps[0] || lot?.expDate || ''
+          expDate: exps[0] || lot?.expDate || '',
+          deliveryDate: delivs[0] || lot?.deliveryDate || '',
+          latestDeliveryDate: delivs[delivs.length - 1] || lot?.deliveryDate || '',
+          deliveryDates: delivs
         };
+      }
+
+      function formatLotDeliverySummary(lot) {
+        const d = getLotSummaryDates(lot);
+        if (d.deliveryDates.length > 1) {
+          return `${formatThaiDate(d.deliveryDates[0])} – ${formatThaiDate(d.deliveryDates[d.deliveryDates.length - 1])}`;
+        }
+        return d.deliveryDate ? formatThaiDate(d.deliveryDate) : 'ยังไม่ระบุวันจัดส่ง';
       }
 
       function ensureLotHistory(lot) {
@@ -5841,13 +5876,16 @@
         }
         const hist = [];
         const stage = Math.max(1, Math.min(6, Math.round(Number(lot.stage || 1))));
-        const baseOrder = lot.orderDate || todayISO();
-        const baseDeliv = lot.deliveryDate || addDaysISO(baseOrder, 90);
+        const dates = getLotSummaryDates(lot);
+        const baseDeliv = dates.deliveryDate || todayISO();
+        const baseStart = (typeof lot.createdAt === 'string' && lot.createdAt.length >= 10)
+          ? lot.createdAt.slice(0, 10)
+          : (dates.deliveryDate ? addDaysISO(dates.deliveryDate, -(state?.config?.leadTimeDays || 90)) : todayISO());
         for (let st = 1; st <= stage; st++) {
-          let dt = baseOrder;
-          if (st === 2) dt = addDaysISO(baseOrder, 2);
-          else if (st === 3) dt = addDaysISO(baseOrder, 18);
-          else if (st === 4) dt = addDaysISO(baseOrder, 48);
+          let dt = baseStart;
+          if (st === 2) dt = addDaysISO(baseStart, 2);
+          else if (st === 3) dt = addDaysISO(baseStart, 18);
+          else if (st === 4) dt = addDaysISO(baseStart, 48);
           else if (st >= 5) dt = baseDeliv;
           if (dt > todayISO() && st <= stage) dt = todayISO();
           const node = ARCHIFY_PROCUREMENT_IR.nodes.find((n) => n.stage === st);
@@ -5897,19 +5935,33 @@
         (state.lots || []).forEach((l) => {
           delete l.orderNo;
           if (l.poNo == null) l.poNo = '';
-          (l.items || []).forEach((it) => {
-            if (!it.mfgDate && l.mfgDate) it.mfgDate = l.mfgDate;
-            if (!it.expDate && l.expDate) it.expDate = l.expDate;
+          if (!Array.isArray(l.items)) l.items = [];
+          l.items.forEach((it) => {
+            if (it.matNo == null) it.matNo = '';
+            if (it.batchNo == null) it.batchNo = '';
+            if (it.deliveryDate === undefined && l.deliveryDate) it.deliveryDate = l.deliveryDate;
+            if (it.deliveryDate == null) it.deliveryDate = '';
+            if (it.mfgDate === undefined && l.mfgDate) it.mfgDate = l.mfgDate;
+            if (it.mfgDate == null) it.mfgDate = '';
+            if (it.expDate === undefined && l.expDate) it.expDate = l.expDate;
+            if (it.expDate == null) it.expDate = '';
           });
           const summaryDates = getLotSummaryDates(l);
-          if (summaryDates.mfgDate) l.mfgDate = summaryDates.mfgDate;
-          if (summaryDates.expDate) l.expDate = summaryDates.expDate;
+          l.deliveryDate = summaryDates.deliveryDate || '';
+          l.mfgDate = summaryDates.mfgDate || '';
+          l.expDate = summaryDates.expDate || '';
           if (!Array.isArray(l.statusHistory) || !l.statusHistory.length) {
             l.statusHistory = ensureLotHistory(l);
           }
         });
         (state.samples || []).forEach((sm) => {
           delete sm.orderNo;
+          if (sm.matNo == null) sm.matNo = '';
+        });
+        (state.poMemos || []).forEach((m) => {
+          if (typeof m.showSignature !== 'boolean') {
+            m.showSignature = String(m.signer1Name || '').includes('พัชรี');
+          }
         });
       }
 
@@ -5965,16 +6017,15 @@
             lotNo: 'LOT-2609',
             poNo: 'PO-2026-009',
             stage: 6,
-            orderDate: dMinus(185),
             deliveryDate: dMinus(95),
             mfgDate: dMinus(215),
             expDate: dPlus(42),
             note: 'Lot รอบไตรมาส 3 — เหลือยอดปลาย Lot กำลังตัดจ่าย FEFO',
             items: [
-              { sku: 'GR-635743', batchNo: 'B-GR2605A', initialKg: 2000, remainingKg: 118.40, mfgDate: dMinus(215), expDate: dPlus(42) },
-              { sku: 'RI-369456', batchNo: 'B-RI2605B', initialKg: 2000, remainingKg: 124.70, mfgDate: dMinus(212), expDate: dPlus(45) },
-              { sku: 'HO-819319', batchNo: 'B-HO2605C', initialKg: 2000, remainingKg: 112.10, mfgDate: dMinus(210), expDate: dPlus(50) },
-              { sku: 'MA-329592', batchNo: 'B-MA2605D', initialKg: 1000, remainingKg: 58.25, mfgDate: dMinus(205), expDate: dPlus(60) }
+              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2605A', initialKg: 2000, remainingKg: 118.40, deliveryDate: dMinus(95), mfgDate: dMinus(215), expDate: dPlus(42) },
+              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2605B', initialKg: 2000, remainingKg: 124.70, deliveryDate: dMinus(95), mfgDate: dMinus(212), expDate: dPlus(45) },
+              { sku: 'HO-819319', matNo: 'MAT-HO-819319', batchNo: 'B-HO2605C', initialKg: 2000, remainingKg: 112.10, deliveryDate: dMinus(94), mfgDate: dMinus(210), expDate: dPlus(50) },
+              { sku: 'MA-329592', matNo: 'MAT-MA-329592', batchNo: 'B-MA2605D', initialKg: 1000, remainingKg: 58.25, deliveryDate: dMinus(94), mfgDate: dMinus(205), expDate: dPlus(60) }
             ]
           },
           {
@@ -5982,85 +6033,136 @@
             lotNo: 'LOT-2612',
             poNo: 'PO-2026-012',
             stage: 5,
-            orderDate: dMinus(94),
-            deliveryDate: dMinus(5),
+            deliveryDate: dMinus(7),
             mfgDate: dMinus(128),
             expDate: dPlus(600),
-            note: 'ส่งครบถึง รง.สุรากระทิงแดง (ตู้ MSKU-884120)',
+            note: 'ทยอยจัดส่งถึง รง.สุรากระทิงแดง 3 รอบ (ตู้ MSKU-884120 / OOLU-442910)',
             items: [
-              { sku: 'GR-635743', batchNo: 'B-GR2608A', initialKg: 2000, remainingKg: 2000, mfgDate: dMinus(128), expDate: dPlus(600) },
-              { sku: 'RI-369456', batchNo: 'B-RI2608B', initialKg: 2000, remainingKg: 2000, mfgDate: dMinus(124), expDate: dPlus(605) },
-              { sku: 'HO-819319', batchNo: 'B-HO2608C', initialKg: 2000, remainingKg: 2000, mfgDate: dMinus(120), expDate: dPlus(612) },
-              { sku: 'MA-329592', batchNo: 'B-MA2608D', initialKg: 1000, remainingKg: 1000, mfgDate: dMinus(116), expDate: dPlus(620) }
+              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2608A', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(7), mfgDate: dMinus(128), expDate: dPlus(600) },
+              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2608B', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(7), mfgDate: dMinus(124), expDate: dPlus(605) },
+              { sku: 'HO-819319', matNo: 'MAT-HO-819319', batchNo: 'B-HO2608C', initialKg: 2000, remainingKg: 2000, deliveryDate: dMinus(5), mfgDate: dMinus(120), expDate: dPlus(612) },
+              { sku: 'MA-329592', matNo: 'MAT-MA-329592', batchNo: 'B-MA2608D', initialKg: 1000, remainingKg: 1000, deliveryDate: dMinus(3), mfgDate: dMinus(116), expDate: dPlus(620) }
             ]
           },
           {
             id: 'lot-2701',
-            lotNo: 'LOT-2701-PLAN',
+            lotNo: 'LOT-2701-PARTIAL',
+            poNo: '',
+            stage: 3,
+            deliveryDate: dPlus(45),
+            mfgDate: dMinus(10),
+            expDate: dPlus(720),
+            note: 'สั่งบางรายการก่อน (รอเลข PO ภายหลัง) · แยกวันจัดส่ง 2 รอบ',
+            items: [
+              { sku: 'GR-635743', matNo: 'MAT-GR-635743', batchNo: 'B-GR2701A', initialKg: 2000, remainingKg: 0, deliveryDate: dPlus(45), mfgDate: dMinus(10), expDate: dPlus(720) },
+              { sku: 'RI-369456', matNo: 'MAT-RI-369456', batchNo: 'B-RI2701B', initialKg: 2000, remainingKg: 0, deliveryDate: dPlus(52), mfgDate: dMinus(6), expDate: dPlus(724) }
+            ]
+          },
+          {
+            id: 'lot-2702',
+            lotNo: 'LOT-2702-DRAFT',
             poNo: '',
             stage: 1,
-            orderDate: today,
-            deliveryDate: dPlus(90),
-            mfgDate: dPlus(30),
-            expDate: dPlus(760),
-            note: 'ร่างแผนสั่งซื้อ Lot ถัดไป (รอออกเลข PO จริงภายหลัง)',
-            items: [
-              { sku: 'GR-635743', batchNo: 'TBD-GR27', initialKg: 2000, remainingKg: 0, mfgDate: dPlus(30), expDate: dPlus(760) },
-              { sku: 'RI-369456', batchNo: 'TBD-RI27', initialKg: 2000, remainingKg: 0, mfgDate: dPlus(30), expDate: dPlus(760) }
-            ]
+            deliveryDate: '',
+            mfgDate: '',
+            expDate: '',
+            note: 'ตัวอย่างร่าง Lot กรอกเฉพาะเลข Lot และสถานะก่อน (เพิ่มรายการ Flavour ภายหลังได้)',
+            items: []
           }
         ];
 
         const blends = [
           {
-            id: 'bld-1', date: dMinus(21), refNo: 'PRD-2612-01', setA: 18, setB: 20, operator: 'สมชาย ห้องผสม',
+            id: 'bld-1', date: dMinus(21), refNo: 'PRD-2612-01', setA: 18, setB: 20, usedEmptySetB: 20, operator: 'สมชาย ห้องผสม',
             note: 'ส่งชุด B รอบแรก 1 กล่องไปกาญจนสิงขร',
-            used: { 'GR-635743': 113.70, 'RI-369456': 113.70, 'HO-819319': 113.70, 'MA-329592': 57.00 },
-            allocations: ['LOT-2609 (B-GR2605A..D)']
+            stdUsed: { 'GR-635743': 113.70, 'RI-369456': 113.70, 'HO-819319': 113.70, 'MA-329592': 57.00 },
+            used: { 'GR-635743': 114.10, 'RI-369456': 113.50, 'HO-819319': 113.90, 'MA-329592': 57.15 },
+            allocations: ['LOT-2609/B-GR2605A..D'],
+            deductionDetails: [
+              { lotId: 'lot-2609', sku: 'GR-635743', takeKg: 114.10 },
+              { lotId: 'lot-2609', sku: 'RI-369456', takeKg: 113.50 },
+              { lotId: 'lot-2609', sku: 'HO-819319', takeKg: 113.90 },
+              { lotId: 'lot-2609', sku: 'MA-329592', takeKg: 57.15 }
+            ]
           },
           {
-            id: 'bld-2', date: dMinus(16), refNo: 'PRD-2612-02', setA: 22, setB: 20, operator: 'สมชาย ห้องผสม',
-            note: 'ปรับสมดุลชุด A ผลิตสุรา 600,000 ลิตร',
-            used: { 'GR-635743': 138.30, 'RI-369456': 138.30, 'HO-819319': 138.30, 'MA-329592': 69.00 },
-            allocations: ['LOT-2609 (B-GR2605A..D)']
+            id: 'bld-2', date: dMinus(16), refNo: 'PRD-2612-02', setA: 22, setB: 20, usedEmptySetB: 20, operator: 'สมชาย ห้องผสม',
+            note: 'ปรับสมดุลชุด A ผลิตสุรา 660,000 ลิตร',
+            stdUsed: { 'GR-635743': 138.30, 'RI-369456': 138.30, 'HO-819319': 138.30, 'MA-329592': 69.00 },
+            used: { 'GR-635743': 138.30, 'RI-369456': 138.60, 'HO-819319': 138.10, 'MA-329592': 69.00 },
+            allocations: ['LOT-2609/B-GR2605A..D'],
+            deductionDetails: [
+              { lotId: 'lot-2609', sku: 'GR-635743', takeKg: 138.30 },
+              { lotId: 'lot-2609', sku: 'RI-369456', takeKg: 138.60 },
+              { lotId: 'lot-2609', sku: 'HO-819319', takeKg: 138.10 },
+              { lotId: 'lot-2609', sku: 'MA-329592', takeKg: 69.00 }
+            ]
           },
           {
-            id: 'bld-3', date: dMinus(12), refNo: 'PRD-2612-03', setA: 20, setB: 20, operator: 'วิชัย คลังหัวเชื้อ',
+            id: 'bld-3', date: dMinus(12), refNo: 'PRD-2612-03', setA: 20, setB: 20, usedEmptySetB: 20, operator: 'วิชัย คลังหัวเชื้อ',
             note: 'ปรุงคู่สมบูรณ์ 20 คู่ (1 กล่องชุด B)',
-            used: { 'GR-635743': 126.00, 'RI-369456': 126.00, 'HO-819319': 126.00, 'MA-329592': 63.00 },
-            allocations: ['LOT-2609 (B-GR2605A..D)']
+            stdUsed: { 'GR-635743': 126.00, 'RI-369456': 126.00, 'HO-819319': 126.00, 'MA-329592': 63.00 },
+            used: { 'GR-635743': 125.80, 'RI-369456': 126.20, 'HO-819319': 126.00, 'MA-329592': 63.20 },
+            allocations: ['LOT-2609/B-GR2605A..D'],
+            deductionDetails: [
+              { lotId: 'lot-2609', sku: 'GR-635743', takeKg: 125.80 },
+              { lotId: 'lot-2609', sku: 'RI-369456', takeKg: 126.20 },
+              { lotId: 'lot-2609', sku: 'HO-819319', takeKg: 126.00 },
+              { lotId: 'lot-2609', sku: 'MA-329592', takeKg: 63.20 }
+            ]
           },
           {
-            id: 'bld-4', date: dMinus(8), refNo: 'PRD-2612-04', setA: 20, setB: 20, operator: 'สมชาย ห้องผสม',
+            id: 'bld-4', date: dMinus(8), refNo: 'PRD-2612-04', setA: 20, setB: 20, usedEmptySetB: 20, operator: 'สมชาย ห้องผสม',
             note: 'ส่งชุด B รอบกลางเดือนไปกาญจนสิงขร',
-            used: { 'GR-635743': 126.00, 'RI-369456': 126.00, 'HO-819319': 126.00, 'MA-329592': 63.00 },
-            allocations: ['LOT-2609 (B-GR2605A..D)']
+            stdUsed: { 'GR-635743': 126.00, 'RI-369456': 126.00, 'HO-819319': 126.00, 'MA-329592': 63.00 },
+            used: { 'GR-635743': 126.00, 'RI-369456': 126.00, 'HO-819319': 126.35, 'MA-329592': 62.85 },
+            allocations: ['LOT-2609/B-GR2605A..D'],
+            deductionDetails: [
+              { lotId: 'lot-2609', sku: 'GR-635743', takeKg: 126.00 },
+              { lotId: 'lot-2609', sku: 'RI-369456', takeKg: 126.00 },
+              { lotId: 'lot-2609', sku: 'HO-819319', takeKg: 126.35 },
+              { lotId: 'lot-2609', sku: 'MA-329592', takeKg: 62.85 }
+            ]
           },
           {
-            id: 'bld-5', date: dMinus(4), refNo: 'PRD-2612-05', setA: 15, setB: 20, operator: 'วิชัย คลังหัวเชื้อ',
-            note: 'เตรียมหัวเชื้อส่งกาญจนฯ ล่วงหน้า 1 กล่อง',
-            used: { 'GR-635743': 95.25, 'RI-369456': 95.25, 'HO-819319': 95.25, 'MA-329592': 48.00 },
-            allocations: ['LOT-2609 (B-GR2605A..D)']
+            id: 'bld-5', date: dMinus(4), refNo: 'PRD-2612-05', setA: 15, setB: 20, usedEmptySetB: 20, operator: 'วิชัย คลังหัวเชื้อ',
+            note: 'ทดสอบรอบปรุงเฉพาะ 3 ชนิด (ไม่ผสม MA-329592)',
+            stdUsed: { 'GR-635743': 95.25, 'RI-369456': 95.25, 'HO-819319': 95.25 },
+            used: { 'GR-635743': 95.40, 'RI-369456': 95.10, 'HO-819319': 95.25 },
+            allocations: ['LOT-2609/B-GR2605A..C'],
+            deductionDetails: [
+              { lotId: 'lot-2609', sku: 'GR-635743', takeKg: 95.40 },
+              { lotId: 'lot-2609', sku: 'RI-369456', takeKg: 95.10 },
+              { lotId: 'lot-2609', sku: 'HO-819319', takeKg: 95.25 }
+            ]
           },
           {
-            id: 'bld-6', date: dMinus(1), refNo: 'PRD-2612-06', setA: 15, setB: 10, operator: 'สมชาย ห้องผสม',
+            id: 'bld-6', date: dMinus(1), refNo: 'PRD-2612-06', setA: 15, setB: 10, usedEmptySetB: 10, operator: 'สมชาย ห้องผสม',
             note: 'ปรุงตามแผนผลิตประจำสัปดาห์',
+            stdUsed: { 'GR-635743': 93.75, 'RI-369456': 93.75, 'HO-819319': 93.75, 'MA-329592': 46.50 },
             used: { 'GR-635743': 93.75, 'RI-369456': 93.75, 'HO-819319': 93.75, 'MA-329592': 46.50 },
-            allocations: ['LOT-2609 (B-GR2605A..D)']
+            allocations: ['LOT-2609/B-GR2605A..D'],
+            deductionDetails: [
+              { lotId: 'lot-2609', sku: 'GR-635743', takeKg: 93.75 },
+              { lotId: 'lot-2609', sku: 'RI-369456', takeKg: 93.75 },
+              { lotId: 'lot-2609', sku: 'HO-819319', takeKg: 93.75 },
+              { lotId: 'lot-2609', sku: 'MA-329592', takeKg: 46.50 }
+            ]
           }
         ];
 
         const packagingReturns = [
           { id: 'pkg-1', date: dMinus(14), docNo: 'RTN-KJ-2612-01', sets: 40, condition: 'พร้อมผสมส่งต่อ', note: 'ส่งคืน 2 กล่องสภาพสมบูรณ์ รอบรถเช้า' },
-          { id: 'pkg-2', date: dMinus(3), docNo: 'RTN-KJ-2612-02', sets: 40, condition: 'พร้อมผสมส่งต่อ', note: 'ส่งคืน 2 กล่อง ครบตามรอบจัดส่ง' }
+          { id: 'pkg-2', date: dMinus(6), docNo: 'RTN-KJ-2612-02', sets: 20, condition: 'รอล้างทำความสะอาด', note: 'ส่งคืน 1 กล่อง รอล้างอบแห้งก่อนใช้งาน' },
+          { id: 'pkg-3', date: dMinus(3), docNo: 'RTN-KJ-2612-03', sets: 40, condition: 'พร้อมผสมส่งต่อ', note: 'ส่งคืน 2 กล่อง ครบตามรอบจัดส่ง (ทดสอบแก้ไข/ลบได้ทั้ง staff & admin)' }
         ];
 
         const samples = [
-          { id: 'SMP-2609-GR', lotId: 'lot-2609', lotNo: 'LOT-2609', poNo: 'PO-2026-009', deliveryDate: dMinus(95), mfgDate: dMinus(215), sku: 'GR-635743', batchNo: 'B-GR2605A', date: dMinus(94), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น A', expDate: dPlus(42), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'กลิ่นและสีปกติ' },
-          { id: 'SMP-2612-GR', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', deliveryDate: dMinus(5), mfgDate: dMinus(128), sku: 'GR-635743', batchNo: 'B-GR2608A', date: dMinus(4), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(600), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' },
-          { id: 'SMP-2612-RI', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', deliveryDate: dMinus(5), mfgDate: dMinus(124), sku: 'RI-369456', batchNo: 'B-RI2608B', date: dMinus(4), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(605), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' },
-          { id: 'SMP-2612-HO', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', deliveryDate: dMinus(5), mfgDate: dMinus(120), sku: 'HO-819319', batchNo: 'B-HO2608C', date: dMinus(4), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(612), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' },
-          { id: 'SMP-2612-MA', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', deliveryDate: dMinus(5), mfgDate: dMinus(116), sku: 'MA-329592', batchNo: 'B-MA2608D', date: dMinus(4), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(620), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' }
+          { id: 'SMP-2609-GR', lotId: 'lot-2609', lotNo: 'LOT-2609', poNo: 'PO-2026-009', matNo: 'MAT-GR-635743', deliveryDate: dMinus(95), mfgDate: dMinus(215), sku: 'GR-635743', batchNo: 'B-GR2605A', date: dMinus(94), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น A', expDate: dPlus(42), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'กลิ่นและสีปกติ' },
+          { id: 'SMP-2612-GR', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', matNo: 'MAT-GR-635743', deliveryDate: dMinus(7), mfgDate: dMinus(128), sku: 'GR-635743', batchNo: 'B-GR2608A', date: dMinus(6), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(600), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' },
+          { id: 'SMP-2612-RI', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', matNo: 'MAT-RI-369456', deliveryDate: dMinus(7), mfgDate: dMinus(124), sku: 'RI-369456', batchNo: 'B-RI2608B', date: dMinus(6), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(605), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' },
+          { id: 'SMP-2612-HO', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', matNo: 'MAT-HO-819319', deliveryDate: dMinus(5), mfgDate: dMinus(120), sku: 'HO-819319', batchNo: 'B-HO2608C', date: dMinus(4), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(612), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' },
+          { id: 'SMP-2612-MA', lotId: 'lot-2612', lotNo: 'LOT-2612', poNo: 'PO-2026-012', matNo: 'MAT-MA-329592', deliveryDate: dMinus(3), mfgDate: dMinus(116), sku: 'MA-329592', batchNo: 'B-MA2608D', date: dMinus(2), volume: '250 ml (ขวดสีชา)', location: 'ตู้ Lab #1 ชั้น B', expDate: dPlus(620), qc: 'ผ่านมาตรฐาน', collector: 'สุดาพร ห้อง Lab QC', note: 'ตรวจรับพร้อม COA ครบ' }
         ];
 
         const notifications = [
@@ -6068,9 +6170,9 @@
             id: 'notif-reorder-lot2612',
             type: 'reorder',
             severity: 'urgent',
-            createdAt: dMinus(5),
+            createdAt: dMinus(3),
             title: 'ถึงรอบสั่งซื้อ Flavour Lot ถัดไป (Lead Time 3 เดือน)',
-            detail: 'LOT-2612 (PO-2026-012) จัดส่งถึงโรงงานสุรากระทิงแดงแล้วเมื่อ ' + formatThaiDate(dMinus(5)) + ' — กรุณาเริ่มทำหนังสือสั่งซื้อ Lot ถัดไปทันที (GR 2,000 / RI 2,000 / HO 2,000 / MA 1,000 kg = 280 ถัง)',
+            detail: 'LOT-2612 (PO-2026-012) ทยอยจัดส่งถึงโรงงานสุรากระทิงแดงครบแล้ว (' + formatThaiDate(dMinus(7)) + ' – ' + formatThaiDate(dMinus(3)) + ') — กรุณาเริ่มทำหนังสือสั่งซื้อ Lot ถัดไปทันที (GR 2,000 / RI 2,000 / HO 2,000 / MA 1,000 kg = 280 ถัง)',
             refLotId: 'lot-2612',
             cleared: false
           },
@@ -6086,11 +6188,43 @@
           }
         ];
 
+        const beYear = new Date().getFullYear() + 543;
+        const poMemos = [
+          {
+            id: 'memo-demo-01',
+            headerTitle: 'บันทึกข้อความ',
+            orgLeft: 'งานควบคุมการปรุงสุรา',
+            orgRight: 'สำนักเทคนิคการสุรา',
+            docNo: `ที่ 0403/039/${beYear}`,
+            docDateText: `${new Date().getDate()} ${THAI_MONTHS[new Date().getMonth()]} ${beYear}`,
+            subject: 'การใช้ Enzyme ในการปรุงสุราข้าวหอม',
+            toLine: 'ผู้อำนวยการสำนักเทคนิคงานสุรา',
+            introText: 'เนื่องด้วยสุราข้าวหอม “นิยมไทย” มียอดการบรรจุ ตามแผนการบรรจุของ Supply Chain ดังนั้นเพื่อให้ Enzyme เพียงพอต่อการใช้งาน จึงดำเนินการติดต่อประสานงานกับบริษัทผู้แทนจำหน่าย จำนวน 4 รายการ ดังนี้',
+            items: DEFAULT_FLAVOURS.map((f, idx) => ({
+              lineNo: idx + 1,
+              sku: f.code,
+              isCustom: false,
+              label: `${f.name} (25 kg.)`,
+              qtyText: `จำนวน ${fmtNum(f.lotKg)} kg.`
+            })),
+            bodyText: 'ทางบริษัทผู้แทนจำหน่ายให้รายละเอียดครบถ้วนแล้ว สามารถจัดส่ง Enzyme ได้ภายในระยะเวลา 6 weeks, 12 weeks เพื่อใช้ประกอบการพิจารณาเห็นชอบและแจ้งให้ทางโรงงานสุราบริษัท สุรากระทิงแดง (1988) จำกัด รับทราบ เพื่อพิจารณาสั่งซื้อตามความเหมาะสมต่อไป',
+            closingText: 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป',
+            signer1Name: '( นางสาวพัชรี นิปัทธหัตถพงศ์ )',
+            signer1Title: 'เจ้าหน้าที่ชำนาญการอาวุโสเทคนิค',
+            showSignature: true,
+            bottomToLine: 'กก.ผจก.กลุ่มบริษัทสุรากระทิงแดง',
+            bottomNote: 'เพื่อดำเนินการซื้อ Enzyme สำหรับผลิตสุรา “ข้าวหอม” นิยมไทย',
+            signer2Name: '(นายวิสิต บรรณเภสัช)',
+            signer2Title: 'ผู้อำนวยการสำนักเทคนิคการสุรา',
+            refLotId: 'lot-2612'
+          }
+        ];
+
         return {
           isDemo: true,
           explicitDemo: true,
           demoDismissed: false,
-          emptySetBReady: 40,
+          emptySetBReady: 60,
           config: defaultConfig(),
           quota: defaultQuota(),
           prefs: { theme: 'light', sound: true },
@@ -6099,7 +6233,7 @@
           packagingReturns,
           samples,
           notifications,
-          poMemos: []
+          poMemos
         };
       }
 
@@ -6541,7 +6675,10 @@
           lotItems.forEach((it) => { skuCounts[it.sku] = (skuCounts[it.sku] || 0) + 1; });
           const opts = lotItems.map((it, idx) => {
             const val = skuCounts[it.sku] > 1 ? `IDX:${idx}` : it.sku;
-            const lbl = skuCounts[it.sku] > 1 ? `${it.sku} · Batch ${it.batchNo || '#' + (idx + 1)} (EXP ${formatThaiDate(getLotItemExp(lot, it))})` : it.sku;
+            const matTag = it.matNo ? ` · Mat ${it.matNo}` : '';
+            const lbl = skuCounts[it.sku] > 1
+              ? `${it.sku}${matTag} · Batch ${it.batchNo || '#' + (idx + 1)} (EXP ${formatThaiDate(getLotItemExp(lot, it))})`
+              : `${it.sku}${matTag}`;
             return `<option value="${escapeHtml(val)}">${escapeHtml(lbl)}</option>`;
           });
           skuSel.innerHTML = `<option value="ALL">เก็บครบทุกรายการใน Lot นี้ (${lotItems.length} รายการ)</option>` + opts.join('');
@@ -6621,7 +6758,7 @@
           select.innerHTML = '<option value="">ยังไม่มี PO ในระบบ</option>';
           document.getElementById('dashArchifyStages').innerHTML = '';
           document.getElementById('dashArchifyInspector').innerHTML =
-            '<span>ยังไม่มีรายการ PO — ไปที่เมนู "รับเข้า &amp; สายพาน PO" เพื่อสร้างใบสั่งซื้อแรก</span>';
+            '<span>ยังไม่มีรายการ PO — ไปที่เมนู "รับเข้า &amp; ติดตาม PO" เพื่อสร้างใบสั่งซื้อแรก</span>';
           return;
         }
         if (!state.lots.some((l) => l.id === selectedPoId)) {
@@ -6662,11 +6799,14 @@
         });
 
         const activeNode = ARCHIFY_PROCUREMENT_IR.nodes.find((n) => n.stage === selectedStageNum) || ARCHIFY_PROCUREMENT_IR.nodes[0];
-        const daysElapsed = Math.max(0, daysBetween(lot.orderDate, todayISO()));
-        const daysToDeliver = daysBetween(todayISO(), lot.deliveryDate);
+        const dates = getLotSummaryDates(lot);
+        const delivText = formatLotDeliverySummary(lot);
+        const daysToDeliver = dates.deliveryDate ? daysBetween(todayISO(), dates.deliveryDate) : null;
         const timingBadge = lot.stage >= 5
-          ? `<span class="badge badge-success">ถึงโรงงานสุรากระทิงแดงแล้ว (${formatThaiDate(lot.deliveryDate)})</span>`
-          : `<span class="badge badge-info tabular">ผ่านไปแล้ว ${daysElapsed} วัน · อีก ${Math.max(0, daysToDeliver)} วันถึงกำหนด (${formatThaiDate(lot.deliveryDate)})</span>`;
+          ? `<span class="badge badge-success">ถึงโรงงานสุรากระทิงแดงแล้ว (${escapeHtml(delivText)})</span>`
+          : (daysToDeliver !== null
+            ? `<span class="badge badge-info tabular">${daysToDeliver >= 0 ? `อีก ${daysToDeliver} วันถึงกำหนดส่ง` : `เลยกำหนด ${Math.abs(daysToDeliver)} วัน`} (${escapeHtml(delivText)})</span>`
+            : `<span class="badge badge-neutral">ยังไม่ระบุวันจัดส่ง (Lead Time ~${state.config.leadTimeDays || 90} วัน)</span>`);
 
         const canAdvance = lot.stage < 6;
         const poDisplay = lot.poNo ? escapeHtml(lot.poNo) : 'รอออกเลข PO';
@@ -6727,7 +6867,7 @@
             healthPill.textContent = 'มีรายการแนะนำเร่งด่วน';
             healthPill.className = 'badge badge-warn';
           } else {
-            healthPill.textContent = 'สต๊อกและสายพานปกติ';
+            healthPill.textContent = 'สต๊อกและแผนจัดซื้อปกติ';
             healthPill.className = 'badge badge-success';
           }
         }
@@ -6745,7 +6885,7 @@
             desc: activeReorder
               ? `Lot ล่าสุดเข้าส่งแล้ว ควรเปิด PO ล่วงหน้า ${state.config.leadTimeDays} วัน`
               : `ตัวคอขวด ${bottleneckSku} รองรับสุรา ${fmtNum(summary.alcoholLiters / 1e6, 2)} ล้านลิตร`,
-            cta: activeReorder ? 'เปิดร่าง PO Lot ถัดไป →' : 'ดูสายพาน PO →'
+            cta: activeReorder ? 'เปิดร่าง PO Lot ถัดไป →' : 'ดูผัง Flow Path PO →'
           },
           {
             action: 'blend-floor',
@@ -7396,8 +7536,9 @@
           (b.deductionDetails || []).some((d) => d.lotId === lot.id) ||
           (b.allocations || []).some((a) => String(a).includes(lot.lotNo))
         );
-        const daysElapsed = Math.max(0, daysBetween(lot.orderDate, todayISO()));
-        const daysToDeliver = daysBetween(todayISO(), lot.deliveryDate);
+        const dates = getLotSummaryDates(lot);
+        const delivSummaryText = formatLotDeliverySummary(lot);
+        const daysToDeliver = dates.deliveryDate ? daysBetween(todayISO(), dates.deliveryDate) : null;
         const progressPct = Math.round((lot.stage / 6) * 100);
         const isAdmin = currentUser?.role === 'admin';
 
@@ -7406,19 +7547,21 @@
 
         const itemCardsHtml = (lot.items || []).map((it) => {
           const flv = getFlavourByCode(it.sku);
+          const deliv = getLotItemDelivery(lot, it);
           const mfg = getLotItemMfg(lot, it);
           const exp = getLotItemExp(lot, it);
           return `
             <div class="lot-item-mini-line">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
                 <span class="badge ${flv.badgeClass}" style="padding:2px 8px;font-size:0.74rem;">${escapeHtml(it.sku)}</span>
+                ${it.matNo ? `<span class="mono" style="font-size:0.74rem;color:var(--accent);font-weight:700;">Mat: ${escapeHtml(it.matNo)}</span>` : ''}
                 <span class="mono" style="font-size:0.76rem;font-weight:700;">Batch: ${escapeHtml(it.batchNo || '—')}</span>
               </div>
               <div class="tabular" style="font-size:0.77rem;color:var(--ink-secondary);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
                 <span>คงเหลือ <strong>${fmtNum(it.remainingKg, 2)}</strong> / ${fmtNum(it.initialKg, 2)} kg (${fmtNum(calcDrums(it.initialKg), 1)} ถัง)</span>
               </div>
               <div class="tabular" style="font-size:0.74rem;color:var(--ink-muted);">
-                MFG: ${formatThaiDate(mfg)} · EXP: <strong style="color:var(--ink-primary);">${formatThaiDate(exp)}</strong>
+                จัดส่ง: <strong style="color:var(--ink-primary);">${formatThaiDate(deliv)}</strong> · MFG: ${formatThaiDate(mfg)} · EXP: <strong style="color:var(--ink-primary);">${formatThaiDate(exp)}</strong>
               </div>
             </div>
           `;
@@ -7437,16 +7580,18 @@
             const dt = formatThaiDateTime(histEntry.at);
             dateLine = dt.date;
             timeLine = dt.time ? `เวลา ${dt.time}` : '';
-          } else if (stepStatus === 'upcoming' && node.stage === 5 && lot.deliveryDate) {
-            dateLine = `คาดว่า ${formatThaiDate(lot.deliveryDate)}`;
-            timeLine = daysToDeliver > 0 ? `อีก ${daysToDeliver} วัน` : 'ถึงกำหนด';
+          } else if (stepStatus === 'upcoming' && node.stage === 5 && dates.deliveryDate) {
+            dateLine = `คาดว่า ${formatThaiDate(dates.deliveryDate)}`;
+            timeLine = daysToDeliver !== null && daysToDeliver > 0 ? `อีก ${daysToDeliver} วัน` : 'ถึงกำหนด';
           }
 
           let detailLines = node.desc;
           let metaChips = [];
           if (node.stage === 1) {
-            detailLines = `สร้างรายการสั่งซื้อ ${lot.lotNo} จำนวน ${(lot.items || []).length} รายการ Flavour น้ำหนักรวม ${fmtNum(totalInitialKg, 2)} kg (${fmtNum(calcDrums(totalInitialKg), 1)} ถัง)`;
-            metaChips.push(`<span class="badge badge-neutral">วันที่สั่ง: ${formatThaiDate(lot.orderDate)}</span>`);
+            detailLines = (lot.items || []).length
+              ? `สร้างรายการสั่งซื้อ ${lot.lotNo} จำนวน ${(lot.items || []).length} รายการ Flavour น้ำหนักรวม ${fmtNum(totalInitialKg, 2)} kg (${fmtNum(calcDrums(totalInitialKg), 1)} ถัง)`
+              : `สร้างร่างรายการ ${lot.lotNo} (สามารถกดปุ่ม "แก้ไขข้อมูล / Batch" เพื่อเพิ่มรายการ Flavour ภายหลังได้)`;
+            if (histEntry?.at) metaChips.push(`<span class="badge badge-neutral">บันทึกเมื่อ: ${formatThaiDate(histEntry.at)}</span>`);
           } else if (node.stage === 2) {
             detailLines = lot.poNo
               ? `ยืนยันใบสั่งซื้อเลขที่ ${lot.poNo} ส่งให้ผู้จำหน่ายเรียบร้อย`
@@ -7455,25 +7600,27 @@
               ? `<span class="badge badge-info mono">PO: ${escapeHtml(lot.poNo)}</span>`
               : `<button type="button" class="btn btn-glass btn-sm" data-track-set-po="${lot.id}" style="min-height:28px;padding:2px 10px;font-size:0.75rem;">+ ใส่เลข PO</button>`);
           } else if (node.stage === 3) {
-            const batchPreview = (lot.items || []).map((it) => `${getFlavourByCode(it.sku).short}: ${it.batchNo || 'รอ Batch'} (EXP ${formatThaiDate(getLotItemExp(lot, it))})`).join(' · ');
-            detailLines = `ผู้ผลิตบรรจุถัง ${state.config.drumKg || 25} kg และระบุเลข Batch / วัน MFG-EXP แยกตามแต่ละชนิด Flavour`;
+            const batchPreview = (lot.items || []).map((it) => `${getFlavourByCode(it.sku).short}${it.matNo ? ` [${it.matNo}]` : ''}: ${it.batchNo || 'รอ Batch'} (EXP ${formatThaiDate(getLotItemExp(lot, it))})`).join(' · ');
+            detailLines = `ผู้ผลิตบรรจุถัง ${state.config.drumKg || 25} kg และระบุเลข Mat NO. / Batch / วัน MFG-EXP แยกตามแต่ละชนิด Flavour`;
             if (batchPreview) metaChips.push(`<span class="badge badge-neutral" style="white-space:normal;">${escapeHtml(batchPreview)}</span>`);
           } else if (node.stage === 4) {
             detailLines = lot.stage >= 5
-              ? `ขนส่งและผ่านพิธีการศุลกากรเรียบร้อย ใช้เวลารวม ${Math.max(0, daysBetween(lot.orderDate, lot.deliveryDate))} วัน`
-              : `อยู่ระหว่างรอบ Lead Time ${state.config.leadTimeDays || 90} วัน · ผ่านไปแล้ว ${daysElapsed} วัน (${daysToDeliver >= 0 ? `อีก ${daysToDeliver} วันถึงกำหนดส่ง` : `เลยกำหนด ${Math.abs(daysToDeliver)} วัน`})`;
-            metaChips.push(`<span class="badge badge-info tabular">กำหนดส่ง: ${formatThaiDate(lot.deliveryDate)}</span>`);
+              ? `ขนส่งและผ่านพิธีการศุลกากรเรียบร้อย (${dates.deliveryDates.length > 1 ? `ทยอยจัดส่ง ${dates.deliveryDates.length} รอบ` : `จัดส่งวันที่ ${delivSummaryText}`})`
+              : (daysToDeliver !== null
+                ? `อยู่ระหว่างรอบ Lead Time ${state.config.leadTimeDays || 90} วัน · ${daysToDeliver >= 0 ? `อีก ${daysToDeliver} วันถึงกำหนดส่งแรก` : `เลยกำหนด ${Math.abs(daysToDeliver)} วัน`}${dates.deliveryDates.length > 1 ? ` (แยกส่ง ${dates.deliveryDates.length} รอบ)` : ''}`
+                : `อยู่ระหว่างรอบ Lead Time ${state.config.leadTimeDays || 90} วัน (ยังไม่ระบุวันจัดส่งรายตัว)`);
+            metaChips.push(`<span class="badge badge-info tabular">กำหนดส่ง: ${escapeHtml(delivSummaryText)}</span>`);
           } else if (node.stage === 5) {
             detailLines = lot.stage >= 5
               ? `ตรวจรับเข้าคลังโรงงานสุรากระทิงแดงแล้ว รวม ${fmtNum(totalInitialKg, 2)} kg (${fmtNum(calcDrums(totalInitialKg), 1)} ถัง) และส่งแจ้งเตือนเปิด PO Lot ถัดไป`
               : 'รอตรวจรับถัง Flavour ที่คลังโรงงานสุรากระทิงแดง (เมื่อถึงขั้นนี้จะเปิดยอดสต๊อกและแจ้งเตือนสั่ง Lot ถัดไปทันที)';
-            if (lot.stage >= 5) metaChips.push(`<span class="badge badge-success tabular">รับเข้าวันที่ ${formatThaiDate(lot.deliveryDate)}</span>`);
+            if (lot.stage >= 5 && dates.deliveryDate) metaChips.push(`<span class="badge badge-success tabular">รับเข้า: ${escapeHtml(delivSummaryText)}</span>`);
           } else if (node.stage === 6) {
             const sampleTxt = `เก็บตัวอย่างแล้ว ${sampledSkus.size}/${lotUniqueSkus.length} ชนิด`;
             detailLines = lot.stage >= 6
               ? `ผ่านการตรวจ QC และเปิดใช้งานสต๊อก FEFO แล้ว · คงเหลือปัจจุบัน ${fmtNum(totalRemainKg, 2)} kg (นำไปปรุงแล้ว ${usedBlends.length} รอบ)`
               : 'รอเก็บตัวอย่าง Retention Sample ตรวจกลิ่น/สี และเปิดสถานะพร้อมจ่ายเต็มรูปแบบ';
-            metaChips.push(`<span class="badge ${sampledSkus.size >= lotUniqueSkus.length ? 'badge-success' : 'badge-warn'} tabular">${sampleTxt}</span>`);
+            metaChips.push(`<span class="badge ${sampledSkus.size >= lotUniqueSkus.length && lotUniqueSkus.length > 0 ? 'badge-success' : 'badge-warn'} tabular">${sampleTxt}</span>`);
             if (lot.stage >= 5) metaChips.push(`<span class="badge badge-accent tabular">คงเหลือคลัง: ${fmtNum(totalRemainKg, 2)} kg</span>`);
           }
 
@@ -7525,8 +7672,7 @@
                     : `<span class="badge badge-warn" style="padding:2px 8px;font-size:0.75rem;">รอออกเลข PO</span>`}
                   <button type="button" class="btn btn-glass btn-sm" data-track-set-po="${lot.id}" style="min-height:26px;padding:1px 9px;font-size:0.74rem;">${lot.poNo ? 'แก้ PO' : '+ ใส่เลข PO'}</button>
                 </div>
-                <div class="track-kv-row"><span class="track-kv-label">วันที่สั่งซื้อ:</span> <span class="track-kv-val">${formatThaiDate(lot.orderDate)}</span></div>
-                <div class="track-kv-row"><span class="track-kv-label">กำหนดส่ง / ถึง รง.:</span> <span class="track-kv-val accent">${formatThaiDate(lot.deliveryDate)}</span></div>
+                <div class="track-kv-row"><span class="track-kv-label">วันที่จัดส่ง / รับเข้า:</span> <span class="track-kv-val accent">${escapeHtml(delivSummaryText)}</span></div>
                 <div class="track-kv-row"><span class="track-kv-label">ต้นทาง / หมายเหตุ:</span> <span class="track-kv-val" style="font-weight:500;">${escapeHtml(lot.note || 'Supplier ต่างประเทศ')}</span></div>
                 <div class="track-kv-row"><span class="track-kv-label">ปลายทาง:</span> <span class="track-kv-val">โรงงานสุรากระทิงแดง</span></div>
               </div>
@@ -7626,7 +7772,7 @@
           .sort((a, b) => (getLotSummaryDates(a).expDate || '9999-12-31').localeCompare(getLotSummaryDates(b).expDate || '9999-12-31'))
           .filter((l) => {
             if (!q) return true;
-            const hay = `${l.lotNo} ${l.poNo || ''} ${l.note || ''} ${(l.items || []).map((x) => `${x.sku} ${x.batchNo}`).join(' ')}`.toLowerCase();
+            const hay = `${l.lotNo} ${l.poNo || ''} ${l.note || ''} ${(l.items || []).map((x) => `${x.sku} ${x.matNo || ''} ${x.batchNo || ''}`).join(' ')}`.toLowerCase();
             return hay.includes(q);
           });
 
@@ -7640,28 +7786,34 @@
             const stNode = ARCHIFY_PROCUREMENT_IR.nodes.find((n) => n.stage === lot.stage) || ARCHIFY_PROCUREMENT_IR.nodes[0];
             const nextNode = lot.stage < 6 ? ARCHIFY_PROCUREMENT_IR.nodes.find((n) => n.stage === lot.stage + 1) : null;
             const stClass = lot.stage >= 5 ? 'badge-success' : lot.stage >= 2 ? 'badge-info' : 'badge-warn';
+            const dates = getLotSummaryDates(lot);
+            const delivSummary = formatLotDeliverySummary(lot);
             const pips = [1, 2, 3, 4, 5, 6].map((n) => {
               const cls = n < lot.stage ? 'done' : n === lot.stage ? 'current' : '';
               return `<span class="stage-pip ${cls}" title="ขั้น ${n}"></span>`;
             }).join('');
 
-            const skuChips = (lot.items || [])
-              .map((it) => {
-                const flv = getFlavourByCode(it.sku);
-                const mfg = getLotItemMfg(lot, it);
-                const exp = getLotItemExp(lot, it);
-                return `
-                  <div class="lot-item-mini-line tabular">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                      <span class="badge ${flv.badgeClass}" style="padding:1px 7px;font-size:0.72rem;">${escapeHtml(it.sku)}</span>
-                      <span class="mono" style="font-size:0.76rem;font-weight:600;">${escapeHtml(it.batchNo || '—')}</span>
-                      <span style="font-size:0.78rem;"><strong>${fmtNum(it.remainingKg, 1)}</strong> / ${fmtNum(it.initialKg)} kg</span>
+            const skuChips = (lot.items || []).length
+              ? (lot.items || [])
+                .map((it) => {
+                  const flv = getFlavourByCode(it.sku);
+                  const deliv = getLotItemDelivery(lot, it);
+                  const mfg = getLotItemMfg(lot, it);
+                  const exp = getLotItemExp(lot, it);
+                  return `
+                    <div class="lot-item-mini-line tabular">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                        <span class="badge ${flv.badgeClass}" style="padding:1px 7px;font-size:0.72rem;">${escapeHtml(it.sku)}</span>
+                        ${it.matNo ? `<span class="mono" style="font-size:0.73rem;color:var(--accent);font-weight:700;">Mat: ${escapeHtml(it.matNo)}</span>` : ''}
+                        <span class="mono" style="font-size:0.75rem;font-weight:600;">${escapeHtml(it.batchNo || '—')}</span>
+                        <span style="font-size:0.78rem;"><strong>${fmtNum(it.remainingKg, 1)}</strong> / ${fmtNum(it.initialKg)} kg</span>
+                      </div>
+                      <div style="font-size:0.73rem;color:var(--ink-muted);">จัดส่ง: <strong style="color:var(--ink-primary);">${formatThaiDate(deliv)}</strong> · MFG: ${formatThaiDate(mfg)} · EXP: <strong style="color:var(--ink-primary);">${formatThaiDate(exp)}</strong></div>
                     </div>
-                    <div style="font-size:0.73rem;color:var(--ink-muted);">MFG: ${formatThaiDate(mfg)} · EXP: <strong style="color:var(--ink-primary);">${formatThaiDate(exp)}</strong></div>
-                  </div>
-                `;
-              })
-              .join('');
+                  `;
+                })
+                .join('')
+              : `<div style="font-size:0.78rem;color:var(--ink-muted);padding:4px 2px;">ยังไม่เพิ่มรายการ Flavour — กด "แก้ไข" เพื่อเพิ่ม</div>`;
 
             return `
               <tr class="lot-row-clickable" data-track-row="${lot.id}">
@@ -7685,10 +7837,10 @@
                   ` : `<div style="margin-top:4px;font-size:0.75rem;color:var(--sem-success);font-weight:600;">เข้าคลังพร้อมจ่ายแล้ว</div>`}
                 </td>
                 <td class="tabular">
-                  <div><strong>${formatThaiDate(lot.deliveryDate)}</strong></div>
-                  <div style="font-size:0.76rem;color:var(--ink-muted);">สั่ง: ${formatThaiDate(lot.orderDate)}</div>
+                  <div><strong>${escapeHtml(delivSummary)}</strong></div>
+                  ${dates.deliveryDates.length > 1 ? `<div style="font-size:0.75rem;color:var(--accent);font-weight:600;">แยกจัดส่ง ${dates.deliveryDates.length} รอบ</div>` : ''}
                 </td>
-                <td style="min-width:250px;">${skuChips}</td>
+                <td style="min-width:270px;">${skuChips}</td>
                 <td class="td-num">
                   <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
                     <button type="button" class="btn btn-glass btn-sm" data-track-lot="${lot.id}">ติดตามสถานะ</button>
@@ -7742,9 +7894,11 @@
 
         let draftItems = (lot.items || []).map((it) => ({
           sku: it.sku,
+          matNo: it.matNo || '',
           batchNo: it.batchNo || '',
           initialKg: Number(it.initialKg || 0),
           remainingKg: Number(it.remainingKg || 0),
+          deliveryDate: getLotItemDelivery(lot, it),
           mfgDate: getLotItemMfg(lot, it),
           expDate: getLotItemExp(lot, it)
         }));
@@ -7758,33 +7912,33 @@
           return `
             <div class="sw-lot-item" data-sw-idx="${idx}" style="padding:8px;border:1px solid var(--glass-stroke);border-radius:10px;background:var(--surface-well);display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
               <label style="font-size:0.78rem;">Flavour<select class="input sw-sku" style="min-height:34px;padding:4px 8px;">${opts}</select></label>
-              <label style="font-size:0.78rem;">Batch No.<input class="input mono sw-batch" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.batchNo)}"/></label>
+              <label style="font-size:0.78rem;">Mat NO.<input class="input mono sw-mat" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.matNo)}" placeholder="เช่น MAT-GR-635743" maxlength="80"/></label>
+              <label style="font-size:0.78rem;">Batch No.<input class="input mono sw-batch" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.batchNo)}" maxlength="80"/></label>
+              <label style="font-size:0.78rem;">วันที่จัดส่ง Flavour<input type="date" class="input tabular sw-deliv" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.deliveryDate)}"/></label>
               <label style="font-size:0.78rem;">รับเข้า (kg)<input type="number" step="0.01" min="0" class="input tabular sw-init" style="min-height:34px;padding:4px 8px;" value="${it.initialKg}"/></label>
               <label style="font-size:0.78rem;">คงเหลือ (kg)<input type="number" step="0.01" min="0" class="input tabular sw-rem" style="min-height:34px;padding:4px 8px;" value="${it.remainingKg}"/></label>
               <label style="font-size:0.78rem;">วันผลิต (MFG)<input type="date" class="input tabular sw-mfg" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.mfgDate)}"/></label>
               <label style="font-size:0.78rem;">วันหมดอายุ (EXP)<input type="date" class="input tabular sw-exp" style="min-height:34px;padding:4px 8px;" value="${escapeHtml(it.expDate)}"/></label>
-              ${draftItems.length > 1 ? `<div style="grid-column:1/-1;text-align:right;"><button type="button" class="btn btn-glass btn-sm sw-del-item" data-del-idx="${idx}" style="min-height:26px;padding:0 8px;font-size:0.74rem;color:var(--sem-danger);">ลบรายการนี้</button></div>` : ''}
+              <div style="grid-column:1/-1;text-align:right;"><button type="button" class="btn btn-glass btn-sm sw-del-item" data-del-idx="${idx}" style="min-height:26px;padding:0 8px;font-size:0.74rem;color:var(--sem-danger);">ลบรายการนี้</button></div>
             </div>
           `;
         };
 
         const { value } = await window.Swal.fire({
           title: `แก้ไขรายละเอียด ${lot.lotNo}`,
-          width: 640,
+          width: 660,
           html: `
-            <div style="text-align:left;font-size:0.84rem;max-height:64vh;overflow-y:auto;padding-right:4px;">
+            <div style="text-align:left;font-size:0.84rem;max-height:66vh;overflow-y:auto;padding-right:4px;">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
                 <label>เลขที่ Lot *<input id="swLotNo" class="input mono" value="${escapeHtml(lot.lotNo || '')}" maxlength="80"/></label>
                 <label>เลขที่ PO (ใส่ภายหลังได้)<input id="swPo" class="input mono" value="${escapeHtml(lot.poNo || '')}" placeholder="เว้นว่างได้" maxlength="80"/></label>
-                <label>วันที่เปิดใบสั่งซื้อ<input id="swOrder" type="date" class="input tabular" value="${escapeHtml(lot.orderDate || '')}"/></label>
-                <label>วันที่จัดส่ง / กำหนดส่ง<input id="swDeliv" type="date" class="input tabular" value="${escapeHtml(lot.deliveryDate || '')}"/></label>
                 <label style="grid-column:1/-1;">หมายเหตุ<input id="swNote" class="input" value="${escapeHtml(lot.note || '')}" maxlength="500"/></label>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;">
-                <strong>รายการ Flavour &amp; วัน MFG / EXP แยกตามตัว</strong>
+                <strong>รายการ Flavour · Mat NO. · วันจัดส่ง · MFG / EXP แยกตามตัว</strong>
                 <button type="button" id="swAddItemBtn" class="btn btn-glass btn-sm" style="min-height:28px;padding:0 10px;font-size:0.76rem;">+ เพิ่ม Flavour</button>
               </div>
-              <div id="swItemsWrap">${draftItems.map(buildItemRowHtml).join('')}</div>
+              <div id="swItemsWrap">${draftItems.length ? draftItems.map(buildItemRowHtml).join('') : '<div style="font-size:0.8rem;color:var(--ink-muted);padding:8px;text-align:center;">ยังไม่มีรายการ Flavour — กด "+ เพิ่ม Flavour" เพื่อเพิ่ม</div>'}</div>
             </div>
           `,
           showCancelButton: true,
@@ -7796,20 +7950,23 @@
               const rows = Array.from(document.querySelectorAll('#swItemsWrap .sw-lot-item'));
               draftItems = rows.map((r) => ({
                 sku: r.querySelector('.sw-sku').value,
+                matNo: r.querySelector('.sw-mat').value.trim(),
                 batchNo: r.querySelector('.sw-batch').value.trim(),
                 initialKg: Math.max(0, Number(r.querySelector('.sw-init').value || 0)),
                 remainingKg: Math.max(0, Number(r.querySelector('.sw-rem').value || 0)),
+                deliveryDate: r.querySelector('.sw-deliv').value,
                 mfgDate: r.querySelector('.sw-mfg').value,
                 expDate: r.querySelector('.sw-exp').value
               }));
             };
             const rerender = () => {
               const wrap = document.getElementById('swItemsWrap');
-              wrap.innerHTML = draftItems.map(buildItemRowHtml).join('');
+              wrap.innerHTML = draftItems.length
+                ? draftItems.map(buildItemRowHtml).join('')
+                : '<div style="font-size:0.8rem;color:var(--ink-muted);padding:8px;text-align:center;">ยังไม่มีรายการ Flavour — กด "+ เพิ่ม Flavour" เพื่อเพิ่ม</div>';
               wrap.querySelectorAll('.sw-del-item').forEach((btn) => {
                 btn.addEventListener('click', () => {
                   readDomIntoDraft();
-                  if (draftItems.length <= 1) return;
                   draftItems.splice(Number(btn.dataset.delIdx), 1);
                   rerender();
                 });
@@ -7824,11 +7981,13 @@
               const defFlv = flavours[0] || DEFAULT_FLAVOURS[0];
               draftItems.push({
                 sku: defFlv.code,
+                matNo: `MAT-${defFlv.code}`,
                 batchNo: `${lot.lotNo}-${defFlv.short}`,
                 initialKg: defFlv.lotKg,
                 remainingKg: lot.stage >= 5 ? defFlv.lotKg : 0,
-                mfgDate: todayISO(),
-                expDate: addDaysISO(todayISO(), 730)
+                deliveryDate: todayISO(),
+                mfgDate: '',
+                expDate: ''
               });
               rerender();
             });
@@ -7840,32 +7999,30 @@
               window.Swal.showValidationMessage('กรุณาระบุเลขที่ Lot');
               return false;
             }
-            const orderDate = document.getElementById('swOrder').value || lot.orderDate;
-            const deliveryDate = document.getElementById('swDeliv').value || lot.deliveryDate;
             const rows = Array.from(document.querySelectorAll('#swItemsWrap .sw-lot-item'));
-            if (!rows.length || rows.length > 20) {
-              window.Swal.showValidationMessage('ต้องมีรายการ Flavour 1–20 รายการ');
+            if (rows.length > 20) {
+              window.Swal.showValidationMessage('เพิ่มได้สูงสุด 20 รายการต่อ 1 Lot');
               return false;
             }
             const parsedItems = [];
             for (const r of rows) {
               const sku = r.querySelector('.sw-sku').value;
-              const batchNo = r.querySelector('.sw-batch').value.trim() || `${lotNo}-${sku.slice(0, 2)}`;
+              const matNo = r.querySelector('.sw-mat').value.trim();
+              const batchNo = r.querySelector('.sw-batch').value.trim();
               const initialKg = Math.max(0, Math.min(100000, Number(r.querySelector('.sw-init').value || 0)));
               const remainingKg = Math.max(0, Math.min(100000, Number(r.querySelector('.sw-rem').value || 0)));
-              const mfgDate = r.querySelector('.sw-mfg').value;
-              const expDate = r.querySelector('.sw-exp').value;
-              if (!mfgDate || !expDate || expDate <= mfgDate) {
+              const deliveryDate = r.querySelector('.sw-deliv').value || '';
+              const mfgDate = r.querySelector('.sw-mfg').value || '';
+              const expDate = r.querySelector('.sw-exp').value || '';
+              if (mfgDate && expDate && expDate <= mfgDate) {
                 window.Swal.showValidationMessage(`วันหมดอายุ (EXP) ของ ${sku} ต้องอยู่หลังวันผลิต (MFG)`);
                 return false;
               }
-              parsedItems.push({ sku, batchNo, initialKg, remainingKg, mfgDate, expDate });
+              parsedItems.push({ sku, matNo, batchNo, initialKg, remainingKg, deliveryDate, mfgDate, expDate });
             }
             return {
               lotNo,
               poNo: document.getElementById('swPo').value.trim(),
-              orderDate,
-              deliveryDate,
               note: document.getElementById('swNote').value.trim(),
               items: parsedItems
             };
@@ -7874,15 +8031,14 @@
         if (!value) return;
         lot.lotNo = value.lotNo;
         lot.poNo = value.poNo;
-        lot.orderDate = value.orderDate;
-        lot.deliveryDate = value.deliveryDate;
         lot.note = value.note;
         lot.items = value.items;
         const sumDates = getLotSummaryDates(lot);
+        lot.deliveryDate = sumDates.deliveryDate;
         lot.mfgDate = sumDates.mfgDate;
         lot.expDate = sumDates.expDate;
         persist(); playFeedback('success'); renderAll();
-        showToast('อัปเดต Lot สำเร็จ', `บันทึกข้อมูลและวัน MFG/EXP ของ ${lot.lotNo} แล้ว`, 'success');
+        showToast('อัปเดต Lot สำเร็จ', `บันทึกข้อมูล Mat NO., วันจัดส่ง และ MFG/EXP ของ ${lot.lotNo} แล้ว`, 'success');
       }
 
       async function advanceLotStage(lotId, instant = true) {
@@ -7911,10 +8067,13 @@
         lot.statusHistory = hist;
 
         if (nextStage === 5) {
-          lot.deliveryDate = todayISO();
+          const today = todayISO();
           (lot.items || []).forEach((it) => {
+            if (!it.deliveryDate) it.deliveryDate = today;
             if (Number(it.remainingKg || 0) === 0 && Number(it.initialKg || 0) > 0) it.remainingKg = Number(it.initialKg);
           });
+          const sumD = getLotSummaryDates(lot);
+          lot.deliveryDate = sumD.deliveryDate || today;
           addNotificationIfMissing({
             id: `notif-reorder-${lot.id}`,
             type: 'reorder',
@@ -8177,7 +8336,7 @@
           const plan = planFefoAllocation(s.code, actKg);
           if (!plan.ok || isBadInput) allOk = false;
           const batchStr = plan.allocations.length
-            ? plan.allocations.map((a) => `${a.lotNo}/${a.batchNo} (-${fmtNum(a.takeKg, 2)} kg · EXP ${formatThaiDate(a.expDate)})`).join(', ')
+            ? plan.allocations.map((a) => `${a.lotNo}/${a.batchNo || '—'} (-${fmtNum(a.takeKg, 2)} kg${a.expDate && a.expDate !== '9999-12-31' ? ` · EXP ${formatThaiDate(a.expDate)}` : ''})`).join(', ')
             : 'ไม่ต้องตัดสต๊อก';
           return `
             <div class="trace-card">
@@ -8487,8 +8646,9 @@
         return {
           ...sm,
           poNo: sm.poNo || lot?.poNo || 'รอเลข PO',
+          matNo: sm.matNo || lotItem?.matNo || '',
           mfgDate,
-          deliveryDate: sm.deliveryDate || lot?.deliveryDate || '',
+          deliveryDate: sm.deliveryDate || getLotItemDelivery(lot, lotItem) || '',
           expDate,
           retentionUntil,
           collector: sm.collector || 'เจ้าหน้าที่ห้อง Lab QC',
@@ -8541,7 +8701,8 @@
               </div>
               <div class="bl-grid tabular">
                 <div class="bl-row"><span class="bl-k">รหัสตัวอย่าง (Sample ID)</span><span class="bl-v mono">${escapeHtml(d.id)}</span></div>
-                <div class="bl-row"><span class="bl-k">เลขที่ Lot / Batch</span><span class="bl-v mono">${escapeHtml(d.lotNo)} · ${escapeHtml(d.batchNo)}</span></div>
+                <div class="bl-row"><span class="bl-k">เลขที่ Lot / Batch</span><span class="bl-v mono">${escapeHtml(d.lotNo)} · ${escapeHtml(d.batchNo || '—')}</span></div>
+                ${d.matNo ? `<div class="bl-row"><span class="bl-k">เลข Mat NO.</span><span class="bl-v mono">${escapeHtml(d.matNo)}</span></div>` : ''}
                 <div class="bl-row"><span class="bl-k">เลขที่ PO</span><span class="bl-v mono">${escapeHtml(d.poNo)}</span></div>
                 <div class="bl-row"><span class="bl-k">วันที่รับเข้า รง.</span><span class="bl-v">${formatThaiDate(d.deliveryDate)}</span></div>
                 <div class="bl-row"><span class="bl-k">วันที่ผลิต (MFG)</span><span class="bl-v">${formatThaiDate(d.mfgDate)}</span></div>
@@ -8621,8 +8782,8 @@
               <tr>
                 <td class="mono" style="font-weight:600;">${escapeHtml(sm.id)}</td>
                 <td>
-                  <div class="mono" style="font-weight:600;">${escapeHtml(sm.lotNo)} · ${escapeHtml(sm.batchNo)}</div>
-                  <div class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(sm.poNo)}</div>
+                  <div class="mono" style="font-weight:600;">${escapeHtml(sm.lotNo)} · ${escapeHtml(sm.batchNo || '—')}</div>
+                  <div class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(sm.poNo)}${sm.matNo ? ` · Mat: ${escapeHtml(sm.matNo)}` : ''}</div>
                 </td>
                 <td><span class="badge ${sm.badgeClass}">${escapeHtml(sm.sku)}</span></td>
                 <td class="tabular">
@@ -8661,22 +8822,44 @@
           const itemSkus = (l.items || []).map((x) => x.sku);
           const dates = getLotSummaryDates(l);
           const poTag = l.poNo || 'รอเลข PO';
-          if (l.orderDate) {
+          const histPo = (l.statusHistory || []).find((h) => Number(h.stage) === 2) || (l.statusHistory || []).find((h) => Number(h.stage) === 1);
+          const poEventDate = histPo?.at ? String(histPo.at).slice(0, 10) : (l.orderDate || '');
+          if (poEventDate && /^\d{4}-\d{2}-\d{2}$/.test(poEventDate)) {
             events.push({
-              date: l.orderDate, category: 'in', calClass: 'po', typeLabel: 'เปิด PO', badgeClass: 'badge-info',
-              title: `เปิดใบสั่งซื้อ ${poTag} (${l.lotNo})`,
-              detail: `${(l.items || []).length} รายการ Flavour · กำหนดส่ง ${formatThaiDate(l.deliveryDate)}${l.note ? ' · ' + l.note : ''}`,
+              date: poEventDate, category: 'in', calClass: 'po', typeLabel: 'บันทึก / เปิด PO', badgeClass: 'badge-info',
+              title: `รายการ ${l.lotNo} (${poTag})`,
+              detail: `${(l.items || []).length} รายการ Flavour · กำหนดส่ง ${formatLotDeliverySummary(l)}${l.note ? ' · ' + l.note : ''}`,
               ref: l.poNo || l.lotNo, skus: itemSkus, kgDelta: 0
             });
           }
-          if (l.stage >= 5 && l.deliveryDate) {
-            const totalIn = (l.items || []).reduce((s, x) => s + Number(x.initialKg || 0), 0);
-            events.push({
-              date: l.deliveryDate, category: 'in', calClass: 'in', typeLabel: 'รับเข้า Flavour', badgeClass: 'badge-success',
-              title: `รับเข้า ${l.lotNo} (${fmtNum(totalIn)} kg / ${fmtNum(calcDrums(totalIn), 1)} ถัง)`,
-              detail: `PO ${poTag} · MFG ${formatThaiDate(dates.mfgDate)} · EXP ${formatThaiDate(dates.expDate)}`,
-              ref: l.lotNo, skus: itemSkus, kgDelta: totalIn
+          if (l.stage >= 5) {
+            const byDelivDate = new Map();
+            (l.items || []).forEach((it) => {
+              const dt = getLotItemDelivery(l, it);
+              if (!dt) return;
+              if (!byDelivDate.has(dt)) byDelivDate.set(dt, []);
+              byDelivDate.get(dt).push(it);
             });
+            if (byDelivDate.size) {
+              byDelivDate.forEach((groupItems, dt) => {
+                const totalIn = groupItems.reduce((s, x) => s + Number(x.initialKg || 0), 0);
+                const skuDesc = groupItems.map((x) => `${getFlavourByCode(x.sku).short}${x.matNo ? ` (${x.matNo})` : ''} ${fmtNum(x.initialKg)} kg`).join(' · ');
+                events.push({
+                  date: dt, category: 'in', calClass: 'in', typeLabel: 'รับเข้า Flavour', badgeClass: 'badge-success',
+                  title: `รับเข้า ${l.lotNo} (${fmtNum(totalIn)} kg / ${fmtNum(calcDrums(totalIn), 1)} ถัง)`,
+                  detail: `PO ${poTag} · ${skuDesc}`,
+                  ref: l.lotNo, skus: groupItems.map((x) => x.sku), kgDelta: totalIn
+                });
+              });
+            } else if (dates.deliveryDate) {
+              const totalIn = (l.items || []).reduce((s, x) => s + Number(x.initialKg || 0), 0);
+              events.push({
+                date: dates.deliveryDate, category: 'in', calClass: 'in', typeLabel: 'รับเข้า Flavour', badgeClass: 'badge-success',
+                title: `รับเข้า ${l.lotNo} (${fmtNum(totalIn)} kg / ${fmtNum(calcDrums(totalIn), 1)} ถัง)`,
+                detail: `PO ${poTag} · MFG ${formatThaiDate(dates.mfgDate)} · EXP ${formatThaiDate(dates.expDate)}`,
+                ref: l.lotNo, skus: itemSkus, kgDelta: totalIn
+              });
+            }
           }
         });
         state.blends.forEach((b) => {
@@ -9116,7 +9299,7 @@
          ===================================================================== */
       const VIEW_META = {
         dashboard: ['ภาพรวมสต๊อก & จุดเชื่อมโยง', 'โรงงานสุรากระทิงแดง & โรงงานสุรากาญจนสิงขร'],
-        lots: ['รับเข้า Flavour & สายพานจัดซื้อ PO', 'บันทึก Lot, เลขที่ PO (ใส่ภายหลังได้), Batch, MFG/EXP รายตัว และ Lead Time 90 วัน'],
+        lots: ['รับเข้า Flavour & ติดตามจัดซื้อ PO', 'บันทึก Lot, เลขที่ PO (ใส่ภายหลังได้), Mat NO., วันจัดส่ง & MFG/EXP รายตัว และ Lead Time 90 วัน'],
         blending: ['ปรุงหัวเชื้อ & ตัดสต๊อกอัตโนมัติ', 'ชุด B ตามถังคืนกาญจนสิงขร · ชุด A ทำให้ได้มากที่สุด (FEFO)'],
         packaging: ['บรรจุภัณฑ์โรงงานสุรากาญจนสิงขร', 'ติดตามการส่งชุด B และการส่งคืนถังเปล่าพร้อมผสม'],
         samples: ['เก็บตัวอย่าง Lot & พิมพ์ Label ขวด', 'Retention Sample อ้างอิงประจำ Lot พร้อมฉลากติดขวด'],
@@ -9245,8 +9428,10 @@
         const ym = today.slice(2, 4) + today.slice(5, 7);
         return {
           sku: flv.code,
+          matNo: opts.matNo ?? `MAT-${flv.code}`,
           batchNo: opts.batchNo ?? `B-${flv.short}${ym}`,
           qty: opts.qty ?? flv.lotKg,
+          deliveryDate: opts.deliveryDate ?? today,
           mfgDate: opts.mfgDate ?? addDaysISO(today, -90),
           expDate: opts.expDate ?? addDaysISO(today, 640)
         };
@@ -9270,10 +9455,12 @@
         const wrap = document.getElementById('lotItemsEditor');
         if (!wrap) return;
         const flavours = getFlavours();
-        if (!lotFormItems.length && flavours.length) {
-          lotFormItems = [createLotItemDraft(flavours[0].code)];
-        }
         const dKg = Number(state.config.drumKg || 25);
+        if (!lotFormItems.length) {
+          wrap.innerHTML = `<div class="mini-well" style="text-align:center;color:var(--ink-muted);font-size:0.83rem;padding:14px;">ยังไม่ได้เพิ่มรายการ Flavour — สามารถบันทึกเฉพาะ <strong>เลขที่ Lot</strong> และ <strong>สถานะบนผัง Flow Path</strong> ก่อน แล้วค่อยแก้ไขเพิ่มรายการภายหลัง หรือกดปุ่ม <strong>+ เพิ่ม Flavour</strong> ด้านบน</div>`;
+          updateLotItemsSummaryOnly();
+          return;
+        }
         wrap.innerHTML = lotFormItems.map((it, idx) => {
           const flv = getFlavourByCode(it.sku);
           const skuOptions = Array.from(new Set([...flavours.map((f) => f.code), it.sku].filter(Boolean))).map((code) => {
@@ -9283,32 +9470,40 @@
           return `
             <div class="lot-item-card" data-lot-item-row="${idx}">
               <div class="lot-item-card-head">
-                <div style="display:flex;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span class="mono" style="font-weight:700;font-size:0.82rem;color:var(--ink-muted);">#${idx + 1}</span>
                   <span class="badge ${flv.badgeClass}">${escapeHtml(it.sku)}</span>
                   <span class="field-hint tabular" data-lot-item-drum="${idx}">${fmtNum(calcDrums(it.qty), 1)} ถัง (${dKg} kg)</span>
                 </div>
-                <button type="button" class="btn btn-glass btn-sm" data-lot-item-del="${idx}" style="min-height:30px;padding:0 10px;font-size:0.76rem;color:var(--sem-danger);" ${lotFormItems.length <= 1 ? 'disabled' : ''}>ลบรายการ</button>
+                <button type="button" class="btn btn-glass btn-sm" data-lot-item-del="${idx}" style="min-height:30px;padding:0 10px;font-size:0.76rem;color:var(--sem-danger);">ลบรายการ</button>
               </div>
               <div class="lot-item-grid">
-                <div class="field">
-                  <label style="font-size:0.78rem;">ชนิด Flavour *</label>
+                <div class="field field-span-2">
+                  <label style="font-size:0.78rem;">ชนิด Flavour</label>
                   <select class="input" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-sku="${idx}">${skuOptions}</select>
                 </div>
                 <div class="field">
+                  <label style="font-size:0.78rem;">เลข Mat NO.</label>
+                  <input class="input mono" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-mat="${idx}" value="${escapeHtml(it.matNo || '')}" placeholder="เช่น MAT-GR-635743" maxlength="80" />
+                </div>
+                <div class="field">
                   <label style="font-size:0.78rem;">เลข Batch</label>
-                  <input class="input mono" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-batch="${idx}" value="${escapeHtml(it.batchNo || '')}" placeholder="เช่น B-GR2701A" />
+                  <input class="input mono" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-batch="${idx}" value="${escapeHtml(it.batchNo || '')}" placeholder="เช่น B-GR2701A" maxlength="80" />
                 </div>
                 <div class="field">
-                  <label style="font-size:0.78rem;">ปริมาณ (kg) *</label>
-                  <input type="number" step="0.01" min="0.01" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-qty="${idx}" value="${it.qty}" />
+                  <label style="font-size:0.78rem;">ปริมาณ (kg)</label>
+                  <input type="number" step="0.01" min="0" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-qty="${idx}" value="${it.qty === '' || it.qty == null ? '' : it.qty}" placeholder="0" />
                 </div>
                 <div class="field">
-                  <label style="font-size:0.78rem;">วันที่ผลิต (MFG) *</label>
+                  <label style="font-size:0.78rem;">วันที่จัดส่ง Flavour</label>
+                  <input type="date" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-deliv="${idx}" value="${escapeHtml(it.deliveryDate || '')}" />
+                </div>
+                <div class="field">
+                  <label style="font-size:0.78rem;">วันที่ผลิต (MFG)</label>
                   <input type="date" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-mfg="${idx}" value="${escapeHtml(it.mfgDate || '')}" />
                 </div>
                 <div class="field">
-                  <label style="font-size:0.78rem;">วันหมดอายุ (EXP) *</label>
+                  <label style="font-size:0.78rem;">วันหมดอายุ (EXP)</label>
                   <input type="date" class="input tabular" style="min-height:38px;padding:6px 10px;font-size:0.84rem;" data-lot-item-exp="${idx}" value="${escapeHtml(it.expDate || '')}" />
                 </div>
               </div>
@@ -9322,20 +9517,27 @@
             const flv = getFlavourByCode(sel.value);
             lotFormItems[idx].sku = flv.code;
             lotFormItems[idx].qty = flv.lotKg;
+            lotFormItems[idx].matNo = `MAT-${flv.code}`;
             const ym = todayISO().slice(2, 4) + todayISO().slice(5, 7);
             lotFormItems[idx].batchNo = `B-${flv.short}${ym}`;
             renderLotItemsEditor();
             playFeedback('tap');
           });
         });
+        wrap.querySelectorAll('[data-lot-item-mat]').forEach((inp) => {
+          inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemMat)].matNo = inp.value; });
+        });
         wrap.querySelectorAll('[data-lot-item-batch]').forEach((inp) => {
           inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemBatch)].batchNo = inp.value; });
         });
         wrap.querySelectorAll('[data-lot-item-qty]').forEach((inp) => {
           inp.addEventListener('input', () => {
-            lotFormItems[Number(inp.dataset.lotItemQty)].qty = Number(inp.value || 0);
+            lotFormItems[Number(inp.dataset.lotItemQty)].qty = inp.value === '' ? '' : Number(inp.value || 0);
             updateLotItemsSummaryOnly();
           });
+        });
+        wrap.querySelectorAll('[data-lot-item-deliv]').forEach((inp) => {
+          inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemDeliv)].deliveryDate = inp.value; });
         });
         wrap.querySelectorAll('[data-lot-item-mfg]').forEach((inp) => {
           inp.addEventListener('input', () => { lotFormItems[Number(inp.dataset.lotItemMfg)].mfgDate = inp.value; });
@@ -9345,7 +9547,6 @@
         });
         wrap.querySelectorAll('[data-lot-item-del]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (lotFormItems.length <= 1) return;
             lotFormItems.splice(Number(btn.dataset.lotItemDel), 1);
             renderLotItemsEditor();
             playFeedback('tap');
@@ -9354,13 +9555,15 @@
         updateLotItemsSummaryOnly();
       }
 
-      function prefillFullLotItems(mfgOffset = -90, expOffset = 640) {
+      function prefillFullLotItems(delivOffset = 0, mfgOffset = -90, expOffset = 640) {
         const today = todayISO();
         const ym = today.slice(2, 4) + today.slice(5, 7);
         lotFormItems = getFlavours().map((f, idx) => ({
           sku: f.code,
+          matNo: `MAT-${f.code}`,
           batchNo: `B-${f.short}${ym}${String.fromCharCode(65 + (idx % 26))}`,
           qty: f.lotKg,
+          deliveryDate: addDaysISO(today, delivOffset),
           mfgDate: addDaysISO(today, mfgOffset),
           expDate: addDaysISO(today, expOffset)
         }));
@@ -9374,15 +9577,11 @@
         document.getElementById('lotNo').value = `LOT-${ym}-${seq}`;
         document.getElementById('poNo').value = '';
         document.getElementById('poStage').value = '1';
-        document.getElementById('orderDate').value = today;
-        document.getElementById('deliveryDate').value = addDaysISO(today, state.config.leadTimeDays || 90);
-        prefillFullLotItems(25, 755);
+        prefillFullLotItems(state.config.leadTimeDays || 90, 25, 755);
       }
 
       function initDefaultFormDates() {
         const today = todayISO();
-        document.getElementById('orderDate').value = addDaysISO(today, -90);
-        document.getElementById('deliveryDate').value = today;
         const firstFlv = getFlavours()[0];
         lotFormItems = firstFlv ? [createLotItemDraft(firstFlv.code)] : [];
         renderLotItemsEditor();
@@ -9870,53 +10069,49 @@
         });
         document.getElementById('presetDeliveredNow').addEventListener('click', () => {
           document.getElementById('poStage').value = '5';
-          document.getElementById('deliveryDate').value = todayISO();
+          const today = todayISO();
+          lotFormItems.forEach((it) => { it.deliveryDate = today; });
+          renderLotItemsEditor();
           playFeedback('tap');
         });
         document.getElementById('presetNewPO').addEventListener('click', () => {
           prefillNewPoDraft(); playFeedback('tap');
-          showToast('สร้าง Smart Default PO ใหม่', 'กำหนดวันรับของล่วงหน้า +90 วัน (เว้นเลข PO ไว้ใส่ภายหลังได้)', 'info');
+          showToast('สร้าง Smart Default PO ใหม่', 'กำหนดวันจัดส่งล่วงหน้า +90 วัน (เว้นเลข PO ไว้ใส่ภายหลังได้)', 'info');
         });
 
         document.getElementById('lotSearchInput').addEventListener('input', renderLotsTable);
 
         document.getElementById('lotForm').addEventListener('reset', () => {
           setTimeout(() => {
-            const today = todayISO();
-            document.getElementById('orderDate').value = addDaysISO(today, -90);
-            document.getElementById('deliveryDate').value = today;
             const firstFlv = getFlavours()[0];
             lotFormItems = firstFlv ? [createLotItemDraft(firstFlv.code)] : [];
             renderLotItemsEditor();
           }, 0);
         });
 
-        // Lot Form Submit (No Order No., Optional PO No., Per-Flavour Batch + MFG/EXP)
+        // Lot Form Submit (Only lotNo & poStage required; no orderDate; per-Flavour Mat NO. + deliveryDate + MFG/EXP optional)
         document.getElementById('lotForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           const lotNo = document.getElementById('lotNo').value.trim();
           const poNo = document.getElementById('poNo').value.trim();
           const stage = Number(document.getElementById('poStage').value);
-          const orderDate = document.getElementById('orderDate').value;
-          const deliveryDate = document.getElementById('deliveryDate').value;
 
           let valid = true;
           setFieldError('lotNo', lotNo ? '' : 'กรุณาระบุเลขที่ Lot'); if (!lotNo) valid = false;
           setFieldError('poNo', '');
-          setFieldError('orderDate', orderDate ? '' : 'กรุณาเลือกวันที่สั่งซื้อ'); if (!orderDate) valid = false;
-          setFieldError('deliveryDate', deliveryDate ? '' : 'กรุณาเลือกวันที่จัดส่ง'); if (!deliveryDate) valid = false;
+          if (!Number.isInteger(stage) || stage < 1 || stage > 6) valid = false;
 
           const errQtyEl = document.getElementById('err-qtyAll');
           let itemErr = '';
-          if (!lotFormItems.length) {
-            itemErr = 'กรุณากด "+ เพิ่ม Flavour" อย่างน้อย 1 รายการ';
+          if (lotFormItems.length > 20) {
+            itemErr = 'เพิ่มได้สูงสุด 20 รายการต่อ 1 Lot';
           } else {
             for (let i = 0; i < lotFormItems.length; i++) {
               const it = lotFormItems[i];
               if (!it.sku) { itemErr = `รายการที่ ${i + 1}: กรุณาเลือกชนิด Flavour`; break; }
-              if (!it.qty || Number(it.qty) <= 0) { itemErr = `รายการที่ ${i + 1} (${it.sku}): ปริมาณต้องมากกว่า 0 kg`; break; }
-              if (!it.mfgDate || !it.expDate) { itemErr = `รายการที่ ${i + 1} (${it.sku}): กรุณาระบุวันผลิต (MFG) และวันหมดอายุ (EXP)`; break; }
-              if (it.expDate <= it.mfgDate) { itemErr = `รายการที่ ${i + 1} (${it.sku}): วันหมดอายุ (EXP) ต้องอยู่หลังวันผลิต (MFG)`; break; }
+              const qVal = Number(it.qty || 0);
+              if (Number.isNaN(qVal) || qVal < 0 || qVal > 100000) { itemErr = `รายการที่ ${i + 1} (${it.sku}): ปริมาณต้องอยู่ระหว่าง 0–100,000 kg`; break; }
+              if (it.mfgDate && it.expDate && it.expDate <= it.mfgDate) { itemErr = `รายการที่ ${i + 1} (${it.sku}): วันหมดอายุ (EXP) ต้องอยู่หลังวันผลิต (MFG)`; break; }
             }
           }
           if (itemErr) {
@@ -9931,27 +10126,29 @@
 
           const isInStock = stage >= 5;
           const items = lotFormItems.map((it) => {
-            const qty = Math.round(Number(it.qty) * 1000) / 1000;
-            const flv = getFlavourByCode(it.sku);
+            const qty = Math.max(0, Math.round(Number(it.qty || 0) * 1000) / 1000);
             return {
               sku: it.sku,
-              batchNo: (it.batchNo || '').trim() || `${lotNo}-${flv.short}`,
+              matNo: (it.matNo || '').trim(),
+              batchNo: (it.batchNo || '').trim(),
               initialKg: qty,
               remainingKg: isInStock ? qty : 0,
-              mfgDate: it.mfgDate,
-              expDate: it.expDate
+              deliveryDate: it.deliveryDate || '',
+              mfgDate: it.mfgDate || '',
+              expDate: it.expDate || ''
             };
           });
           const sumKg = items.reduce((s, x) => s + x.initialKg, 0);
           const summaryDates = getLotSummaryDates({ items });
           const nowIso = new Date().toISOString();
+          const today = todayISO();
           const actor = currentUser?.username || 'staff';
           const initHistory = [];
           for (let st = 1; st <= stage; st++) {
             const node = ARCHIFY_PROCUREMENT_IR.nodes.find((n) => n.stage === st);
             initHistory.push({
               stage: st,
-              at: st === stage ? nowIso : `${st === 1 ? orderDate : deliveryDate}T09:${String(10 + st * 5).padStart(2, '0')}:00`,
+              at: st === stage ? nowIso : `${(st >= 5 && summaryDates.deliveryDate) ? summaryDates.deliveryDate : today}T09:${String(10 + st * 5).padStart(2, '0')}:00`,
               by: actor,
               note: node ? node.title : `ขั้นที่ ${st}`
             });
@@ -9962,10 +10159,9 @@
             lotNo,
             poNo,
             stage,
-            orderDate,
-            deliveryDate,
-            mfgDate: summaryDates.mfgDate,
-            expDate: summaryDates.expDate,
+            deliveryDate: summaryDates.deliveryDate || '',
+            mfgDate: summaryDates.mfgDate || '',
+            expDate: summaryDates.expDate || '',
             note: document.getElementById('lotNote').value.trim(),
             items,
             statusHistory: initHistory
@@ -9980,9 +10176,9 @@
               id: `notif-reorder-${newLot.id}`,
               type: 'reorder',
               severity: 'urgent',
-              createdAt: todayISO(),
+              createdAt: today,
               title: `ถึงรอบสั่งซื้อ Flavour Lot ถัดไป (${newLot.lotNo} เข้าส่งแล้ว)`,
-              detail: `${newLot.lotNo}${poNo ? ` (${poNo})` : ''} จัดส่งถึงโรงงานสุรากระทิงแดงแล้ว (${formatThaiDate(deliveryDate)}) รวม ${fmtNum(sumKg)} kg — กรุณาเริ่มทำหนังสือสั่งซื้อ Lot ถัดไปทันที`,
+              detail: `${newLot.lotNo}${poNo ? ` (${poNo})` : ''} จัดส่งถึงโรงงานสุรากระทิงแดงแล้ว (${formatLotDeliverySummary(newLot)}) รวม ${fmtNum(sumKg)} kg — กรุณาเริ่มทำหนังสือสั่งซื้อ Lot ถัดไปทันที`,
               refLotId: newLot.id,
               cleared: false
             });
@@ -10308,7 +10504,8 @@
               lotId: lot.id,
               lotNo: lot.lotNo,
               poNo: lot.poNo || '',
-              deliveryDate: lot.deliveryDate,
+              matNo: item.matNo || '',
+              deliveryDate: getLotItemDelivery(lot, item),
               mfgDate: getLotItemMfg(lot, item),
               sku: skuCode,
               batchNo: item.batchNo || '—',
@@ -10473,6 +10670,7 @@
             closingText: 'จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการต่อไป',
             signer1Name: '( นางสาวพัชรี นิปัทธหัตถพงศ์ )',
             signer1Title: 'เจ้าหน้าที่ชำนาญการอาวุโสเทคนิค',
+            showSignature: true,
             bottomToLine: 'กก.ผจก.กลุ่มบริษัทสุรากระทิงแดง',
             bottomNote: 'เพื่อดำเนินการซื้อ Enzyme สำหรับผลิตสุรา “ข้าวหอม” นิยมไทย',
             signer2Name: '(นายวิสิต บรรณเภสัช)',
@@ -10497,6 +10695,7 @@
             closingText: document.getElementById('memoClosing').value,
             signer1Name: document.getElementById('memoSigner1Name').value,
             signer1Title: document.getElementById('memoSigner1Title').value,
+            showSignature: Boolean(document.getElementById('memoShowSig1')?.checked),
             bottomToLine: document.getElementById('memoBottomTo').value,
             bottomNote: document.getElementById('memoBottomNote').value,
             signer2Name: document.getElementById('memoSigner2Name').value,
@@ -10537,6 +10736,7 @@
             <div class="pm-para">${escapeHtml(m.bodyText)}</div>
             <div class="pm-para">${escapeHtml(m.closingText)}</div>
             <div class="pm-sig-right">
+              ${m.showSignature ? `<img src="${PATCHAREE_SIGNATURE_DATA_URI}" alt="ลายเซ็นต์ พัชรี นิปัทธหัตถพงศ์" class="pm-sig-img" />` : ''}
               <div>${escapeHtml(m.signer1Name)}</div>
               <div>${escapeHtml(m.signer1Title)}</div>
             </div>
@@ -10644,6 +10844,8 @@
           document.getElementById('memoClosing').value = m.closingText || '';
           document.getElementById('memoSigner1Name').value = m.signer1Name || '';
           document.getElementById('memoSigner1Title').value = m.signer1Title || '';
+          const sigChk = document.getElementById('memoShowSig1');
+          if (sigChk) sigChk.checked = m.showSignature !== false;
           document.getElementById('memoBottomTo').value = m.bottomToLine || '';
           document.getElementById('memoBottomNote').value = m.bottomNote || '';
           document.getElementById('memoSigner2Name').value = m.signer2Name || '';
@@ -10704,6 +10906,7 @@
         ['memoHeaderTitle','memoOrgLeft','memoOrgRight','memoDocNo','memoDocDate','memoSubject','memoTo','memoIntro','memoBody','memoClosing','memoSigner1Name','memoSigner1Title','memoBottomTo','memoBottomNote','memoSigner2Name','memoSigner2Title'].forEach((id) => {
           document.getElementById(id)?.addEventListener('input', renderPoMemoPreview);
         });
+        document.getElementById('memoShowSig1')?.addEventListener('change', renderPoMemoPreview);
         document.getElementById('btnOpenPoMemoDash')?.addEventListener('click', () => openPoMemoModal());
         document.getElementById('btnOpenPoMemoLots')?.addEventListener('click', () => openPoMemoModal());
         document.getElementById('btnClosePoMemo')?.addEventListener('click', closePoMemoModal);
@@ -10929,7 +11132,7 @@
           delete safeConfig.firebase; // Never export Firebase credentials into offline files
           const backupPayload = {
             schema: 'flavour-logs-offline-backup',
-            appVersion: '2.6.0',
+            appVersion: '2.7.0',
             exportedAt: new Date().toISOString(),
             exportedBy: currentUser.username,
             emptySetBReady: Number(state.emptySetBReady || 0),

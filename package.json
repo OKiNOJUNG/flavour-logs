@@ -1,6 +1,6 @@
 {
   "name": "flavour-logs-pwa",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "description": "Flavour Logs — Offline-first PWA with Dynamic Flavour Admin Catalog, Process Tracking Timeline, Rust/WASM FEFO blending, Flow Path PO pipeline, Firebase Firestore, and GSAP animations",
   "scripts": {

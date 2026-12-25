@@ -116,7 +116,7 @@
     </div>
     <div class="controls">
       <input id="searchBox" type="search" placeholder="ค้นหาโหนด (เช่น PO, FEFO, กาญจนสิงขร)..." />
-      <button type="button" id="btnToggleAnim">สลับแอนิเมชันสายพาน</button>
+      <button type="button" id="btnToggleAnim">สลับแอนิเมชันเส้นไหล</button>
       <button type="button" id="btnExportSvg">Export SVG</button>
       <button type="button" id="btnTheme">สลับโหมดสว่าง/มืด</button>
     </div>
@@ -137,10 +137,10 @@
   <script>
     const NODES = [
       { id: 'trigger_bell', x: 30, y: 76, w: 220, h: 78, kind: 'trigger', color: '#92400E', label: '1. แจ้งเตือนสั่งซื้อ', sub: 'Bell Badge (Persistent)', owner: 'Flavour Logs System', detail: 'แจ้งเตือนทันทีที่ Lot ล่าสุดเข้าส่งถึงโรงงาน หรือสต๊อกต่ำกว่าเกณฑ์ เลข Badge ค้างจนกว่าผู้ใช้จะกดเคลียร์' },
-      { id: 'po_draft', x: 315, y: 76, w: 225, h: 78, kind: 'process', color: '#1D4ED8', label: '2. ออกใบ PO', sub: 'ใส่เลข PO ภายหลังได้ · ยืดหยุ่นตาม Flavour', owner: 'ฝ่ายจัดซื้อ', detail: 'ออกใบสั่งซื้อ PO ตามรายการ Flavour ที่ตั้งค่าในศูนย์ควบคุม Admin สามารถกรอกเลขที่ PO ภายหลังได้ และระบุเฉพาะ Flavour ที่สั่งซื้อได้อิสระ' },
-      { id: 'supplier_mfg', x: 605, y: 76, w: 225, h: 78, kind: 'external', color: '#4338CA', label: '3. ผลิต & บรรจุ 25 kg', sub: 'ออก Batch / MFG / EXP แยกตามตัว', owner: 'Supplier ต่างประเทศ', detail: 'ผลิต Flavour ตามรายการใน PO ออกใบ COA, เลข Batch, วันผลิต (MFG) และวันหมดอายุ (EXP) แยกเฉพาะของแต่ละชนิด Flavour' },
-      { id: 'ocean_transit', x: 895, y: 76, w: 230, h: 78, kind: 'transit', color: '#075985', label: '4. ขนส่ง & ศุลกากร', sub: 'Lead Time ~90 วัน (3 เดือน)', owner: 'Logistics / Import', detail: 'ติดตามระยะเวลาขนส่งและวันกำหนดส่งถึงโรงงานสุรากระทิงแดง พร้อมไทม์ไลน์ติดตามสถานะรายขั้น' },
-      { id: 'factory_receive', x: 865, y: 245, w: 260, h: 84, kind: 'milestone', color: '#065F46', label: '5. ส่งถึง รง.สุรากระทิงแดง', sub: 'Trigger สั่ง Lot ถัดไปทันที', owner: 'คลังหัวเชื้อ รง.กระทิงแดง', detail: 'ตรวจรับถังตามรายการ Flavour ที่มาส่ง บันทึก Lot/Batch และ MFG/EXP แยกรายตัวเข้า Flavour Logs และยิง Trigger วนกลับไปขั้น 1 เพื่อเปิด PO Lot ถัดไป' },
+      { id: 'po_draft', x: 315, y: 76, w: 225, h: 78, kind: 'process', color: '#1D4ED8', label: '2. ออกใบ PO', sub: 'ใส่ PO ภายหลังได้ · เลือก Flavour อิสระ', owner: 'ฝ่ายจัดซื้อ', detail: 'ออกใบสั่งซื้อ PO ตามรายการ Flavour ที่ตั้งค่าในศูนย์ควบคุม Admin สามารถกรอกเลขที่ PO ภายหลังได้ และระบุเฉพาะ Flavour ที่สั่งซื้อได้อิสระ' },
+      { id: 'supplier_mfg', x: 605, y: 76, w: 225, h: 78, kind: 'external', color: '#4338CA', label: '3. ผลิต & บรรจุ 25 kg', sub: 'Mat NO. · Batch · MFG/EXP รายตัว', owner: 'Supplier ต่างประเทศ', detail: 'ผลิต Flavour ตามรายการใน PO ออกใบ COA, เลข Mat NO., เลข Batch, วันผลิต (MFG) และวันหมดอายุ (EXP) แยกเฉพาะของแต่ละชนิด Flavour' },
+      { id: 'ocean_transit', x: 895, y: 76, w: 230, h: 78, kind: 'transit', color: '#075985', label: '4. ขนส่ง & ศุลกากร', sub: 'แยกวันจัดส่งรายตัว · ~90 วัน', owner: 'Logistics / Import', detail: 'ติดตามระยะเวลาขนส่งและวันจัดส่งแยกตามแต่ละชนิด Flavour (รองรับทยอยจัดส่งไม่พร้อมกัน) พร้อมไทม์ไลน์ติดตามสถานะรายขั้น' },
+      { id: 'factory_receive', x: 865, y: 245, w: 260, h: 84, kind: 'milestone', color: '#065F46', label: '5. ส่งถึง รง.สุรากระทิงแดง', sub: 'Trigger สั่ง Lot ถัดไปทันที', owner: 'คลังหัวเชื้อ รง.กระทิงแดง', detail: 'ตรวจรับถังตามรายการ Flavour ที่มาส่ง บันทึก Lot, Mat NO., Batch, วันที่จัดส่ง และ MFG/EXP แยกรายตัวเข้า Flavour Logs และยิง Trigger วนกลับไปขั้น 1 เพื่อเปิด PO Lot ถัดไป' },
       { id: 'qc_sample', x: 485, y: 245, w: 265, h: 84, kind: 'storage', color: '#0B5E56', label: '6. เก็บตัวอย่าง & คลัง FEFO', sub: 'Retention Sample รายชนิด Flavour', owner: 'ห้อง Lab QC + คลัง', detail: 'เก็บตัวอย่างอ้างอิงตามชนิด Flavour ที่รับเข้า ตรวจ QC และเรียงคิวตัดจ่ายตามวันหมดอายุก่อน (FEFO) ของแต่ละ Batch' },
       { id: 'wasm_engine', x: 90, y: 245, w: 275, h: 84, kind: 'service', color: '#1D4ED8', label: 'Rust / WASM Compute Core', sub: '490B Binary · Zero-Lag Math', owner: 'rust-core/src/lib.rs', detail: 'คำนวณสูตรชุด A/B คอขวดคู่ผลิต (317 คู่/Lot) ปริมาตรสุรา (30,000 ลิตร/คู่) และตัด FEFO อัตโนมัติ' },
       { id: 'blend_set_a', x: 30, y: 425, w: 260, h: 84, kind: 'production', color: '#1D4ED8', label: 'หัวเชื้อชุดใหญ่ (ชุด A)', sub: '21.45 kg · รง.สุรากระทิงแดง', owner: 'ห้องผสม รง.กระทิงแดง', detail: 'GR 6.15 + RI 6.15 + HO 6.15 + MA 3.00 kg/ชุด เติมปรุงที่โรงงานสุรากระทิงแดง' },
@@ -152,7 +152,7 @@
     const EDGES = [
       { from: 'trigger_bell', to: 'po_draft', label: 'เปิด PO', mode: 'h' },
       { from: 'po_draft', to: 'supplier_mfg', label: 'ใบสั่งซื้อ PO', mode: 'h' },
-      { from: 'supplier_mfg', to: 'ocean_transit', label: 'Batch / MFG / EXP', mode: 'h' },
+      { from: 'supplier_mfg', to: 'ocean_transit', label: 'Mat NO. / Batch', mode: 'h' },
       { from: 'ocean_transit', to: 'factory_receive', label: 'Lead Time ~90 วัน', mode: 'v' },
       { from: 'factory_receive', to: 'trigger_bell', label: 'Trigger สั่งซื้อ Lot ถัดไปทันที', mode: 'top-loop', dashed: true },
       { from: 'factory_receive', to: 'qc_sample', label: 'ตรวจรับ + Sample', mode: 'h-rev' },
